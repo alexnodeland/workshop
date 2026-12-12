@@ -221,8 +221,8 @@ class Catalog:
             v["stl_info"] = info
             v["report"] = rep
             v["size"] = info["size"]
-            v["cells"] = [prm["NX"], prm["NY"]]
-            if not v.get("height"):
+            v["cells"] = [prm["NX"], prm["NY"]] if "NX" in prm and "NY" in prm else None  # a part on the grid
+            if not v.get("height") and nu:
                 v["height"] = "%dU, %s mm%s" % (nu, mm(info["size"][2]), " with the lip" if lip else ", no lip")
             v["lip"] = lip
             v["fit"] = prm.get("LIP_FIT")
@@ -393,7 +393,7 @@ class Site:
                 '<span class="shot">%s</span>'
                 '<span class="name">%s<h3>%s</h3></span><p>%s</p><span class="meta">%s</span></a></li>') % (
             m["family"], root, m["id"], self.img(root, m, "card", "(min-width: 760px) 360px, 92vw", alt=""),
-            self.footprint(v["cells"]), esc(m["title"]), esc(m["purpose"]), "".join(meta))
+            self.footprint(v["cells"]) if v["cells"] else "", esc(m["title"]), esc(m["purpose"]), "".join(meta))
 
     def families_html(self, families, root, kicker=False):
         out = []
@@ -536,14 +536,17 @@ class Site:
         return self.cat.gh(path, "tree" if (ROOT / path).is_dir() else "blob")
 
     def block_rows(self, m, v):
-        rows = [("wide", "Size", esc(v["label"])),
-                ("", "Cells", "%d × %d" % tuple(v["cells"]) + self.footprint(v["cells"], "fp inline")),
-                ("", "Height", esc(v["height"])),
-                ("wide", "Outside", "%s × %s × %s mm" % tuple(mm(x) for x in v["size"]))]
+        rows = [("wide", "Size", esc(v["label"]))]
+        if v["cells"]:
+            rows.append(("", "Cells", "%d × %d" % tuple(v["cells"]) + self.footprint(v["cells"], "fp inline")))
+        if v.get("height"):
+            rows.append(("", "Height", esc(v["height"])))
+        rows.append(("wide", "Outside", "%s × %s × %s mm" % tuple(mm(x) for x in v["size"])))
         if v["holds_text"]:
             rows.append(("wide", "Holds", esc(v["holds_text"])))
-        rows.append(("", "Magnets", "%d, 6 × 2 mm" % v["magnet_count"] if v["magnet_count"] else "None"))
-        rows.append(("", "Stacking fit", ("%s mm a side" % mm(v["fit"])) if v["lip"] else "No lip"))
+        if v["cells"]:  # magnets and the stacking lip are the grid's
+            rows.append(("", "Magnets", "%d, 6 × 2 mm" % v["magnet_count"] if v["magnet_count"] else "None"))
+            rows.append(("", "Stacking fit", ("%s mm a side" % mm(v["fit"])) if v["lip"] else "No lip"))
         line = self.print_line(v)
         rows.append(("wide", "Print", esc(line) if line else "Not sliced yet: no time or weight to give"))
         n = len(v["report"].get("checks", []))
@@ -553,12 +556,13 @@ class Site:
 
     def numbers(self, m):
         vs = m["variants"]
-        rows = [("Cells", ["%d × %d" % tuple(v["cells"]) for v in vs]),
-                ("Height", [esc(v["height"]) for v in vs]),
+        grid = any(v["cells"] for v in vs)  # cells, magnets and the stacking lip are the grid's
+        rows = [("Cells", ["%d × %d" % tuple(v["cells"]) if v["cells"] else "–" for v in vs]),
+                ("Height", [esc(v["height"]) if v.get("height") else "–" for v in vs]),
                 ("Outside (mm)", ["%s × %s × %s" % tuple(mm(x) for x in v["size"]) for v in vs]),
                 ("Holds", [esc(v["holds_text"]) or "–" for v in vs]),
-                ("Magnets", [str(v["magnet_count"]) if v["magnet_count"] else "None" for v in vs]),
-                ("Stacking fit", [("%s mm a side" % mm(v["fit"])) if v["lip"] else "No lip" for v in vs]),
+                ("Magnets", [(str(v["magnet_count"]) if v["magnet_count"] else "None") if grid else "–" for v in vs]),
+                ("Stacking fit", [(("%s mm a side" % mm(v["fit"])) if v["lip"] else "No lip") if grid else "–" for v in vs]),
                 ("Print time", [duration(v["print"]["seconds"]) if v["print"] else "–" for v in vs]),
                 ("Filament", ["%s g" % mm(round(v["print"]["grams"], 1)) if v["print"] else "–" for v in vs]),
                 ("Solid volume", ["%s cm³" % mm(v["stl_info"]["volume_cm3"]) for v in vs])]
@@ -572,9 +576,14 @@ class Site:
         foot = "".join("<p>%s</p>" % esc(n) for n in notes)
         return ('<section id="numbers"><h2>Numbers</h2><div class="table"><table class="nums"><thead><tr><th scope="col"><span class="sr">Measure</span></th>%s</tr></thead>'
                 "<tbody>%s</tbody></table></div><div class=\"note\"><p>Outside sizes and volumes are measured from the STL; print times and "
-                "filament from the Bambu Studio projects, as sliced for the X2D in PLA.</p>%s</div></section>") % (
+                "filament from the Bambu Studio projects, as sliced for the X2D in %s.</p>%s</div></section>") % (
             "".join('<th scope="col">%s</th>' % esc(v["label"]) for v in vs),
-            "".join('<tr><th scope="row">%s</th>%s</tr>' % (k, "".join("<td>%s</td>" % c for c in cells)) for k, cells in rows), foot)
+            "".join('<tr><th scope="row">%s</th>%s</tr>' % (k, "".join("<td>%s</td>" % c for c in cells)) for k, cells in rows),
+            esc(self.materials(m)), foot)
+
+    def materials(self, m):
+        """The filament its plates are sliced in (PLA, PETG), else the material its printing notes name."""
+        return " and ".join(sorted({f["type"] for p in m["plates"] for f in p["filament"]})) or m["print"]["material"]
 
     def checks(self, m):
         plain = "".join("<li>%s</li>" % inline(c) for c in m["checks"])
@@ -647,9 +656,9 @@ class Site:
                     " <em>%s</em>" % esc(c["note"]) if c.get("note") else "", files))
             coupons = '<h3 id="coupons">Coupons</h3><ul class="coupons">%s</ul>' % "".join(items)
         return ('<section id="downloads"><h2>Downloads</h2><p>STL and STEP for any slicer; 3MF projects open in Bambu Studio '
-                "ready to print (X2D, Textured PEI, PLA).</p><div class=\"table\"><table class=\"files\"><thead><tr><th scope=\"col\">Size</th>"
+                "ready to print (X2D, %s, %s).</p><div class=\"table\"><table class=\"files\"><thead><tr><th scope=\"col\">Size</th>"
                 "<th scope=\"col\">Mesh</th><th scope=\"col\">CAD</th><th scope=\"col\">Bambu Studio project</th></tr></thead><tbody>%s</tbody></table></div>%s</section>") % (
-            "".join(rows), coupons)
+            esc(m["print"]["plate"]), esc(self.materials(m)), "".join(rows), coupons)
 
     def credits(self, m):
         items = []
@@ -699,7 +708,7 @@ class Site:
         def clean(m):
             out = {k: m[k] for k in ("id", "family", "title", "purpose", "source", "default", "viewer", "slots", "features", "parameters", "credits") if k in m}
             out["variants"] = [{"id": v["id"], "label": v["label"], "params": v["params"], "outside_mm": v["size"], "cells": v["cells"],
-                                "height": v["height"], "holds": v["holds_text"], "magnets": v["magnet_count"],
+                                "height": v.get("height"), "holds": v["holds_text"], "magnets": v["magnet_count"],
                                 "stack_z_mm": v.get("stack_z"), "glb": v["glb"], "stl": "files/" + v["stl"], "step": "files/" + v["step"],
                                 "print": v["print"] and {"seconds": round(v["print"]["seconds"]), "grams": round(v["print"]["grams"], 2)},
                                 "checks": {"pass": sum(c["ok"] for c in v["report"].get("checks", [])), "of": len(v["report"].get("checks", []))}}

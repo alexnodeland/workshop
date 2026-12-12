@@ -173,6 +173,8 @@ class Catalog(unittest.TestCase):
                 with self.subTest(v["stl"]):
                     x, y, z = build.stl_info(v["stl"])["size"]
                     p = v["params"]
+                    if "NX" not in p:  # not on the grid: its report checks its size
+                        continue
                     self.assertAlmostEqual(x, 42 * p["NX"] - 0.5, delta=0.02)
                     self.assertAlmostEqual(y, 42 * p["NY"] - 0.5, delta=0.02)
                     if "NU" in p and "height" not in v:

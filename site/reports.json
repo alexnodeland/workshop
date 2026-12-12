@@ -1,4 +1,15 @@
 {
+ "coupon-cuff": {
+  "checks": [
+   {
+    "check": "cuff coupon: STL one watertight body",
+    "detail": "",
+    "ok": true
+   }
+  ],
+  "dims": {},
+  "source": "models/exhaust/out/report.json"
+ },
  "coupon-hotend-fit": {
   "checks": [
    {
@@ -2030,6 +2041,107 @@
    "solid_cm3": 0.98
   },
   "source": "models/gridfinity/electronics/out/wires.json"
+ },
+ "window-vent": {
+  "checks": [
+   {
+    "check": "vent: valid, one solid; its passage one solid, open end to end",
+    "detail": "1 solid(s), passage 1, air 1",
+    "ok": true
+   },
+   {
+    "check": "vent: 240 wide, 204.0 deep, 144.1 tall",
+    "detail": "240.00 x 204.00 x 144.13",
+    "ok": true
+   },
+   {
+    "check": "transition: the inside lies within the outside",
+    "detail": "0.000 mm3 outside",
+    "ok": true
+   },
+   {
+    "check": "window: clears the sash (closed onto the slot at 31.75, up to 3 mm room-side)",
+    "detail": "0.0000 mm3",
+    "ok": true
+   },
+   {
+    "check": "window: clears the stool strip (9.5 above the sill, 51 deep, solid below), with 5 mm to spare in front",
+    "detail": "0.0000 mm3",
+    "ok": true
+   },
+   {
+    "check": "window: clears the sill under the sash (z < 0)",
+    "detail": "0.0000 mm3",
+    "ok": true
+   },
+   {
+    "check": "window: clears the storm window frame (y >= 105)",
+    "detail": "0.0000 mm3",
+    "ok": true
+   },
+   {
+    "check": "window: 58 mm from the mouth to the storm frame for the air to turn (>= 40)",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "duct: the bore's axis passes through the slot's middle, so the duct's pull doesn't twist the vent",
+    "detail": "0.00 mm from the slot's centre; leaning 45 degrees left, its end 100 mm below the slot's top",
+    "ok": true
+   },
+   {
+    "check": "cuff: bore 93 clear, collar 97 behind a 101 bead, 54 mm of tube (>= 26)",
+    "detail": "bore 0.0000 mm3, behind the bead 0.0000 mm3, past the bead 0.0000 mm3",
+    "ok": true
+   },
+   {
+    "check": "grate: 5 slats, gaps 4.31 mm; no opening holds a 5 mm circle",
+    "detail": "24 openings, 0 too big",
+    "ok": true
+   },
+   {
+    "check": "air: narrowest 45.7 cm2 (>= 40 cm2)",
+    "detail": "throat over the strip's edge 45.7, slot under the sash 67.8, grate 58.2, over the strip 65.4, into the drop 47.3, down the drop 69.3, drop's outlet 81.5, round tube 70.0",
+    "ok": true
+   },
+   {
+    "check": "air: the grate is not the bottleneck",
+    "detail": "grate 58.2 cm2",
+    "ok": true
+   },
+   {
+    "check": "vent: STL one watertight body",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "print: no overhang past 45 degrees from vertical (1 degree tolerance)",
+    "detail": "1.44 mm2 past it; the flattest downward face is 42.8 degrees from horizontal",
+    "ok": true
+   },
+   {
+    "check": "print: nothing starts in mid-air (no downward ridge or point off the bed)",
+    "detail": "0 point(s)",
+    "ok": true
+   },
+   {
+    "check": "print: no downward ridge hangs, except the cuff's rim at the bed (slicer support) and its bore's top (a bridge)",
+    "detail": "cuff rim 133 mm, bore top 127 mm; elsewhere 0.0 mm",
+    "ok": true
+   },
+   {
+    "check": "print: fits the X2D (256 x 256 x 261)",
+    "detail": "144.1 x 204.0 x 240.0",
+    "ok": true
+   },
+   {
+    "check": "print: stands on the slot's end, the cuff's rim touching the bed",
+    "detail": "3940 mm2 on the bed; centre of mass 45 mm sideways from the footprint's centre",
+    "ok": true
+   }
+  ],
+  "dims": {},
+  "source": "models/exhaust/out/report.json"
  },
  "x2d-hotend-bin-2x1x3u": {
   "checks": [

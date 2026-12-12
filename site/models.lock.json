@@ -1,6 +1,31 @@
 {
- "commit": "a9750597c69e19677128fee238ae8e2c31802e8e",
+ "commit": "d9b62c03eb33cb5f5384cb4cfde9bb4298f1e4d9",
  "files": {
+  "models/exhaust/out/coupon-cuff.3mf": {
+   "asset": "coupon-cuff.3mf",
+   "sha256": "94a3dde81abc3d2fa3593c60eea1c444bf82bacde9f078cb7bb0ea123d0d1755",
+   "size": 411855
+  },
+  "models/exhaust/out/coupon-cuff.stl": {
+   "asset": "coupon-cuff.stl",
+   "sha256": "9e3fe380d6d771cc84d3dbb1967fa8540bca4f24b5f20b0a27436163801f59a1",
+   "size": 93084
+  },
+  "models/exhaust/out/window-vent.3mf": {
+   "asset": "window-vent.3mf",
+   "sha256": "b79ebafd2f493b250ace28dc8f715bc18302c3fb9029c0912692dbb47d0a955d",
+   "size": 4056925
+  },
+  "models/exhaust/out/window-vent.step": {
+   "asset": "window-vent.step",
+   "sha256": "394e6ce78ce2e4b931cfcf5cb5950b9c4c1675e5f119a4b241fc700cf832da84",
+   "size": 300373
+  },
+  "models/exhaust/out/window-vent.stl": {
+   "asset": "window-vent.stl",
+   "sha256": "22bee8014b2ed11e0710ff3f86842f749de4d7073efee83f149623c5eb3c12b0",
+   "size": 1143084
+  },
   "models/gridfinity/bins/out/gridfinity-bin-1x1x1u-mag-fit0.05-x1.3mf": {
    "asset": "gridfinity-bin-1x1x1u-mag-fit0.05-x1.3mf",
    "sha256": "84487a7cd5ee124c8414a688779a3f887a3349a16ad784f80ba78ea713f2ab40",
@@ -361,6 +386,11 @@
    "sha256": "2180204e89400e7a49c4b61d87df39ca0167a659227988ce00bc242c3a018d43",
    "size": 97372
   },
+  "site/glb/window-vent.glb": {
+   "asset": "window-vent.glb",
+   "sha256": "4ee7b385a7af395d1b152198affdf68de4b87c8efbd810b03fe663b8c3d1b05a",
+   "size": 55428
+  },
   "site/glb/x2d-hotend-bin-2x1x3u.glb": {
    "asset": "x2d-hotend-bin-2x1x3u.glb",
    "sha256": "ad0de0da747257d1dfcb02f86a0da59f9f2c3c9be34e4549be10bdde12b791dc",
@@ -372,5 +402,5 @@
    "size": 35592
   }
  },
- "release": "models-20261203-2"
+ "release": "models-20261212-1"
 }
