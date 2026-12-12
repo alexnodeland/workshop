@@ -122,7 +122,7 @@ install.
 
 The `remix-a-model` skill's measuring script is standard-library Python too. Its plots and contact sheets run
 through [uv](https://docs.astral.sh/uv/), which fetches matplotlib or Pillow for the run, and its quick renders run in
-Blender.
+Blender. The `print-a-museum-scan` skill's `prep_scan.py` runs in Blender too.
 
 ## 3. Set the options
 

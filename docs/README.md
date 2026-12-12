@@ -7,7 +7,7 @@ written to be read on GitHub. The [README](../README.md) is the short version; w
 | Page | What's there |
 |---|---|
 | [Getting started](getting-started.md) | Install the marketplace and the plugin, set up what each MCP server needs, set the options, and run the doctor |
-| [Skills](skills.md) | All 18 skills, by stage: when each one starts, what it produces, and which servers and scripts it uses |
+| [Skills](skills.md) | All 19 skills, by stage: when each one starts, what it produces, and which servers and scripts it uses |
 | [Servers](servers.md) | The four MCP servers: their tools, what they need, where they come from, their pins, and how to update them |
 | [Printing safely](printing-safely.md) | Every check between "print this" and a running print, and what has run on a real print so far |
 | [A first project](a-first-project.md) | A walkthrough from an idea to a printed part, through every stage |

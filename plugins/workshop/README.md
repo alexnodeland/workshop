@@ -7,7 +7,7 @@
 - slice them with Bambu Studio's command-line slicer;
 - print them on a Bambu Lab printer through Bambu Studio, with a person's go for every print.
 
-It has 18 skills in four stages (design, slice, print, run), four MCP servers (`bambu-studio`, `freecad`, `cadcraft`,
+It has 19 skills in four stages (design, slice, print, run), four MCP servers (`bambu-studio`, `freecad`, `cadcraft`,
 `blender`), and a hook that keeps an agent from sending a print without the person's confirmation.
 
 Install it in one step, inside Claude Code 2.1.275 or later:
