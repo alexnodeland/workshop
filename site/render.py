@@ -18,7 +18,7 @@ with only their shadow on it; one light rig fixed against the 3/4 camera, the ke
 behind, so every shadow falls down and to the right; the 3/4 view from AZ degrees round to the right of the front and
 EL up, fitted to the part with MARGIN to spare; the top view orthographic, straight down; the underside the part
 turned over on the ground, under the same camera and light. Parts exported upside down for printing (the pin board)
-are shown the way up they are used.
+are shown the way up they are used, and so is a part exported on its side (a variant's `turn`, degrees about x, y, z).
 
 Needs site/reports.json (the stand-ins' places come from the builds' reports) and the tracked STLs; no build first.
 """
@@ -220,6 +220,13 @@ def part(model, v, with_magnets=True):
         ob.location = Vector((0, Y, Z)) * S
         bpy.context.view_layer.update()
         bpy.ops.object.transform_apply(location=True, rotation=True)
+    if v.get("turn"):  # exported as it prints: turned the way it is used (degrees about x, y, z), onto the ground
+        ob.rotation_euler = tuple(math.radians(a) for a in v["turn"])
+        bpy.context.view_layer.update()
+        bpy.ops.object.transform_apply(location=False, rotation=True)
+        ob.location.z -= min((ob.matrix_world @ Vector(c)).z for c in ob.bound_box)
+        bpy.context.view_layer.update()
+        bpy.ops.object.transform_apply(location=True, rotation=False)
     held = empty("contents")
     if model["id"] in CONTENTS:
         CONTENTS[model["id"]](v, dims, held)

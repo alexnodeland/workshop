@@ -74,6 +74,18 @@ places = [
   { variant = "bin/3x1x3u", x = 0, y = 7 },
 ]
 
+[[collections]]
+id = "printer-accessories"
+title = "Printer accessories"
+blurb = "Parts that go with a 3D printer but aren't storage: to start with, a vent that takes its exhaust out through a window."
+image = "window-vent"
+credits = ["blackmesa"]
+description = """
+What a printer needs around it that isn't a bin. Each part is built for the machine and the room it serves: where it
+fits something we measured, its notes say what was measured and how, and every such size is a parameter of its build,
+so it can be rebuilt for another window or another duct.
+"""
+
 # ---------------------------------------------------------------------------------------------------------- bins --
 
 [[families]]
@@ -756,6 +768,99 @@ files = ["models/gridfinity/x2d/out/coupons-plate.stl", "models/gridfinity/x2d/o
 report = { file = "models/gridfinity/x2d/out/report.json", match = "^(coupon plate|coupons-plate)" }
 stl = "models/gridfinity/x2d/out/coupons-plate.stl"
 
+# ------------------------------------------------------------------------------------------------------- exhaust --
+
+[[families]]
+id = "exhaust"
+collection = "printer-accessories"
+title = "Exhaust"
+blurb = "Parts that take a printer's exhaust somewhere else: out through a window, under the sash."
+
+[[models]]
+id = "window-vent"
+family = "exhaust"
+title = "Window vent"
+purpose = "Takes a printer's 100 mm (4-inch) exhaust duct out under a double-hung window's lower sash, through a slot 1¼ in tall, behind a grate that keeps animals out."
+source = "models/exhaust/build.py"
+make = "make exhaust"
+readme = "models/exhaust/README.md"
+default = "4in"
+description = """
+The lower sash closes down onto a 240 mm slot that lies on the sill. Room-side of the sash the slot crosses the raised
+stool strip, then turns down in front of the strip's edge into a round cuff that leans 45 degrees to the left, so the
+duct runs down along the wall instead of levering the vent off the sill. The cuff's axis, carried up, passes through
+the middle of the slot the sash holds, so the duct's pull neither lifts the vent nor twists it in the window.
+
+The cuff takes the duct over the outside: a 97 mm collar with a 101 mm bead at its end, and a square back for a hose
+clamp to sit behind. Five slats across the mouth, braced by three ribs that also carry the sash's weight, leave gaps
+under 5 mm, which stop a mouse. It comes out of the window between prints, so it has no flap.
+
+It is built for one window: the sash's thickness, the stool strip's height and depth and the room to the storm window
+were measured there, and each is a parameter. Foam weatherstrip on the slot's top and under it seals it. Press a foam
+strip between the sashes at the meeting rail too: with the lower sash raised, the two no longer meet.
+"""
+checks = [
+  "One valid solid, and its passage one solid, open from the cuff to the mouth.",
+  "Stand-ins of the window, each with no overlap: the sash closed onto the slot (and up to 3 mm short of the stool strip), the stool strip with room to spare in front of it, the sill, and the storm window's frame, with room before it for the air to turn.",
+  "The bore's axis, measured from the built bore, passes through the slot's middle.",
+  "The cuff's bore clear, nothing proud of the collar behind the bead, and enough tube for a clamp.",
+  "No opening in the grate holds a 5 mm circle.",
+  "The narrowest free area for the air at least 40 cm², and the grate not the bottleneck.",
+  "Printing on the slot's end: no face flatter than 45 degrees, nothing starting in mid-air, and no downward edge hanging except the cuff's rim at the plate, which the slicer supports.",
+  "It fits the X2D, and every STL is one watertight body.",
+]
+print.orientation = "Lying on the slot's left end, the cuff's rim touching the plate."
+print.supports = "Tree supports from the plate only, under the cuff's rim: a leaning tube's end can't hold itself. A slice with supports allowed anywhere adds nothing more."
+print.material = "PETG"
+print.settings = "PETG Basic, 0.24 mm layers, 5 walls (every wall prints as solid perimeters), a 5 mm brim."
+print.notes = ["Snap the supports off the cuff's rim, and deburr the bead's front edge if it catches the duct.", "The coupon is optional: the cuff's collar and bead are the sizes of a printed collar that already holds this duct."]
+credits = ["blackmesa"]
+viewer = { stack = false, magnets = false }
+slots = { "1" = ["{part}"] }
+parameters = [
+  { id = "SASH_T", label = "Sash thickness", unit = "mm", type = "float", default = 35.0, why = "measured: the lower sash" },
+  { id = "STOOL_STEP", label = "Stool strip height", unit = "mm", type = "float", default = 9.5, why = "measured: 3/8 in above the sill under the sash" },
+  { id = "OAK_D", label = "Stool strip depth", unit = "mm", type = "float", default = 51.0, why = "measured with a ruler: the sash's face to the strip's front edge" },
+  { id = "SILL_DEPTH", label = "Room to the storm window", unit = "mm", type = "float", default = 105.0, why = "scaled from a ruler photo: the sash's room-side face to the storm window's frame" },
+  { id = "SLOT_H", label = "Slot height", unit = "mm", type = "float", default = 31.75, why = "1¼ in, how far the sash stays open" },
+  { id = "SLOT_W", label = "Slot width", unit = "mm", type = "float", default = 240.0, why = "the narrowest whose throat keeps 40 cm² of air with margin; also the print's height" },
+  { id = "REACH", label = "Mouth past the sash", unit = "mm", type = "float", default = 12.0, why = "leaves room before the storm window's frame for the air to turn" },
+  { id = "ROOF_TOP", label = "Roof over the strip", unit = "mm", type = "float", default = 40.0, why = "room for the air to turn down; lower, the turn narrows past the throat" },
+  { id = "OAK_GAP", label = "Clearance at the strip", unit = "mm", type = "float", default = 5.0, why = "in front of the stool strip's edge" },
+  { id = "DUCT_ID", label = "Duct bore", unit = "mm", type = "float", default = 100.0, why = "100 mm (4 in) flexible duct, nominal" },
+  { id = "WALL", label = "Walls", unit = "mm", type = "float", default = 0.84, why = "two lines, the lightest wall that prints; the ribs carry the sash" },
+  { id = "COLLAR_WALL", label = "Collar wall", unit = "mm", type = "float", default = 2.0, why = "under a hose clamp" },
+  { id = "RIBS", label = "Ribs", type = "int", default = 3, why = "carry the sash's weight and brace the slats" },
+  { id = "RIB_T", label = "Rib thickness", unit = "mm", type = "float", default = 1.2, why = "three lines of a 0.4 mm nozzle" },
+]
+views = [
+  { id = "34", alt = "The window vent seen from the room, the way it sits: the flat roof over the stool strip and the drop in front of it, the slot's pointed end showing past it at the right, and the round cuff below leaning 45 degrees to the left, its bead at the end." },
+  { id = "top", alt = "The window vent from straight above: the slot along the far edge, the roof over the stool strip and the drop, and the cuff's bead showing below the room-side edge at the left." },
+]
+
+[[models.variants]]
+id = "4in"
+label = "4 in duct"
+params = { SLOT_W = 240.0, REACH = 12.0, WALL = 0.84, RIBS = 3, ROOF_TOP = 40.0 }
+turn = [0, 90, 0]
+stl = "models/exhaust/out/window-vent.stl"
+step = "models/exhaust/out/window-vent.step"
+report = { file = "models/exhaust/out/report.json", match = "^(?!cuff coupon)" }
+holds = "a 100 mm (4 in) flexible duct"
+
+[[models.plates]]
+file = "models/exhaust/out/window-vent.3mf"
+holds = { "4in" = 1 }
+
+[[models.coupons]]
+id = "cuff-coupon"
+title = "Cuff coupon"
+purpose = "The cuff's end, standing upright: the bead and the start of the clamp's band, to try the duct on before the whole vent."
+files = ["models/exhaust/out/coupon-cuff.stl", "models/exhaust/out/coupon-cuff.3mf"]
+report = { file = "models/exhaust/out/report.json", match = "^cuff coupon" }
+stl = "models/exhaust/out/coupon-cuff.stl"
+note = "We didn't print it: the cuff's sizes match a printed collar that already holds this duct."
+
 # ------------------------------------------------------------------------------------------------------- credits --
 # Every name here appears in NOTICE (the site test checks it).
 
@@ -815,3 +920,9 @@ how = "the layout and orientation, from their photos only; no files of theirs ar
 what = "Bambu Lab and X2D"
 who = "Bambu Lab"
 how = "trademarks of Bambu Lab; this project is not affiliated with or endorsed by Bambu Lab"
+
+[credits.blackmesa]
+what = "X2D Low-Profile 100mm Vertical fume Extractor"
+who = "Black Mesa Printing"
+licence = "CC BY-NC-SA 4.0"
+how = "the duct collar's sizes and the bead that holds the duct, measured from their files; none of their geometry is used"
