@@ -1,6 +1,6 @@
 # Skills
 
-The plugin has 18 skills, in four stages. A skill is a page of instructions Claude Code loads when the work calls for
+The plugin has 19 skills, in four stages. A skill is a page of instructions Claude Code loads when the work calls for
 it: you don't need to name one. Each starts when its description matches what you ask, and you can start one by name
 too, as `/workshop:<skill>`.
 
@@ -13,7 +13,7 @@ printer, a Bambu Lab X2D, and say so: on another printer, take them as starting 
 |---|---|
 | [Design](#design) | `measure-from-photos`, `freecad-build`, `remix-a-model`, `design-for-fdm`, `fits-and-tolerances`, `mechanisms`, `boxes-and-enclosures`, `gridfinity`, `render-and-review` |
 | [Slice](#slice) | `bambu-cli-slicing`, `keep-project-settings`, `ams-and-colour`, `materials-and-plates` |
-| [Print](#print) | `print-a-plate`, `watch-a-print`, `fix-a-print` |
+| [Print](#print) | `print-a-plate`, `watch-a-print`, `fix-a-print`, `print-a-museum-scan` |
 | [Run](#run) | `maker-project`, `doctor` |
 
 ## Design
@@ -213,6 +213,21 @@ spaghetti, with concrete Bambu Studio settings and plate care.
 - **Produces** one or two changes with a reason each, put into the tuned presets, a re-slice, a coupon to reprint,
   and a line in the project's README.
 - **Uses** `references/symptoms.md`, `bambu_presets.py --set` and `project_presets.py`.
+
+### `print-a-museum-scan`
+
+Prints a museum's open-access 3D scan of a sculpture, bust, fossil or artefact: finds it in an open collection, reads
+its licence, downloads it to a scratch folder, makes it a printable part, slices it with supports and hands it to
+`print-a-plate`.
+
+- **Starts when** someone wants to print a statue, a bust, a famous sculpture or a museum's scan, names a collection
+  such as the Smithsonian's or Scan the World, or hands over a GLB, OBJ or PLY scan.
+- **Produces** the model's licence and source in the project's README; one closed solid at the chosen height with a
+  flat base, and a report of whether it is closed, stands on its base and fits the bed; a slice with supports, and
+  what they cost; then a print, through `print-a-plate`, with the person's go.
+- **Uses** `references/sources.md` (the collections, their licences, and how to search and download each), the
+  plugin's `prep_scan.py` and `quick_render.py` (in Blender), and the `bambu-cli-slicing` and
+  `keep-project-settings` skills.
 
 ## Run
 

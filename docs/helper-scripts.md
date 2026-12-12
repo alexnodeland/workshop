@@ -1,10 +1,10 @@
 # Helper scripts
 
-The plugin carries five Python scripts the skills run, in
+The plugin carries six Python scripts the skills run, in
 [`plugins/workshop/scripts/`](../plugins/workshop/scripts/). Four use the standard library only, and run with
 `python3 -I`, which keeps out the working directory, `PYTHON*` environment variables and your user site-packages; two
-of `measure_model.py`'s outputs need matplotlib or Pillow, which uv fetches for the run. `quick_render.py` runs inside
-Blender. Inside Claude Code the skills call them as `"${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"`. The `maker-project`
+of `measure_model.py`'s outputs need matplotlib or Pillow, which uv fetches for the run. `quick_render.py` and
+`prep_scan.py` run inside Blender. Inside Claude Code the skills call them as `"${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"`. The `maker-project`
 skill copies the two preset scripts into each project, so its `slice.sh` runs without the plugin.
 
 | Script | What it does | Used by |
@@ -13,7 +13,8 @@ skill copies the two preset scripts into each project, so its `slice.sh` runs wi
 | [`project_presets.py`](#project_presetspy) | Makes a 3MF exported by the command-line slicer keep its tuned settings in the app | `keep-project-settings`, `fix-a-print`, `maker-project` |
 | [`bambu_studio_mcp_update.py`](#bambu_studio_mcp_updatepy) | Tells whether the `bambu-studio` server is behind the newest release, and restarts it onto it | `doctor` |
 | [`measure_model.py`](#measure_modelpy) | Reads someone else's 3MF (title, designer, licence, description), takes its parts out as STLs, and measures them: height maps, pockets, sections | `remix-a-model` |
-| [`quick_render.py`](#quick_renderpy) | Quick grey Blender renders of STLs: iso, top, underside, close-ups | `remix-a-model` |
+| [`quick_render.py`](#quick_renderpy) | Quick grey Blender renders of STLs: iso, top, underside, close-ups | `remix-a-model`, `print-a-museum-scan` |
+| [`prep_scan.py`](#prep_scanpy) | Turns a downloaded 3D scan into a printable STL in Blender: one closed solid at a chosen height, a flat base, a report | `print-a-museum-scan` |
 
 The same folder holds the four servers' launchers, `run-*.sh`, and `mcp-supervisor.mjs`, which runs the `bambu-studio`
 server so that it can be restarted in place; [Servers](servers.md) describes them.
@@ -182,3 +183,31 @@ the measuring and rendering scripts (on a small 3MF it builds, with the plots an
 matplotlib or Pillow is installed), `tests/test_templates.py` the `freecad-build` template's STEP pin, and
 `tests/test_plugin_scripts.py` the launchers and the print guard, and `tests/test_supervisor.py` the supervisor, run
 by Node with a fake MCP server (`tests/fake_mcp_server.py`) under it. `make test` runs them.
+
+## `prep_scan.py`
+
+Turns a downloaded 3D scan (a museum's sculpture, a fossil, a statue) into a printable STL, headless in Blender (the
+`print-a-museum-scan` skill). A scan is a surface, not a part: it comes in metres or no unit at all, open underneath,
+split along its texture seams, with specks beside it and millions of triangles.
+
+```sh
+S=plugins/workshop/scripts/prep_scan.py
+blender -b --python-exit-code 1 -P "$S" -- scan.glb --height 150                     # 150 mm tall, beside the scan
+blender -b --python-exit-code 1 -P "$S" -- scan.obj --height 120 --cut 2 --rotate 90,0,0 --out bust.stl
+blender -b --python-exit-code 1 -P "$S" -- scan.ply --scale 1000 --triangles 300000  # metres to mm, as it is
+```
+
+- **Reads** STL, OBJ, PLY, glTF and GLB, USD and USDZ.
+- **Does, in order:** joins every mesh, drops materials and merges vertices split along seams; turns it by
+  `--rotate` (degrees about x, y, z); scales it to `--height` mm or by `--scale`; drops loose parts smaller than
+  `--min-part` of the whole (0.02); cuts `--cut` mm off the bottom flat; fills every hole; rebuilds it from voxels of
+  `--voxel` mm if it still isn't closed (or always, with `--remesh`; by default the longest side / 800, at least
+  0.15 mm); decimates it to `--triangles` (400,000); puts it on the bed, its lowest point at z 0.
+- **Writes** `<scan>-print.stl` beside the scan (or `--out`) and a JSON report beside the STL: its size, triangles,
+  whether it is closed, its volume, the area of the base it stands on, whether its centre of mass is over that base,
+  and whether it fits the bed (`--bed`, by default the X2D's 256 x 256 x 261 mm). It refuses a folder inside a git
+  repository.
+- **Exits** 0 when the result is closed, 1 when it isn't, or on an error.
+
+On a test dome with an open underside and a speck beside it, it drops the speck, fills the underside and reports
+its volume within 1 % of a hemisphere's. The tests run it in Blender when Blender is installed.
