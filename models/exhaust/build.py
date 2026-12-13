@@ -7,11 +7,17 @@
 #
 # Frame (installed, the stool strip level): x across the window, centred, positive to the right as seen from the
 # room; y outward, 0 at the closed sash's room-side face (negative is into the room); z up from the sill at the
-# sash's room-side face. The sill under the sash slopes down outward at SILL_SLOPE. The slot's floor is level, and
-# feet under it, its ribs and end walls carried down, stand on the sill's slope.
+# sash's room-side face. The sill under the sash slopes down outward at SILL_SLOPE.
+# The slot has no floor: the sill and the stool strip are its floor. Its ribs and end walls stand on them, as feet
+# cut to the sill's slope under the sash and 0.5 mm clear of the strip room-side of it. The one piece of floor left
+# is the heel, a band over the strip's front edge that closes the passage against the wood, and room-side of the heel
+# the chute, a 45-degree wall down to the hopper's back.
 # The files are written roof-down, as they print: the roof is one plane, on the bed, and installed down becomes up.
-# So every face that faces up when installed faces down as it prints: the floors are bridges between the ribs, and
-# everything else (the hopper, the tube, the grate's bars) slopes at 45 degrees or steeper.
+# So every face that faces up when installed faces down as it prints, and a level one is a ceiling laid over air.
+# Two floors coupons had level floors bridging 23.5 mm from rib to rib in PETG, and both strung along every channel.
+# Now nothing level is wider than FLAT_MAX (STANDARDS.md): the heel is carried by the ribs and a fin between each
+# pair, with 45-degree haunches that leave flats HEEL_FLAT wide, and everything else (the chute, the hopper to its
+# point, the tube, the grate's bars) slopes at 45 degrees or steeper.
 import json
 import math
 import os
@@ -54,22 +60,23 @@ SLOT_W = env("SLOT_W", 220.0)         # the narrowest whose passage over the str
 REACH = env("REACH", 12.0)            # the mouth stops this far past the sash's outside face
 TURN_MIN = 40.0                       # room left before the storm frame for the air to turn up and out
 LAYER_H = 0.24                        # slice.sh's layers
-SKIN = env("SKIN", 0.72)              # the roof and the floors, which print flat: 3 layers
+SKIN = env("SKIN", 0.72)              # the roof, which prints flat on the bed: 3 layers
 WALL = env("WALL", 0.84)              # walls that stand up as it prints: 2 lines
 FUN_T = env("FUN_T", 0.84)            # the hopper's sloping walls, square to their faces
-HEEL_CLEAR = 0.5                      # the floor over the stool strip clears it, so the slot sits flat under the sash
+HEEL_CLEAR = 0.5                      # the underside over the stool strip clears it, so the slot sits flat under the sash
 OAK_GAP = env("OAK_GAP", 5.0)         # below the strip's top, nothing comes nearer its front edge than this
 B_LEN = 20.0                          # the hopper's rectangular outlet becomes the round tube over this length
 DROP_HALF_Y = 35.0                    # the outlet's half-depth
 TUBE_L = 30.0                         # straight tube from the transition to the cuff's end (>= CLAMP_L + BEAD_L)
 R_MOUTH, R_FRONT = 6.0, 20.0          # plan corners: at the mouth, and room-side
-R_EDGE = 2.5                          # edges that print on top, rounded outside
-# Where a floor meets an end wall inside, a 45-degree chamfer, not a round: the floor's first layer lays its wall
-# loops along the end wall, three of them inboard of the wall's 0.84, and the top of a round is too flat to carry
-# them. On the round they hung over the end channels for their 68 mm (the floors coupon, 2026-12-12).
-END_CHAMFER = env("END_CHAMFER", 2.5)
 R_HOP = 16.0                          # the hopper's edges, rounded (inside, less its wall), but for:
-R_KEEL = 8.0                          # its point: inside, the round is a ceiling as it prints, ~10 mm across, bridged
+# Its point (the keel), outside. Inside, the two sloping walls close there as it prints, and whatever is not a point
+# there is a ceiling the slicer closes with wall loops laid along the keel over air: at 8 mm outside (7.2 inside, 9.9 mm
+# across where flatter than 45 degrees) loops of 54 to 105 mm at a stretch; with a level strip 4.4 mm wide in place of
+# the round, four loops of 49 to 58 mm. So inside the walls run on at 45 degrees until they meet, with no round and no
+# flat, and the outside is rounded only as far as leaves 0.7 mm of wall over that edge.
+R_KEEL = env("R_KEEL", 1.2)
+KEEL_HIP = env("KEEL_HIP", 14.0)      # inside, the keel ends this far from the front wall, in a 45-degree hip
 R_FL = 16.0                           # its front edge on the outlet's side: the transition starts this far inside
                                       # the hopper, so its root covers the round (else the passage shows through)
 CHAMFER = 0.6                         # edges on the bed, against elephant's foot
@@ -87,8 +94,15 @@ BEAD_TAPER = 10.0                     # its back tapers to the collar over this 
                                       # in mid-air on the tube's underside; tapered, it is a 2 mm overhang at ~55 deg
 
 # --- Inside ---
-RIB_T = env("RIB_T", 0.84)            # ribs: walls along y under the floors, which bridge from one to the next
-BRIDGE_MAX = 25.0                     # the longest bridge the floors may make between ribs
+RIB_T = env("RIB_T", 0.84)            # ribs: walls along y under the roof, which carry the sash; 2 lines
+FOOT_T = env("FOOT_T", 1.26)          # under the sash they stand on the sill with no floor to tie them: 3 lines
+N_RIBS = 8                            # 24.3 mm apart, as both floors coupons printed them
+FLAT_MAX = 8.0                        # STANDARDS.md: nothing flat wider than this prints over air
+HEEL_FLAT = 5.9                       # the heel's flats: the widest ceiling the standard has printed
+HEEL_T = 2 * LAYER_H                  # the heel's skin: 2 layers, the first a bridge across each flat
+HEEL_LAP = env("HEEL_LAP", 6.0)       # the heel reaches this far over the strip from its front edge
+LAP_MIN = 3.0                         # and must, this far, wherever the vent ends up along y
+FIN_BACK = 6.0                        # the heel's fins start this far room-side of it, under the chute
 STIFF_D = 6.0                         # stiffeners inside the hopper's front and back faces and along its sloping
 ROOF_D = 5.0                          # faces, this deep; under its roof, the ribs carry on this deep
 GAP_MAX = 5.0                         # a house mouse passes about 6 mm
@@ -99,8 +113,8 @@ GRATE_L = 5.0                         # the bars' depth at the mouth
 AREA_MIN = 4000.0                     # mm2: the narrowest passage may not be smaller than this (README)
 VOL_MAX = 153.0                       # cm3: the first vent sliced at 162 g from 146.6 cm3; this keeps it near 170 g
 COUPON_L = 20.0                       # the coupon: the bead and the clamp's band, enough to try the duct on
-FLOOR_RIBS = 2                        # the floors' coupon: the slot's left end to this rib, so its end channel and
-                                      # one between ribs, with both floors' bridges and the grate
+COUPON_RIBS = 2                       # the slot coupon: the slot's left end to this rib, so its end channel and one
+                                      # between ribs: four of the heel's flats, the chute, the feet and the grate
 
 # --- Derived ---
 XR = SLOT_W / 2
@@ -136,31 +150,38 @@ U_OUT = H_C / S2                      # positions along the tube's axis (E), fro
 APEX_W = (APEX[0] - APEX[1] - C_AX) / S2   # the point, across the tube (w)
 U_C = U_OUT - B_LEN                   # where the tube is round
 U_F = U_C - TUBE_L                    # the cuff's free end
-Y_RAMP = HEEL_Z / (1 - TS)            # the underside steps off the strip at 45 degrees and meets the sill here
-Z_FLOOR = -Y_RAMP * TS                # and runs level from there to the mouth, the feet under it down to the sill
+Y_RAMP = HEEL_Z / (1 - TS)            # the underside steps off the strip at 45 degrees and meets the sill here,
+Z_FLOOR = -Y_RAMP * TS                # at this height, and follows the sill from there to the mouth
+Y_H0 = Y_GAP                          # the heel: from OAK_GAP in front of the strip's edge
+Y_H1 = -OAK_D + HEEL_LAP              # to HEEL_LAP over the strip
+Y_HK = Y_H0 - (FUN_T * S2 - HEEL_T)   # inside, the chute leaves the heel's level here
+Z_CHUTE = HEEL_Z - (Y_H0 - Y_DB)      # the chute's foot outside, on the hopper's back face
 X_V = -XR + 9.0                       # the hopper's short upright wall, where its left face would meet the roof
-R_S = 20.0                            # the plan steps in to it behind the hopper in an S of two arcs this radius
+# The plan steps in to it behind the hopper in an S of two arcs this radius. At 20 the S ran on over the strip and
+# narrowed the slot at the heel, which is the passage's narrowest part; at 10 it ends 1 mm short of the heel.
+R_S = 10.0
 S_TURN = math.acos(1 - (X_V + XR) / (2 * R_S))   # each arc's turn
 S_D = R_S * math.tan(S_TURN / 2)                 # its tangent length
 
 
-def _ribs():
-    span = SLOT_W - 2 * WALL
-    n = 0
-    while (span - n * RIB_T) / (n + 1) > BRIDGE_MAX:
-        n += 1
-    pitch = span / (n + 1)
-    return [-XR + WALL + pitch * (k + 1) for k in range(n)], (span - n * RIB_T) / (n + 1)
+def _walls():
+    """The ribs, evenly across the slot; a fin in the middle of every channel (between ribs, and between an end wall
+    and the first rib), which holds the heel up there; and the haunch each wall gets under the heel, the size that
+    leaves HEEL_FLAT level between two haunches in the widest channel."""
+    pitch = (SLOT_W - 2 * WALL) / (N_RIBS + 1)
+    ribs = [-XR + WALL + pitch * (k + 1) for k in range(N_RIBS)]
+    edges = [-XR + WALL] + [x + s * RIB_T / 2 for x in ribs for s in (-1, 1)] + [XR - WALL]
+    fins = [(edges[2 * k] + edges[2 * k + 1]) / 2 for k in range(N_RIBS + 1)]
+    widest = max((edges[2 * k + 1] - edges[2 * k] - RIB_T) / 2 for k in range(N_RIBS + 1))
+    return ribs, fins, max(0.0, (widest - HEEL_FLAT) / 2), widest
 
 
-RIB_X, BRIDGE = _ribs()
+RIB_X, FIN_X, HAUNCH, CHANNEL = _walls()
 
 
-def floor_in(y):
-    """The floor's inside height at y: over the strip, then the 45-degree step down, then the slot's level floor."""
-    if y < 0:
-        return HEEL_Z + SKIN
-    return max(min(HEEL_Z + SKIN, HEEL_Z - y + SKIN * S2), Z_FLOOR + SKIN)
+def chute_in(y):
+    """The chute's inside height at y: the 45-degree line down, room-ward, from where it leaves the heel's level."""
+    return HEEL_Z + HEEL_T - (Y_HK - y)
 
 
 def axis_pt(u, w=0.0, y=None):
@@ -386,55 +407,22 @@ def hopper_section(inside):
 
 
 def slot_profile(inside):
-    """The slot and the passage over the strip, in (y, z), from the hopper's back face to the mouth."""
+    """The slot in (y, z), from the hopper's back face to the mouth. Outside: the roof, the mouth, and the underside
+    that sits in the window: the sill's line, the 45-degree step up onto the strip, the heel's level over the strip,
+    and the chute down to the hopper's back face. Inside: what is cut out of that, which is everything under the roof
+    from the heel's outer edge to the mouth, down through the underside (there is no floor), and the space above the
+    heel and the chute."""
     if not inside:
-        return [(Y_DB, SLOT_H), (MOUTH_Y, SLOT_H), (MOUTH_Y, Z_FLOOR), (Y_RAMP, Z_FLOOR), (0.0, HEEL_Z),
-                (Y_DB, HEEL_Z)]
-    y_ri = HEEL_Z + SKIN * S2 - Z_FLOOR - SKIN          # the ramp's inside meets the floor's
-    y_rh = SKIN * (S2 - 1)                              # and the inside over the strip
-    y_m = MOUTH_Y + 1
-    return [(Y_DB + WALL, SLOT_H - SKIN), (y_m, SLOT_H - SKIN), (y_m, Z_FLOOR + SKIN),
-            (y_ri, Z_FLOOR + SKIN), (y_rh, HEEL_Z + SKIN), (Y_DB + WALL, HEEL_Z + SKIN)]
+        return [(Y_DB, SLOT_H), (MOUTH_Y, SLOT_H), (MOUTH_Y, -MOUTH_Y * TS), (Y_RAMP, Z_FLOOR), (0.0, HEEL_Z),
+                (Y_H0, HEEL_Z), (Y_DB, Z_CHUTE)]
+    top, y0, y_m, low = SLOT_H - SKIN, Y_DB + WALL, MOUTH_Y + 1, -MOUTH_Y * TS - 20
+    return [(y0, top), (y_m, top), (y_m, low), (Y_H1, low), (Y_H1, HEEL_Z + HEEL_T), (Y_HK, HEEL_Z + HEEL_T),
+            (y0, chute_in(y0))]
 
 
 def normal_at(face, p):
     u, v = face.Surface.parameter(p)
     return face.normalAt(u, v)
-
-
-def round_edges(shape, r, pick):
-    """Fillet the edges pick(edge, faces) chooses, skipping edges between faces that already meet smoothly. Returns
-    the shape and how many edges were rounded (0 if the fillet failed: the build reports it)."""
-    edges = []
-    for e in shape.Edges:
-        faces = shape.ancestorsOfType(e, Part.Face)
-        if len(faces) != 2 or not pick(e, faces):
-            continue
-        m = e.valueAt((e.FirstParameter + e.LastParameter) / 2)
-        if normal_at(faces[0], m).dot(normal_at(faces[1], m)) > 0.995:
-            continue
-        edges.append(e)
-    if not edges:
-        return shape, 0
-    try:
-        s = shape.makeFillet(r, edges)
-        return (s, len(edges)) if s.isValid() and len(s.Solids) == 1 else (shape, 0)
-    except Exception:
-        return shape, 0
-
-
-def chamfer_edges(shape, d, pick):
-    """Chamfer the edges pick(edge, faces) chooses by d on both faces: on a right-angled edge, a 45-degree face. Returns
-    the shape and how many edges were chamfered (0 if the chamfer failed: the build reports it)."""
-    edges = [e for e in shape.Edges if len(shape.ancestorsOfType(e, Part.Face)) == 2
-             and pick(e, shape.ancestorsOfType(e, Part.Face))]
-    if not edges:
-        return shape, 0
-    try:
-        s = shape.makeChamfer(d, edges)
-        return (s, len(edges)) if s.isValid() and len(s.Solids) == 1 else (shape, 0)
-    except Exception:
-        return shape, 0
 
 
 def fillet_mixed(shape, kind, tries):
@@ -494,20 +482,9 @@ def hopper_kind(inside):
     return kind
 
 
-def bottom_to_side(e, faces, keep=lambda e: True):
-    """An edge between a face looking down and one standing up: a floor's edge, which prints on top."""
-    m = e.valueAt((e.FirstParameter + e.LastParameter) / 2)
-    nz = sorted(normal_at(f, m).z for f in faces)
-    return nz[0] < -0.2 and abs(nz[1]) < 0.2 and keep(e)
-
-
 def outer_envelope():
     rounded = {}
     slot = yz_prism(slot_profile(False), -XR, XR).common(outline())
-    # The floor's edges along the S and the end walls, over the strip and down the step.
-    slot, rounded["slot"] = round_edges(slot, R_EDGE, lambda e, fs: bottom_to_side(
-        e, fs, lambda e: e.BoundBox.YMax > Y_DB + 0.01 and e.BoundBox.YMax < Y_RAMP + 0.5))
-    # (not the sill's part: a fillet runs on round the tangent corner and along the mouth, and bares the passage)
     hop = xz_prism(hopper_section(False), Y_DF, Y_DB).common(outline())
     tries = [{"edge": e, "keel": R_KEEL, "front-left": R_FL} for e in (R_HOP, 14.0, 12.0)]
     hop, used = fillet_mixed(hop, hopper_kind(False), tries)
@@ -540,25 +517,36 @@ def passage(used):
     inner_plan = outline(WALL)
     mouth = box(-XR + R_MOUTH, XR - R_MOUTH, MOUTH_Y - WALL - 1, MOUTH_Y + 2, -400, 400)
     slot = yz_prism(slot_profile(True), -XR + WALL, XR - WALL).common(inner_plan.fuse(mouth))
-    chamfered, rounded["slot inside"] = chamfer_edges(slot, END_CHAMFER, lambda e, fs: bottom_to_side(
-        e, fs, lambda e: e.BoundBox.YMax > Y_DB + WALL + 0.01 and e.BoundBox.YMax < MOUTH_Y - R_MOUTH + 0.01))
-    # Kept to the straight end walls, where the loops hang. The chamfer runs on round the mouth's plan corners and ends
-    # in a ridge where they meet the mouth (and on the sloping floor of 2026-12-12 it leaned flatter than 45 degrees
-    # there); round the corner the loops span only a few mm.
-    gusset = slot.cut(chamfered).common(box(-400, 400, -400, MOUTH_Y - R_MOUTH, -400, 400))
-    slot = slot.cut(gusset)
-    rounded["slot inside"] *= int(slot.isValid() and len(slot.Solids) == 1 and gusset.Volume > 0)
     sec = hopper_section(True)
     # The hopper's inside: built as the outside is, from the section moved in by its walls, and rounded by the
     # outside's radii less the wall, so every round keeps the wall's thickness (an offset of the outside fails).
+    # But its point, which stays sharp: a round there is a ceiling (R_KEEL).
     hop = xz_prism(sec, Y_DF, Y_DB - FUN_T).common(outline(WALL))
-    hop, got = fillet_mixed(hop, hopper_kind(True), [{k: r - FUN_T for k, r in used.items()}] if used else [])
+    kind = hopper_kind(True)
+
+    def but_keel(e, fs):
+        k = kind(e, fs)
+        return None if k == "keel" else k
+
+    radii = {k: r - FUN_T for k, r in used.items() if k != "keel"}
+    hop, got = fillet_mixed(hop, but_keel, [radii] if used else [])
     rounded["hopper inside"] = int(bool(got))
+    # The keel's front end: there the front edges' two rounds run into each other in a bowl, flatter than 45 degrees.
+    # So the keel ends KEEL_HIP short of the front wall, and from its end the inside climbs to those rounds as a cone
+    # at 45 degrees, its point on the keel's line.
+    y_h = Y_DF + WALL + KEEL_HIP
+    hip = Part.makeCone(0, 300, 300, V(APEX[0], y_h, APEX[1] + FUN_T * S2), V(0, 0, 1))
+    hipped = hop.common(hip.fuse(box(-400, 400, y_h, 400, -400, 400)))
+    rounded["keel hip"] = int(hipped.isValid() and len(hipped.Solids) == 1 and hipped.Volume < hop.Volume)
+    hop = hipped
     # Through the back wall: the hopper's inside as it is just in front of the wall (its rounds included), carried
-    # into the slot, above the floor over the strip.
-    cut = hop.common(box(-400, 400, Y_DB - FUN_T - 0.6, Y_DB - FUN_T - 0.5, HEEL_Z + SKIN, 400))
+    # into the slot, above the chute's inside, which runs on through the wall at its 45 degrees: so the wall below
+    # the opening starts, as it prints, where the chute reaches it.
+    cut = hop.common(box(-400, 400, Y_DB - FUN_T - 0.6, Y_DB - FUN_T - 0.5, Z_CHUTE - 3, 400))
     face = [f for f in cut.Faces if abs(f.normalAt(0, 0).y) > 0.99 and f.CenterOfMass.y > Y_DB - FUN_T - 0.55][0]
-    join = face.extrude(V(0, FUN_T + WALL + 1.0, 0))
+    ya, yb = Y_DB - FUN_T - 2, Y_DB + WALL + 2
+    above = yz_prism([(ya, 400), (yb, 400), (yb, chute_in(yb)), (ya, chute_in(ya))], -400, 400)
+    join = face.extrude(V(0, FUN_T + WALL + 1.0, 0)).common(above)
     trans = td_trans(FUN_T, R_I)   # as outside
     bore = cyl(R_I, U_F - 1, U_C)
     s = slot
@@ -575,7 +563,7 @@ def stiffeners():
     for x in RIB_X:
         x0, x1 = x - RIB_T / 2, x + RIB_T / 2
         st.append(box(x0, x1, Y_DF, Y_DF + WALL + STIFF_D, -200, 100))
-        zt = HEEL_Z + SKIN   # its end slopes 45 degrees off the wall, so as it prints it grows out of the wall
+        zt = chute_in(Y_DB - WALL)   # its end slopes 45 degrees off the wall, in line with the chute's inside
         st.append(yz_prism([(Y_DB - WALL - STIFF_D, -200), (Y_DB, -200), (Y_DB, zt), (Y_DB - WALL, zt),
                             (Y_DB - WALL - STIFF_D, zt - STIFF_D)], x0, x1))
         st.append(box(x0, x1, Y_DF, Y_DB + WALL + 0.5, SLOT_H - SKIN - ROOF_D, 100))
@@ -593,21 +581,40 @@ def stiffeners():
     return st
 
 
-def feet():
-    """Under the slot's level floor, from the step's foot to the mouth: each rib and both end walls carried down to the
-    sill, so the slot stands on the sill's slope across its width. As it prints they are walls standing on the floor,
-    which stays a level bridge from rib to rib. Not along the mouth: the pockets between them stay open outward.
-    Each reaches up past the floor into its rib or wall, and starts R_EDGE past the step's foot: the round on the
-    step's outside edge runs on along the end walls a little way, and a foot that stopped at the floor's underside
-    began 0.2 mm above what the round left of the wall, in mid-air as it prints."""
-    top = Z_FLOOR + R_EDGE + 0.5
-    y0 = Y_RAMP + R_EDGE
-    prof = [(y0, top), (MOUTH_Y, top), (MOUTH_Y, -MOUTH_Y * TS), (y0, -y0 * TS)]
-    ring = outline().cut(outline(WALL))
-    walls = [ring.common(box(XR - R_MOUTH, 400, -400, 400, -400, 400)),
-             ring.common(box(-400, -XR + R_MOUTH, -400, 400, -400, 400))]
-    ribs = [box(x - RIB_T / 2, x + RIB_T / 2, -400, 400, -400, 400) for x in RIB_X]
-    return yz_prism(prof, -XR - 1, XR + 1).common(fuse_all(ribs + walls)).common(outline())
+def slot_walls():
+    """Inside the slot, every wall that runs along y, each standing on the roof as it prints.
+    The ribs, from the hopper's back wall to the mouth: RIB_T over the strip, FOOT_T from the sash's face outward,
+    where they stand on the sill as feet with no floor to tie them to each other (the grate does, at the mouth).
+    A fin in the middle of each channel, under the heel: it starts FIN_BACK room-side of the heel, under the chute,
+    and past the heel's outer edge its free edge climbs to the roof at 45 degrees, so as it prints it is a gusset
+    38 mm long on the bed that narrows to the heel's 11.
+    And under the heel a haunch on each side of every rib and fin and on both end walls: a 45-degree corbel HAUNCH
+    deep, which leaves the heel level for at most HEEL_FLAT between two of them."""
+    w = [box(x - RIB_T / 2, x + RIB_T / 2, Y_DB - FUN_T - 1, MOUTH_Y, -100, 100) for x in RIB_X]
+    w += [box(x - FOOT_T / 2, x + FOOT_T / 2, 0, MOUTH_Y, -100, 100) for x in RIB_X]
+    zl = HEEL_Z + HEEL_T
+    y0, y1 = Y_H0 - FIN_BACK, Y_H1 + SLOT_H - zl
+    gusset = yz_prism([(y0, -100), (Y_H1, -100), (Y_H1, zl), (y1, SLOT_H), (y1, 100), (y0, 100)], -XR, XR)
+    w.append(fuse_all([box(x - RIB_T / 2, x + RIB_T / 2, -400, 400, -400, 400) for x in FIN_X]).common(gusset))
+    faces = [(-XR + WALL, 1), (XR - WALL, -1)] + [(x + sg * RIB_T / 2, sg) for x in RIB_X + FIN_X for sg in (-1, 1)]
+    h, e = HAUNCH, 0.3   # each reaches e into its wall and into the heel's skin
+    for xf, sg in faces:
+        w.append(xz_prism([(xf - sg * e, zl - e), (xf + sg * (h + e), zl - e), (xf - sg * e, zl + h + e)], Y_HK, Y_H1))
+    return w
+
+
+def sill(deg):
+    """The sill under the sash, sloping down outward."""
+    t = box(-1000, 1000, 0, 1000, -1000, 0)
+    t.rotate(V(0, 0, 0), V(1, 0, 0), -deg)
+    return t
+
+
+def wood():
+    """What the slot stands on, and what closes it underneath: the stool strip, solid below, and the sill, solid below
+    its line from the strip's face (sill() leaves a wedge open there, behind its turned back face)."""
+    under = yz_prism([(0, 0), (1000, -1000 * TS), (1000, -1000), (0, -1000)], -1000, 1000)
+    return box(-1000, 1000, -OAK_D, 0, -1000, STOOL_STEP).fuse(under)
 
 
 def slab45(c, sgn, t, y0, y1):
@@ -636,11 +643,14 @@ def grate_bars():
 def build():
     outer, otrans, r_out, used = outer_envelope()
     inner, slot_in, hop_in, join, itrans, r_in = passage(used)
-    shell = outer.cut(inner)
-    ribs = [box(x - RIB_T / 2, x + RIB_T / 2, Y_DB - FUN_T - 1, MOUTH_Y, -100, 100) for x in RIB_X]
-    fins = fuse_all(ribs + grate_bars()).common(slot_in.fuse(join)).fuse(fuse_all(stiffeners()).common(hop_in))
-    vent = shell.fuse(fins).fuse(feet()).removeSplitter()
-    air = inner.cut(fins).common(box(-XR - 30, XR + 1, -400, MOUTH_Y, -400, 200))
+    shell = outer.cut(inner)   # the cut goes through the underside: what is left under the roof is the end walls
+    # The slot's walls and the grate's bars, kept to the cut (so the bars end at the mouth's inside edge) and to the
+    # outside (so ribs, end walls and bars all end on the underside's line: the strip's level, the step, the sill).
+    fins = fuse_all(slot_walls() + grate_bars()).common(slot_in.fuse(join)).common(outer)
+    fins = fins.fuse(fuse_all(stiffeners()).common(hop_in))
+    vent = shell.fuse(fins).removeSplitter()
+    # The air: the cut, less what stands in it, closed underneath by the wood it sits on.
+    air = inner.cut(fins).cut(wood()).common(box(-XR - 30, XR + 1, -400, MOUTH_Y, -400, 200))
     return vent, outer, inner, air, otrans, itrans, {**r_out, **r_in}
 
 
@@ -675,18 +685,6 @@ def from_print(p, zmax):
     return V(p.x, -p.y, zmax - p.z)
 
 
-def is_bridge(q):
-    """An installed point on a floor's inside, in the slot, over the strip, or through the hopper's back wall: there the
-    floor is a bridge from rib to rib as it prints. Not its chamfer at an end wall, which stands at 45 degrees and
-    answers to the overhang check like any other face."""
-    return Y_DB - FUN_T - 0.5 < q.y < MOUTH_Y + 0.5 and abs(q.x) < XR and q.z < floor_in(q.y) + 0.05
-
-
-KEEL_IN = R_KEEL - FUN_T              # the keel's round inside
-KEEL_SPAN = 2 * KEEL_IN * math.sin(math.radians(44))   # the part of it flatter than the overhang limit, across
-KEEL_END = KEEL_IN + 4.0               # its front end, where it blends into the front face's rounds, a little wider
-
-
 def is_lip(q):
     """An installed point on the outlet's lip, round its pointed end: where the bore's top leaves the hopper's face."""
     u, w = (q.x + q.z) / S2, ((q.x - q.z) - C_AX) / S2
@@ -695,13 +693,28 @@ def is_lip(q):
             and abs(q.y - Y_C) < b + 1.5)
 
 
-def is_keel(q):
-    """An installed point on the keel's round inside the hopper, or where it meets the front face's rounds: as it
-    prints, the top of the arch the two sloping walls close with, KEEL_SPAN across, which bridges."""
-    cz = APEX[1] + FUN_T * S2 + KEEL_IN * S2           # the round's centre, above the inside's point
-    arch = abs(q.x - APEX[0]) < KEEL_IN and math.hypot(q.x - APEX[0], q.z - cz) < KEEL_IN + 0.3 and q.z < cz
-    end = q.y < Y_DF + WALL + R_HOP and abs(q.x - APEX[0]) < KEEL_END and q.z < cz + 2
-    return Y_DF < q.y < Y_DB and (arch or end)
+def air_span(shape, c, slabs, reach=60.0):
+    """How far a level ceiling spans over air at c, a point on it (print frame): the layer under it is cut from the
+    shape, and the nearest plastic on that layer found either way along x, and either way along y. The shorter of the
+    two spans is the bridge the slicer can lay. A side with no plastic within reach counts as reach, so a ledge held
+    on one side only reads as wider than anything allowed. slabs keeps the cut layers, by height."""
+    key = round(c.z, 2)
+    if key not in slabs:
+        bb = shape.BoundBox
+        slabs[key] = shape.common(Part.makeBox(bb.XLength + 2, bb.YLength + 2, LAYER_H / 2,
+                                               V(bb.XMin - 1, bb.YMin - 1, c.z - 0.75 * LAYER_H)))
+    p = V(c.x, c.y, c.z - LAYER_H / 2)
+
+    def far(dx, dy):
+        hit = Part.makeLine(p, p + V(dx, dy, 0) * reach).common(slabs[key])
+        return min((v.Point.distanceToPoint(p) for v in hit.Vertexes), default=reach)
+
+    return min(far(1, 0) + far(-1, 0), far(0, 1) + far(0, -1))
+
+
+def flat_place(q):
+    """Whether an installed point is in the one place built to have a level ceiling: under the heel."""
+    return "heel" if Y_HK - 1 < q.y < Y_H1 + 0.5 and abs(q.z - HEEL_Z - HEEL_T) < 0.1 else "elsewhere"
 
 
 def in_bead(q):
@@ -732,17 +745,17 @@ def exact_tilt(shape, faces, c):
     return math.degrees(math.acos(max(-1.0, min(1.0, -n.z))))
 
 
-def overhang(m, zmax, shape=None, limit_deg=45.0, tol_deg=1.0):
-    """Faces off the bed tilted less than limit_deg - tol_deg from horizontal while facing down as it prints: the
-    floors' bridges apart, and the rest, each facet judged by the shape's own surface where it has one. Returns
-    (bridge area, other area, the flattest other tilt, where, the bead's taper, the area the surface cleared)."""
-    flattest, bridged, other, where, bead, cleared = 90.0, 0.0, 0.0, None, 0.0, 0.0
+def overhang(m, zmax, shape, limit_deg=45.0, tol_deg=1.0, level_deg=5.0):
+    """Faces off the bed that face down flatter than limit_deg - tol_deg as it prints, each facet judged by the
+    shape's own surface where it has one. No place is let off. Level ones are ceilings: they are returned, to be
+    measured. Returns (ceilings as (area, centre, points), the other area, its flattest tilt, where, the bead's
+    taper, the area the surface cleared)."""
+    flattest, other, where, bead, cleared, flats = 90.0, 0.0, None, 0.0, 0.0, []
     faces = []
-    if shape is not None:
-        for f in shape.Faces:
-            bb = f.BoundBox
-            bb.enlarge(0.1)
-            faces.append((bb, f))
+    for f in shape.Faces:
+        bb = f.BoundBox
+        bb.enlarge(0.1)
+        faces.append((bb, f))
     for f in m.Facets:
         n = f.Normal
         if n.z >= 0 or min(p[2] for p in f.Points) < 0.05:
@@ -752,20 +765,33 @@ def overhang(m, zmax, shape=None, limit_deg=45.0, tol_deg=1.0):
             continue
         c = V(*[sum(p[k] for p in f.Points) / 3 for k in range(3)])
         q = from_print(c, zmax)
-        if is_bridge(q) or is_keel(q):
-            bridged += f.Area
-        elif in_bead(q) and tilt > BEAD_TILT - 1.5:
+        if in_bead(q) and tilt > BEAD_TILT - 1.5:
             bead += f.Area
-        else:
-            t = exact_tilt(shape, faces, c) if faces else None
-            if t is not None and t >= limit_deg - tol_deg:
-                cleared += f.Area
-                continue
-            tilt = tilt if t is None else t
-            other += f.Area
-            if tilt < flattest:
-                flattest, where = tilt, q
-    return bridged, other, flattest, where, bead, cleared
+            continue
+        t = exact_tilt(shape, faces, c)
+        if t is not None and t >= limit_deg - tol_deg:
+            cleared += f.Area
+            continue
+        tilt = tilt if t is None else t
+        if tilt < level_deg:
+            flats.append((f.Area, c, [V(*p) for p in f.Points]))
+            continue
+        other += f.Area
+        if tilt < flattest:
+            flattest, where = tilt, q
+    return flats, other, flattest, where, bead, cleared
+
+
+def on_edge(p, flats, tol=0.03):
+    """Whether p lies on an edge of one of the level facets: a ridge there is a ceiling's own edge."""
+    for _a, _c, pts in flats:
+        for k in range(3):
+            a, b = pts[k], pts[(k + 1) % 3]
+            ab = b - a
+            t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.dot(ab), 1e-12)))
+            if (a + ab * t).distanceToPoint(p) < tol:
+                return True
+    return False
 
 
 def local_minima(m, bed=0.05, eps=1e-3):
@@ -837,7 +863,8 @@ def main():
     vent, outer, inner, air, otrans, itrans, rounded = build()
     big = 1000
 
-    air_bits = [a for a in air.Solids if a.Volume > 1.0]   # the grate leaves pinholes of 0.02 mm3 at the floor
+    # The grate leaves pockets at the sill, where a bar, a foot and the sill close a corner: 1.2 mm3 at most.
+    air_bits = [a for a in air.Solids if a.Volume > 5.0]
     rep.check("vent: valid, one solid; its passage one solid, open end to end", vent.isValid()
               and len(vent.Solids) == 1 and len(inner.Solids) == 1 and len(air_bits) == 1,
               f"{len(vent.Solids)} solid(s), passage {len(inner.Solids)}, air {len(air_bits)}")
@@ -849,23 +876,29 @@ def main():
     rep.check(f"vent: {bb.XLength:.0f} wide, {bb.YLength:.0f} deep, {bb.ZLength:.0f} tall; the cuff's end "
               f"{-z_low:.0f} mm below the sill", abs(bb.ZMax - SLOT_H) < 0.01 and abs(bb.YMax - MOUTH_Y) < 0.01,
               f"{bb.XLength:.2f} x {bb.YLength:.2f} x {bb.ZLength:.2f}")
+    # Sealed: the cut leaves the body only at the mouth, at the cuff's end, and through the underside from the heel's
+    # outer edge to the mouth, where the strip and the sill close it. What is left open to the room is the clearance
+    # over the strip, HEEL_CLEAR under the heel and under both end walls as far as the sash.
     ends = box(-400, 400, MOUTH_Y - 0.01, 400, -400, 400).fuse(cyl(300, U_F - 50, U_F + 0.01))
-    leak = inner.cut(outer).cut(ends)
+    under = yz_prism([(Y_H1, HEEL_Z + 1e-3), (0.0, HEEL_Z + 1e-3), (Y_RAMP, Z_FLOOR + 1e-3),
+                      (MOUTH_Y, -MOUTH_Y * TS + 1e-3), (MOUTH_Y + 3, -MOUTH_Y * TS + 1e-3), (MOUTH_Y + 3, -100),
+                      (Y_H1, -100)], -400, 400)
+    leak = inner.cut(outer).cut(ends).cut(under)
     leak_v = leak.Volume
     where = "" if leak_v < 1e-3 else " at ({:.0f}, {:.0f}, {:.0f})".format(*leak.BoundBox.Center)
-    rep.check("passage: sealed, open only at the mouth and the cuff's end", leak_v < 1e-3,
-              f"{leak_v:.4f} mm3 outside the body{where}")
+    lap = Y_H1 + OAK_D
+    slit = (SLOT_W - 2 * WALL - 2 * Y_H1) * HEEL_CLEAR
+    rep.check(f"passage: sealed by the body, and under the slot by the strip and the sill, from the heel "
+              f"{lap:.0f} mm onto the strip (>= {LAP_MIN:.0f}) to the mouth; open only at the mouth and the cuff's end",
+              leak_v < 1e-3 and lap >= LAP_MIN and Y_H0 <= -OAK_D - OAK_GAP + 1e-6,
+              f"{leak_v:.4f} mm3 outside the body{where}; the {HEEL_CLEAR:.1f} mm clearance over the strip, under the "
+              f"heel and both end walls, is {slit:.0f} mm2 open to the room")
     past = itrans.common(cyl(300, U_C - 1, U_OUT)).cut(otrans).Volume
     rep.check("transition: the inside lies within the outside", past < 1.0, f"{past:.3f} mm3 outside")
     vol = vent.Volume / 1000
     rep.check(f"weight: {vol:.1f} cm3 (<= {VOL_MAX:.0f}, about 170 g sliced)", vol <= VOL_MAX)
 
     # The window. The frame has the stool strip level; the sill under the sash slopes down outward at SILL_SLOPE.
-    def sill(deg):
-        s = box(-big, big, 0, big, -big, 0)
-        s.rotate(V(0, 0, 0), V(1, 0, 0), -deg)
-        return s
-
     stand = {
         f"sash (closed onto the roof at {SLOT_H:.2f}, up to {SASH_SLOP:.0f} mm room-side)":
             box(-big, big, -SASH_SLOP, SASH_T, SLOT_H, big),
@@ -962,17 +995,25 @@ def main():
             pass  # the offset ate the whole opening
     rep.check(f"grate: bars at +-45 degrees, {GAP:.1f} mm openings; none holds a {GAP_MAX:.0f} mm circle",
               fits == 0 and len(faces) > 50, f"{len(faces)} openings, {fits} too big")
-    rep.check(f"floors: {len(RIB_X)} ribs, so no bridge is longer than {BRIDGE_MAX:.0f} mm", BRIDGE <= BRIDGE_MAX,
-              f"{BRIDGE:.1f} mm between ribs")
+    # The heel: every rib and fin stands on the roof under it, and reaches it.
+    zl = HEEL_Z + HEEL_T
+    posts = [vent.common(box(x - 0.2, x + 0.2, Y_H0 + 1, Y_H1 - 1, z0, z0 + 0.2)).Volume / (0.4 * 0.2 * (Y_H1 - Y_H0 - 2))
+             for x in RIB_X + FIN_X for z0 in (SLOT_H - SKIN - 0.3, zl + HAUNCH + 0.1)]
+    rep.check(f"heel: {len(RIB_X)} ribs and {len(FIN_X)} fins carry it from the roof, a haunch of {HAUNCH:.1f} on "
+              f"each, so it is level for at most {HEEL_FLAT:.1f} mm (<= {FLAT_MAX:.0f}, STANDARDS.md)",
+              min(posts) > 0.99 and CHANNEL - 2 * HAUNCH <= HEEL_FLAT + 1e-6 and HEEL_FLAT <= FLAT_MAX,
+              f"channels of {CHANNEL:.1f} at most between walls; the walls {min(posts) * 100:.0f} % solid there")
 
     # Air: each leg's free area across its own direction, ribs, stiffeners and bars taken out.
     back = box(-big, big, -big, Y_DB, -big, big)                  # the hopper and the tube, not the slot
-    in_slot = box(-big, big, Y_DB, big, 8.0, big)                 # the slot and over the strip, not the tube
+    in_slot = box(-big, big, Y_DB, big, Z_CHUTE - 2, big)         # the slot, the heel and the chute, not the tube
     named = {
         "the slot under the sash": area_on(air, V(0, SASH_T / 2, 0), V(0, 1, 0)),
         "the throat over the strip's edge": area_on(air, V(0, -2.0, 0), V(0, 1, 0)),
-        "over the strip": area_on(air, V(0, -OAK_D / 2, 0), V(0, 1, 0), in_slot),
-        "into the hopper": area_on(air, V(0, Y_DB - WALL / 2, 0), V(0, 1, 0), box(-big, big, -big, big, 8, big)),
+        "over the strip": area_on(air, V(0, Y_H1 / 2, 0), V(0, 1, 0), in_slot),
+        "over the heel": min(area_on(air, V(0, y, 0), V(0, 1, 0), in_slot) for y in (Y_H0 + 0.5, Y_H1 - 0.5)),
+        "into the hopper": area_on(air, V(0, Y_DB - WALL / 2, 0), V(0, 1, 0),
+                                   box(-big, big, -big, big, Z_CHUTE - 2, big)),
         "the hopper's mouth": area_on(air, V(0, 0, HEEL_Z), V(0, 0, 1), box(-big, big, Y_DF, Y_DB, -big, big)),
         "the outlet": area_on(air, axis_pt(U_OUT - 0.5), E, back),
         "the outlet, in the hopper's wall": area_on(air, axis_pt(U_OUT + FUN_T / 2), E,
@@ -990,32 +1031,46 @@ def main():
     rep.check("air: the grate is not the bottleneck", named["the grate"] >= a_min - 1.0,
               f"grate {named['the grate'] / 100:.1f} cm2")
 
-    # Print: roof-down. Nothing past 45 degrees but the floors' bridges and the bead's taper; nothing in mid-air.
+    # Print: roof-down. Nothing past 45 degrees but measured ceilings and the bead's taper; nothing in mid-air.
     zmax = bb.ZMax
     pv = to_print(vent)
     m = export(rep, "vent", pv, "window-vent")
-    bridged, other, flat, where, bead, cleared = overhang(m, zmax, pv)
-    rep.check(f"print: no overhang past 45 degrees from vertical (1 degree tolerance) but the floors' bridges and "
-              f"the keel's arch ({KEEL_SPAN:.1f} across)", other < 5.0 and KEEL_SPAN < BRIDGE_MAX / 2,
-              f"bridges and keel {bridged / 100:.1f} cm2; the bead's taper {bead:.0f} mm2 at {BEAD_TILT:.0f} deg "
-              f"from level, a {R_B - R_O:.0f} mm ledge; {cleared:.1f} mm2 of the mesh's facets cleared by the "
-              f"surface itself; elsewhere {other:.2f} mm2, flattest "
-                           f"{flat:.1f} degrees" + (f" at ({where.x:.0f}, {where.y:.0f}, {where.z:.0f})"
-                                                    if where else ""))
-    lows = [p for p in local_minima(m) if not is_bridge(from_print(p, zmax))]
+    flats, other, flat, where, bead, cleared = overhang(m, zmax, pv)
+    # Each level ceiling, measured on the layer under it, by the place it is in.
+    slabs, wide = {}, {"heel": [0.0, 0.0], "elsewhere": [0.0, 0.0]}
+    for area, c, _pts in flats:
+        w = wide[flat_place(from_print(c, zmax))]
+        w[0] += area
+        w[1] = max(w[1], air_span(pv, c, slabs))
+    # Over the layer under it a flat reads wider than it is built: the haunches are a layer narrower there.
+    limits = {"heel": HEEL_FLAT + 2 * LAYER_H, "elsewhere": 1.0}
+    rep.check(f"print: no overhang past 45 degrees from vertical (1 degree tolerance), and no place let off; level "
+              f"ceilings only under the heel ({HEEL_FLAT:.1f} mm), each measured over the layer under it, none over "
+              f"{FLAT_MAX:.0f} mm (STANDARDS.md)",
+              other < 5.0 and all(w[1] <= min(limits[k], FLAT_MAX) for k, w in wide.items())
+              and wide["heel"][0] > 0,
+              "; ".join(f"{k}: {w[0]:.0f} mm2 level, {w[1]:.1f} mm at most over air" for k, w in wide.items())
+              + f"; the bead's taper {bead:.0f} mm2 at {BEAD_TILT:.0f} deg from level, a {R_B - R_O:.0f} mm ledge; "
+              f"{cleared:.1f} mm2 of the mesh's facets cleared by the surface itself; sloping past 45 degrees "
+              f"{other:.2f} mm2, flattest {flat:.1f} degrees"
+              + (f" at ({where.x:.0f}, {where.y:.0f}, {where.z:.0f})" if where else ""))
+    lows = local_minima(m)
     rep.check("print: nothing starts in mid-air (no downward ridge or point off the bed)", not lows,
               f"{len(lows)} point(s)" + (": " + ", ".join(
                   "({:.0f}, {:.0f}, {:.0f})".format(*from_print(p, zmax)) for p in lows[:6]) if lows else ""))
-    rs = [(ln, from_print(mid, zmax), sl) for ln, mid, sl in ridges(m)]
-    lip = [(ln, sl) for ln, q, sl in rs if is_lip(q)]
-    rs = [(ln, q) for ln, q, sl in rs if not (is_bridge(q) or is_keel(q) or is_lip(q))]
+    rs = [(ln, mid, from_print(mid, zmax), sl) for ln, mid, sl in ridges(m)]
+    lip = [(ln, sl) for ln, _mid, q, sl in rs if is_lip(q)]
+    edge = [ln for ln, mid, q, _sl in rs if not is_lip(q) and on_edge(mid, flats)]
+    rs = [(ln, q) for ln, mid, q, _sl in rs if not (is_lip(q) or on_edge(mid, flats))]
     flat_lip = sum(ln for ln, sl in lip if sl < LIP_MIN)
     rep.check(f"print: the outlet's lip climbs at {LIP_MIN:.0f} degrees or more from level as it prints (each layer "
               f"{LAYER_H / math.tan(math.radians(LIP_MIN)):.2f} mm further at most), from the outlet's sides to its point",
               flat_lip < 1.0, f"lip {sum(ln for ln, _ in lip):.1f} mm, its least climb "
               f"{min((sl for ln, sl in lip if ln > 0.5), default=90.0):.1f} degrees; {flat_lip:.1f} mm flatter")
-    rep.check("print: no downward ridge hangs", sum(ln for ln, _ in rs) < 1.0,
-              f"{sum(ln for ln, _ in rs):.1f} mm" + "".join(f" ({q.x:.0f}, {q.y:.0f}, {q.z:.0f})" for _, q in rs[:4]))
+    rep.check(f"print: no downward ridge hangs, but a measured ceiling's own edge, {FLAT_MAX:.0f} mm at most",
+              sum(ln for ln, _ in rs) < 1.0 and max(edge, default=0.0) <= FLAT_MAX,
+              f"{sum(ln for ln, _ in rs):.1f} mm" + "".join(f" ({q.x:.0f}, {q.y:.0f}, {q.z:.0f})" for _, q in rs[:4])
+              + f"; {len(edge)} ceiling edges, the longest {max(edge, default=0.0):.1f} mm")
     pb = pv.BoundBox
     rep.check("print: fits the X2D (256 x 256 x 261)", pb.XLength < 256 and pb.YLength < 256 and pb.ZLength < 261,
               f"{pb.XLength:.1f} x {pb.YLength:.1f} x {pb.ZLength:.1f}")
@@ -1027,8 +1082,7 @@ def main():
     # support (installed frame).
     slicer = {"zmax": round(zmax, 3), "footprint": footprint(m),
               "supports": {
-                  "the keel's arch": {"box": [[APEX[0] - KEEL_END, APEX[0] + KEEL_END], [Y_DF, Y_DB],
-                                              [-1000.0, APEX[1] + (FUN_T + KEEL_IN) * S2 + 2]]},
+                  "the heel's flats": {"box": [[-XR, XR], [Y_HK - 1, Y_H1 + 1], [HEEL_Z - 1, zl + HAUNCH + 1]]},
                   "the bead's taper": {"c_ax": C_AX, "y_c": Y_C, "u": [U_F + BEAD_L, U_F + BEAD_L + BEAD_TAPER],
                                        "r": [R_O, R_B]}}}
 
@@ -1037,30 +1091,32 @@ def main():
     coupon.rotate(V(0, 0, 0), V(0, 1, 0), -45)
     coupon.translate(V(0, 0, -coupon.BoundBox.ZMin))
     m_cuff = export(rep, "cuff coupon", coupon, "coupon-cuff", step=False)
-    # The floors' coupon, cut from the vent itself and printed the same way up: the floors bridge 23.5 mm from rib to
-    # rib in PETG, well past the 8 mm the repository's own standard allows over air, so they are tried on a slice of
-    # the slot before the whole vent. In front of the hopper's back face, above the tube, so it holds nothing else.
-    x1 = RIB_X[FLOOR_RIBS - 1] + RIB_T / 2
-    # Down to the feet's tips under the sash, but not over the strip, where the hopper's back wall reaches lower.
-    cut = box(-XR - 1, x1, Y_DB + 1, 0, -4, SLOT_H + 1).fuse(box(-XR - 1, x1, 0, MOUTH_Y + 1, -MOUTH_Y * TS - 1, SLOT_H + 1))
-    floor_c = to_print(vent.common(cut))
-    fc = floor_c.BoundBox
-    rep.check(f"floors coupon: one solid, the slot's left end to rib {FLOOR_RIBS}, on its roof",
-              len(floor_c.Solids) == 1 and floor_c.isValid(),
-              f"{fc.XLength:.1f} x {fc.YLength:.1f} x {fc.ZLength:.1f}, {floor_c.Volume / 1000:.1f} cm3")
-    m_floor = export(rep, "floors coupon", floor_c, "coupon-floors", step=False)
+    # The slot coupon, cut from the vent itself and printed the same way up: the slot's left end to rib COUPON_RIBS,
+    # from the hopper's back face to the mouth. It has what is new, to print before the whole vent and to stand in
+    # the window: four of the heel's flats on their haunches and fins, the chute, the feet with no floor between
+    # them, and the grate cut to the sill.
+    xc = RIB_X[COUPON_RIBS - 1]
+    cut = box(-XR - 1, xc + RIB_T / 2, Y_DB, 0, Z_CHUTE - 1, SLOT_H + 1).fuse(
+        box(-XR - 1, xc + FOOT_T / 2, 0, MOUTH_Y + 1, -MOUTH_Y * TS - 1, SLOT_H + 1))
+    slot_c = to_print(vent.common(cut))
+    fc = slot_c.BoundBox
+    rep.check(f"slot coupon: one solid, the slot's left end to rib {COUPON_RIBS}, on its roof",
+              len(slot_c.Solids) == 1 and slot_c.isValid(),
+              f"{fc.XLength:.1f} x {fc.YLength:.1f} x {fc.ZLength:.1f}, {slot_c.Volume / 1000:.1f} cm3")
+    m_slot = export(rep, "slot coupon", slot_c, "coupon-slot", step=False)
     vent.exportStep(os.path.join(OUT, "window-vent-installed.step"))
 
     rep.part("window-vent", x=round(bb.XLength, 2), y=round(bb.YLength, 2), z=round(bb.ZLength, 2),
              into_room=round(-bb.YMin, 1), below_sill=round(-z_low, 1), volume_cm3=round(vol, 1),
              areas_cm2={k: round(v / 100, 1) for k, v in named.items()}, narrowest_cm2=round(a_min / 100, 1),
-             ribs=len(RIB_X), bridge_mm=round(BRIDGE, 1), grate_gap=GAP, tube_mm=round(tube_l, 1),
+             ribs=len(RIB_X), fins=len(FIN_X), heel_flat_mm=round(CHANNEL - 2 * HAUNCH, 1),
+             heel_slit_mm2=round(slit), grate_gap=GAP, tube_mm=round(tube_l, 1),
              print_height=round(pb.ZLength, 1), sill_slope_deg=SILL_SLOPE, lift_at_max_slope=round(lift, 1),
              slicer=slicer)
     rep.part("coupon-cuff", height=round(coupon.BoundBox.ZLength, 2), volume_cm3=round(coupon.Volume / 1000, 1),
              slicer={"footprint": footprint(m_cuff)})
-    rep.part("coupon-floors", x=round(fc.XLength, 1), y=round(fc.YLength, 1), z=round(fc.ZLength, 1),
-             volume_cm3=round(floor_c.Volume / 1000, 1), slicer={"footprint": footprint(m_floor)})
+    rep.part("coupon-slot", x=round(fc.XLength, 1), y=round(fc.YLength, 1), z=round(fc.ZLength, 1),
+             volume_cm3=round(slot_c.Volume / 1000, 1), slicer={"footprint": footprint(m_slot)})
     rep.finish()
 
 

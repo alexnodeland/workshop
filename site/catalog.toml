@@ -795,29 +795,32 @@ twists it in the window.
 The cuff takes the duct over the outside: a 97 mm collar with a 101 mm bead at its end, and a band behind it for a hose
 clamp. A crosshatch grate across the mouth, bars leaning 45 degrees either way, leaves square openings under 5 mm,
 which stop a mouse. Eight ribs carry the sash's weight, and shallow stiffeners keep the hopper's panels from drumming.
-The outline is one rounded curve and the hopper's edges are rounded 16 mm. It comes out of the window between prints,
-so it has no flap.
+The slot has no floor: its ribs and end walls stand on the sill and the stool strip, which close it underneath, and a
+narrow band over the strip's front edge closes it against the wood. So it prints on its roof with no level face wider
+than 5.9 mm over air. The outline is one rounded curve and the hopper's edges are rounded 16 mm. It comes out of the
+window between prints, so it has no flap.
 
 It is built for one window: the sash's thickness, the stool strip's height and depth and the room to the storm window
-were measured there, and each is a parameter. Foam weatherstrip on the slot's top and under it seals it. Press a foam
-strip between the sashes at the meeting rail too: with the lower sash raised, the two no longer meet.
+were measured there, and each is a parameter. Foam weatherstrip on the roof seals it against the sash, and a strip of
+it on the stool strip, under the band and the end walls, seals it against the wood. Press a foam strip between the
+sashes at the meeting rail too: with the lower sash raised, the two no longer meet.
 """
 checks = [
-  "One valid solid, every rounding applied; its passage one solid, sealed, open only at the mouth and the cuff's end.",
-  "Stand-ins of the window, each with no overlap: the sash closed onto the roof (and up to 3 mm short of the stool strip), the stool strip with room to spare in front of it, the sill at 3 degrees (and it still seats at 6), and the storm window's frame, with room before it for the air to turn.",
+  "One valid solid, every rounding applied; its passage one solid, closed by the body and, under the slot, by the stool strip and the sill; open only at the mouth and the cuff's end.",
+  "Stand-ins of the window, each with no overlap: the sash closed onto the roof (and up to 3 mm short of the stool strip), the stool strip with room to spare in front of it, the sill at 14 degrees (and it still seats at 12 and at 16), and the storm window's frame, with room before it for the air to turn.",
   "The bore's axis, measured from the built bore, passes through the slot's middle.",
   "The cuff's bore clear, nothing proud of the collar behind the bead, and enough tube for a clamp.",
   "No opening in the grate holds a 5 mm circle.",
   "The narrowest free area for the air at least 40 cm², and the grate not the bottleneck.",
-  "Printing on its roof: no face flatter than 45 degrees but the floors' bridges, the keel's arch and the bead's taper; nothing starting in mid-air; no downward edge hanging; the outlet's lip climbing at 33 degrees or more.",
-  "The slicer's own G-code, read back: every bridge runs across the ribs, and its critical supports would touch only the keel's arch and the bead's taper.",
+  "Printing on its roof: no face flatter than 45 degrees but the bead's taper and the band's flats, level ceilings 5.9 mm wide, each measured over the layer under it. No place is let off; nothing starts in mid-air; no downward edge hangs; the outlet's lip climbs at 33 degrees or more.",
+  "The slicer's own G-code, read back for the vent and both coupons: nothing is laid over air for more than 8 mm, bridges included, and its critical supports would touch only those flats and the bead's taper.",
   "It fits the X2D, and every STL is one watertight body.",
 ]
 print.orientation = "On its roof, the roof flat on the plate."
-print.supports = "None. Every face is 45 degrees or steeper but the floors, which bridge 23.5 mm from rib to rib, and the arch inside the hopper's point, a 10 mm bridge out of sight. Bambu Studio warns of a floating cantilever: that arch."
+print.supports = "None. Every face is 45 degrees or steeper but the flats of the band over the stool strip: level ceilings 5.9 mm wide between 45-degree haunches. Inside the hopper's point the two sloping walls meet in a line."
 print.material = "PETG"
 print.settings = "PETG Basic, 0.24 mm layers, 5 walls (every wall prints as solid perimeters), no brim, bridges laid across the ribs (bridge angle 180)."
-print.notes = ["The coupon is optional: the cuff's collar and bead are the sizes of a printed collar that already holds this duct."]
+print.notes = ["Print the slot coupon first: it has the band's flats, the chute, the feet and the grate, and it stands in the window.", "The cuff coupon is optional: the cuff's collar and bead are the sizes of a printed collar that already holds this duct."]
 credits = ["blackmesa"]
 viewer = { stack = false, magnets = false }
 slots = { "1" = ["{part}"] }
@@ -826,7 +829,7 @@ parameters = [
   { id = "STOOL_STEP", label = "Stool strip height", unit = "mm", type = "float", default = 9.5, why = "measured: 3/8 in above the sill under the sash" },
   { id = "OAK_D", label = "Stool strip depth", unit = "mm", type = "float", default = 51.0, why = "measured with a ruler: the sash's face to the strip's front edge" },
   { id = "SILL_DEPTH", label = "Room to the storm window", unit = "mm", type = "float", default = 105.0, why = "scaled from a ruler photo: the sash's room-side face to the storm window's frame" },
-  { id = "SILL_SLOPE", label = "Sill slope", unit = "°", type = "float", default = 3.0, why = "estimated from fit photos at 3 to 6 degrees; the build checks it still seats at 6" },
+  { id = "SILL_SLOPE", label = "Sill slope", unit = "°", type = "float", default = 14.0, why = "measured with a coupon in the window and a phone's level: the sill against the stool strip's top; the build checks it still seats at 12 and at 16" },
   { id = "SLOT_H", label = "Slot height", unit = "mm", type = "float", default = 31.75, why = "1¼ in, how far the sash stays open" },
   { id = "SLOT_W", label = "Slot width", unit = "mm", type = "float", default = 220.0, why = "the narrowest whose passage over the strip keeps 40 cm² of air with margin" },
   { id = "REACH", label = "Mouth past the sash", unit = "mm", type = "float", default = 12.0, why = "leaves room before the storm window's frame for the air to turn" },
@@ -834,9 +837,9 @@ parameters = [
   { id = "DUCT_ID", label = "Duct bore", unit = "mm", type = "float", default = 100.0, why = "100 mm (4 in) flexible duct, nominal" },
   { id = "WALL", label = "Walls", unit = "mm", type = "float", default = 0.84, why = "two lines, the lightest wall that prints; the ribs carry the sash" },
   { id = "FUN_T", label = "Hopper walls", unit = "mm", type = "float", default = 0.84, why = "two lines, square to the hopper's sloping faces" },
-  { id = "SKIN", label = "Roof and floors", unit = "mm", type = "float", default = 0.72, why = "three 0.24 mm layers" },
+  { id = "SKIN", label = "Roof", unit = "mm", type = "float", default = 0.72, why = "three 0.24 mm layers" },
   { id = "COLLAR_WALL", label = "Collar wall", unit = "mm", type = "float", default = 1.6, why = "under a hose clamp" },
-  { id = "RIB_T", label = "Rib thickness", unit = "mm", type = "float", default = 0.84, why = "two lines; as many ribs as keep each floor's bridge under 25 mm" },
+  { id = "RIB_T", label = "Rib thickness", unit = "mm", type = "float", default = 0.84, why = "two lines over the stool strip, three (FOOT_T) where they stand on the sill as feet; eight carry the sash" },
 ]
 views = [
   { id = "34", alt = "The window vent seen from the room, the way it sits: the flat roof with rounded corners, the hopper hanging in front of it with rounded edges, and the round cuff below leaning 45 degrees to the left, its bead at the end." },
@@ -850,7 +853,7 @@ params = { SLOT_W = 220.0, REACH = 12.0, WALL = 0.84 }
 upside_down = true
 stl = "models/exhaust/out/window-vent.stl"
 step = "models/exhaust/out/window-vent.step"
-report = { file = "models/exhaust/out/report.json", match = "^(?!cuff coupon)" }
+report = { file = "models/exhaust/out/report.json", match = "^(?!(cuff|slot) coupon)" }
 holds = "a 100 mm (4 in) flexible duct"
 
 [[models.plates]]
@@ -867,13 +870,13 @@ stl = "models/exhaust/out/coupon-cuff.stl"
 note = "We didn't print it: the cuff's sizes match a printed collar that already holds this duct."
 
 [[models.coupons]]
-id = "floors-coupon"
-title = "Floors coupon"
-purpose = "The slot's left end to its second rib, on its roof: the level floor's bridges, the end wall, the feet and the grate, to try in the window before the whole vent."
-files = ["models/exhaust/out/coupon-floors.stl", "models/exhaust/out/coupon-floors.3mf"]
-report = { file = "models/exhaust/out/report.json", match = "^floors coupon" }
-stl = "models/exhaust/out/coupon-floors.stl"
-note = "We printed its first version in PETG: the floors closed and held, and the grate printed clean. Strands along one channel were the floor's wall loops hanging off the cut face, which led to the end walls' chamfer and the slice's over-air check. Seated in the window it measured the sill at 14 degrees, not 3, which gave the slot its level floor and feet."
+id = "slot-coupon"
+title = "Slot coupon"
+purpose = "The slot's left end to its second rib, on its roof, from the hopper's back face to the mouth: four of the band's flats on their haunches and fins, the chute, the feet with no floor between them and the grate. To print before the whole vent, and to stand in the window."
+files = ["models/exhaust/out/coupon-slot.stl", "models/exhaust/out/coupon-slot.3mf"]
+report = { file = "models/exhaust/out/report.json", match = "^slot coupon" }
+stl = "models/exhaust/out/coupon-slot.stl"
+note = "Not printed yet. It replaces the floors coupon, which we printed twice in PETG: seated in the window it fitted the sill and measured its slope at 14 degrees, and its feet and grate printed clean, but its level floor, a 23.5 mm bridge from rib to rib, strung along every channel both times. The slot now has no floor."
 
 # ------------------------------------------------------------------------------------------------------- credits --
 # Every name here appears in NOTICE (the site test checks it).

@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
-# Time and grams for the window vent (or its cuff coupon), and a Bambu Studio project to open and print.
+# Time and grams for the window vent (or a coupon), and a Bambu Studio project to open and print.
 #   ./slice.sh                        # the vent, on its roof
 #   PART=coupon-cuff ./slice.sh       # the cuff alone
-#   PART=coupon-floors ./slice.sh     # a slice of the slot: its floors' bridges and the grate, before the whole vent
-# Build the STL first (build.py). 0.24 mm layers (LAYER=0.20 for finer): the roof and floors are 3 of them (build.py's
-# SKIN), and 45-degree faces print clean at 0.24 in PETG. PETG: it sits in sun and warm exhaust. Its walls are
-# 0.84 mm, so five wall loops make them all perimeters. No brim: the roof puts 400 cm2 on the plate.
-# No supports: build.py's checks keep every face at 45 degrees or steeper but the floors, which bridge 23.5 mm from
-# rib to rib, the keel's arch and the bead's taper. bridge_angle=180 lays every bridge along x, across the ribs: left
-# to choose, the slicer bridged the floor's two end channels along their 68 mm length. slice_check.py reads the
-# G-code back to hold that, and slices once more with supports on in critical regions only: they may touch nothing
-# but the keel's arch and the bead's taper (SUPPORT_CHECK=0 skips that slice). Ordinary supports prove nothing here:
-# they prop every bridge from the roof whatever bridge_no_support says. Bridges go at 30 mm/s with the part fan at
-# 100 % (PETG Basic's own: 50 mm/s, 50 %): 23.5 mm is a long bridge in PETG, so coupon-floors tries them first.
+#   PART=coupon-slot ./slice.sh       # a slice of the slot: the heel, the chute, the feet and the grate, before the vent
+# Build the STL first (build.py). 0.24 mm layers (LAYER=0.20 for finer): the roof is 3 of them and the heel 2
+# (build.py's SKIN and HEEL_T), and 45-degree faces print clean at 0.24 in PETG. PETG: it sits in sun and warm
+# exhaust. Its walls are 0.84 mm, so five wall loops make them all perimeters. No brim: the roof puts 400 cm2 on the
+# plate.
+# No supports: build.py's checks keep every face at 45 degrees or steeper but level ceilings 5.9 mm wide at most (the
+# heel's flats, the strip inside the hopper's point) and the bead's taper. bridge_angle=180 lays every bridge along
+# x, which is across each of them. Bridges go at 30 mm/s with the part fan at 100 % (PETG Basic's own: 50 mm/s, 50 %).
+# Arc fitting stays off: slice_check.py reads straight moves only.
+# slice_check.py reads every part's G-code back: nothing may be laid over air for more than 8 mm, bridges included.
+# For the vent it slices once more with supports on in critical regions only: they may touch nothing but the places
+# build.py names (SUPPORT_CHECK=0 skips that slice). Ordinary supports prove nothing here: they prop every ceiling
+# from the roof whatever bridge_no_support says.
 # COLOUR picks the AMS slot: the project's colour nearest the loaded spool's.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"

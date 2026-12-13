@@ -14,7 +14,7 @@ taken back to the STL's own frame through the 3MF's plate placement, and checked
   second layer is not judged: it overhangs the first only by the elephant's-foot compensation.
   No place is exempt. Two earlier versions of this check let the failure through: the first judged only the bridges'
   direction, so a 23.5 mm bridge from rib to rib passed (and strung, twice); the second let any run span the ribs
-  along x, and exempted the keel's arch, where six wall loops ran 46 to 52 mm along the keel over air.
+  along x, and exempted the keel's arch, where wall loops ran 54 to 105 mm along the keel over air.
 - Supports (the critical-regions slice, the vent only): Bambu Studio's own idea of where a support is critical
   touches the part only in the places build.py names (report.json's slicer.supports). Its ordinary supports prop
   every ceiling whatever bridge_no_support says, so they prove nothing.

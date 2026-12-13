@@ -19,10 +19,10 @@ vent: ## The window vent and its cuff coupon, and their checks
 	python3 $(ROOT)/site/reports.py
 
 .PHONY: slice
-slice: ## The vent's and the coupon's Bambu Studio projects, with their times and grams (build them first)
+slice: ## The vent's and the coupons' Bambu Studio projects, with their times and grams (build them first)
 	./slice.sh
 	PART=coupon-cuff ./slice.sh
-	PART=coupon-floors ./slice.sh
+	PART=coupon-slot ./slice.sh
 
 .PHONY: models
 models: ## Every exhaust part, with its checks
