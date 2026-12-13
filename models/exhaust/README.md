@@ -57,8 +57,9 @@ room-side face, negative into the room), z up from the sill under the sash.
 - The **slot** (y 0 to 47) lies on the sill, which slopes down outward at 14° to the stool strip's top. Its floor is
   level, where the step off the strip meets the sill, and its ribs and end walls carry on below it as **feet** cut to
   the sill's slope, so it stands on the sill across its width while the floor prints as a level bridge. The pockets
-  between the feet open outward only. The sash rests on its roof at `SLOT_H`. Foam weatherstrip on the roof seals
-  against the sash, and foam under the slot takes up a steeper sill.
+  between the feet open outward only. The sash rests on its roof at `SLOT_H`, and foam weatherstrip on the roof
+  seals against it. Off the measured slope it still seats: on a steeper sill the heel lands flat on the strip, and
+  on a shallower one the feet's tips at the mouth land first and the roof tips up a little outward.
 - Room-side of the sash the floor clears a raised **stool strip** by 0.5 mm, so the slot sits flat where the sash
   presses on it, and steps down off the strip at 45° outward of its edge. The roof stays one plane all the way.
 - The **hopper** hangs in front of the strip's edge. Below the strip's top nothing comes nearer its front edge than
@@ -108,7 +109,7 @@ holds it everywhere between the named ones.
 | `OAK_D` | 51 | Measured with a ruler: the sash's face to the stool strip's front edge (2 in) |
 | `SILL_DEPTH` | 105 | Scaled from a ruler photo: the sash's room-side face to the storm window's frame |
 | `SILL_SLOPE` | 14 | Measured: the floors coupon, seated on its 3° floor on the sill, read 10° on its roof with a phone's level, so the sill is 13° from level, and the stool strip falls 1° toward the room. The vent sits on both: 14° between them. The 3° the first versions took from photos let the slot rock on the sill, and the part over the strip lifted when the sash closed |
-| `SILL_SLOPE_MAX`, `LIFT_MAX` | 16, 2.5 | On a sill 2° steeper the sash rocks the slot down onto it and the part over the strip lifts 2.3 mm, which the foam takes up; the build fails past 2.5. On a shallower sill it rests on its feet's tips and the strip, and nothing lifts |
+| `SILL_BAND`, `TILT_MAX`, `SEAT_GAP_MAX` | 12 to 16°, 2°, 1.5 mm | The build seats it on a sill 2° either side of the measurement: the sash comes down level and presses it onto the sill and the strip until it can go no lower, worked out from the vent's own underside. At 12° its roof tips up 1.3° outward and leaves 0.8 mm under the sash at the room side; at 16° the heel lands flat on the strip and the step's foot on the sill, level. It fails past a 2° tilt or a 1.5 mm gap under the sash or over the strip |
 | `SLOT_H` | 31.75 | Chosen: 1¼ in, how far the sash stays open |
 | `SLOT_W` | 220 | Chosen: the narrowest whose passage over the strip keeps `AREA_MIN` with margin |
 | `REACH` | 12 | Chosen: the mouth past the sash's outside face; leaves 58 mm before the storm frame |
@@ -128,9 +129,9 @@ holds it everywhere between the named ones.
 - One valid solid, 228 × 204 × 134 mm, every rounding applied; its passage one solid, sealed, open only at the mouth
   and the cuff's end; the transition's inside within its outside. At most `VOL_MAX`.
 - Stand-ins of the window, each with zero overlap: the sash closed onto the roof (and up to 3 mm short of the strip),
-  the stool strip (solid below, with `OAK_GAP` to spare in front), the sill at 14°, the storm window's frame. On a
-  16° sill it still seats, the part over the strip lifting at most `LIFT_MAX`. At least 40 mm from the mouth to the
-  storm frame.
+  the stool strip (solid below, with `OAK_GAP` to spare in front), the sill at 14°, the storm window's frame. Seated
+  by the sash on a 12° and a 16° sill, it clears both and the strip's face, its roof tilts at most `TILT_MAX`, and no
+  gap under the sash or over the strip passes `SEAT_GAP_MAX`. At least 40 mm from the mouth to the storm frame.
 - The bore's axis, measured from the built bore, passes through the slot's middle.
 - The cuff's bore is clear, nothing stands proud of the collar behind the bead, the bead is 101 mm, and at least 26 mm
   of tube.

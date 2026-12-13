@@ -44,9 +44,9 @@ SASH_SLOP = 3.0                       # the sash may close up to this far room-s
 # from level; the strip falls 1 toward the room. The vent sits on both, so 14 between them. The 3 the first versions
 # assumed, from photos, let the slot rock on the sill: the sash pressed it down and the part over the strip lifted.
 SILL_SLOPE = env("SILL_SLOPE", 14.0)
-SILL_SLOPE_MAX = 16.0                 # a steeper sill still seats: the sash rocks the slot down onto it, and the part
-LIFT_MAX = 2.5                        # over the strip lifts no more than this, mm (foam takes it up). A shallower one
-                                      # carries it on its feet's tips at the mouth and the strip, the roof a little tilted
+SILL_BAND = (12.0, 16.0)              # the build seats it on sills this far either side of the measurement
+TILT_MAX = 2.0                        # and on each the roof tilts no more than this, degrees,
+SEAT_GAP_MAX = 1.5                    # leaving no gap over this under the sash or over the strip, mm
 
 # --- The vent ---
 SLOT_H = env("SLOT_H", 31.75)         # 1 1/4 in: the roof's height at the sash's face, how far the sash stays open
@@ -869,17 +869,55 @@ def main():
     for label, s in stand.items():
         v = vent.common(s).Volume
         rep.check(f"window: clears the {label}", v < 1e-6, f"{v:.4f} mm3")
-    # On a steeper sill the sash presses the slot down onto it, turning it about the sill's corner, and the part over
-    # the strip lifts. (On a shallower one it rests on its feet's tips and the strip instead: nothing lifts.)
-    tilted = vent.copy()
-    d = SILL_SLOPE_MAX - SILL_SLOPE
-    tilted.rotate(V(0, 0, 0), V(1, 0, 0), -d)
-    v_oak = tilted.common(stand[list(stand)[1]]).Volume
-    v_sill = tilted.common(sill(SILL_SLOPE_MAX)).Volume
-    lift = OAK_D * math.sin(math.radians(d)) + HEEL_Z * math.cos(math.radians(d)) - STOOL_STEP
-    rep.check(f"window: on a {SILL_SLOPE_MAX:.0f}-degree sill it still seats, the part over the strip "
-              f"{lift:.1f} mm above it at the strip's edge (<= {LIFT_MAX:.1f}, foam takes it up)",
-              v_oak < 1e-6 and v_sill < 1e-3 and lift <= LIFT_MAX, f"strip {v_oak:.4f} mm3, sill {v_sill:.4f} mm3")
+    # Off the measured slope, the sash comes down level onto the roof and presses the vent onto the sill and the strip
+    # until it can go no lower: the pose that leaves the sash lowest, found from the vent's own underside. On a
+    # shallower sill the feet's tips at the mouth land first and it tips up outward onto the strip's front edge; on a
+    # steeper one the heel lands flat on the strip and the feet stand clear, and the sash may rock it outward about
+    # the strip's sash-side corner until they touch.
+    low = [(q.y, q.z) for q in vent.tessellate(0.1)[0] if q.z < HEEL_Z + 1 and q.y > -OAK_D - 1]
+    low.append((-OAK_D, HEEL_Z))   # the heel over the strip's front edge: a flat face has no vertex there
+
+    def posed(th, t):
+        c, sn = math.cos(th), math.sin(th)
+        pts = [(y * c - z * sn, y * sn + z * c) for y, z in low]
+        return pts, max((STOOL_STEP if y < 0 else -y * t) - z for y, z in pts)
+
+    def sash_z(th, t):
+        return posed(th, t)[1] + max(y * math.sin(th) + SLOT_H * math.cos(th) for y in (-SASH_SLOP, SASH_T))
+
+    def seat(deg):
+        t = math.tan(math.radians(deg))
+        a, b = -math.radians(4), math.radians(4)
+        for _ in range(60):   # golden section: the sash's height is convex in the tilt
+            m1, m2 = b - (b - a) / 1.618034, a + (b - a) / 1.618034
+            a, b = (a, m2) if sash_z(m1, t) < sash_z(m2, t) else (m1, b)
+        th = (a + b) / 2
+        pts, h = posed(th, t)
+        roof = [y * math.sin(th) + SLOT_H * math.cos(th) + h for y in (-SASH_SLOP, SASH_T)]
+        strip = min(z + h - STOOL_STEP for y, z in pts if -OAK_D <= y <= 0)
+        feet = min(z + h + y * t for y, z in pts if y > 0)
+        # the outward rock about the strip's sash-side corner, until something under the sash meets the sill
+        rock = min([(z + h + y * t) / y for y, z in pts if y > 1] + [math.radians(TILT_MAX)]) if feet > 1e-3 else 0.0
+        return th, h, max(roof) - min(roof), strip, feet, rock
+
+    for deg in SILL_BAND:
+        th, h, gap, strip, feet, rock = seat(deg)
+        tv = vent.copy()
+        tv.rotate(V(0, 0, 0), V(1, 0, 0), math.degrees(th))
+        tv.translate(V(0, 0, h))
+        # the strip, and 1 mm in front of its face below its top: tipped up outward, the hopper swings toward it
+        v_oak = tv.common(box(-big, big, -OAK_D, 0, -big, STOOL_STEP).fuse(
+            box(-big, big, -OAK_D - 1, -OAK_D, -big, STOOL_STEP - 1))).Volume
+        v_sill = tv.common(sill(deg)).Volume
+        lift = strip + OAK_D * math.sin(rock)
+        tilt = abs(math.degrees(th)) + math.degrees(rock)
+        rep.check(f"window: on a {deg:.0f}-degree sill the sash seats it with its roof tilted "
+                  f"{round(math.degrees(th), 1) + 0.0:+.1f} degrees (outward up), {gap:.1f} mm under the sash at its low end, "
+                  f"{strip:.1f} above the strip at its front edge and the feet's tips {feet:.1f} above the sill; "
+                  f"rocked outward onto its feet, {lift:.1f} above the strip (<= {TILT_MAX:.0f} degrees, "
+                  f"<= {SEAT_GAP_MAX:.1f} mm), and 1 mm clear of the strip's face",
+                  v_oak < 1e-3 and v_sill < 1e-3 and tilt <= TILT_MAX and max(gap, lift) <= SEAT_GAP_MAX,
+                  f"strip {v_oak:.4f} mm3, sill {v_sill:.4f} mm3, raised {h:.2f}")
     rep.check(f"window: {SILL_DEPTH - MOUTH_Y:.0f} mm from the mouth to the storm frame for the air to turn "
               f"(>= {TURN_MIN:.0f})", SILL_DEPTH - MOUTH_Y >= TURN_MIN)
 
