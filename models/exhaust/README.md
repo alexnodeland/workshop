@@ -192,10 +192,14 @@ bead's taper (they touch nothing at all).
 
 The same check fails on what came before. On the vent with its level floor: 2337 bridges of 23 mm, and wall loops of
 54 to 105 mm along the keel. On the floors coupon that strung: 383 bridges of 23 mm. On this vent with a level strip
-inside the keel: four wall loops of 49 to 58 mm. On this vent the longest run over air is 6.0 mm, across a
-flat of the heel. Two things remain over air at all, and why each is allowed: the heel's flats, 5.9 mm, the widest
-ceiling the standards print, which the slot coupon tries first; and the bead's taper, a 2 mm ledge at 34° that no
-path crosses for 3 mm.
+inside the keel: four wall loops of 49 to 58 mm. `tests/test_slice_check.py` holds it to that on made-up G-code: a
+23.5 mm bridge from rib to rib fails, whatever the slicer calls it and however it cuts it into moves.
+
+On this vent the only plastic over air is one layer, the heel's first: 378 bridge lines of 5.8 mm across its 18
+flats, and the 180 wall loops that cross the flats at the heel's two edges, 6.0 mm each. They are allowed because 5.9 mm
+is the widest ceiling the standards print, each line lands on a haunch at both ends, and the slot coupon tries four of
+the flats first. Nowhere else is any path over air for even 1 mm: not on the bead's taper (a 2 mm ledge at 34°), the
+chute, the hopper's point or the outlet's lip.
 
 `SILL_DEPTH=85` and `SLOT_H=26` each make a check fail: the turning room and the air.
 

@@ -7,9 +7,9 @@
 # (build.py's SKIN and HEEL_T), and 45-degree faces print clean at 0.24 in PETG. PETG: it sits in sun and warm
 # exhaust. Its walls are 0.84 mm, so five wall loops make them all perimeters. No brim: the roof puts 400 cm2 on the
 # plate.
-# No supports: build.py's checks keep every face at 45 degrees or steeper but level ceilings 5.9 mm wide at most (the
-# heel's flats, the strip inside the hopper's point) and the bead's taper. bridge_angle=180 lays every bridge along
-# x, which is across each of them. Bridges go at 30 mm/s with the part fan at 100 % (PETG Basic's own: 50 mm/s, 50 %).
+# No supports: build.py's checks keep every face at 45 degrees or steeper but the heel's flats, level ceilings 5.9 mm
+# wide, and the bead's taper. bridge_angle=180 lays every bridge along x, which is across each flat, from haunch to
+# haunch. Bridges go at 30 mm/s with the part fan at 100 % (PETG Basic's own: 50 mm/s, 50 %).
 # Arc fitting stays off: slice_check.py reads straight moves only.
 # slice_check.py reads every part's G-code back: nothing may be laid over air for more than 8 mm, bridges included.
 # For the vent it slices once more with supports on in critical regions only: they may touch nothing but the places

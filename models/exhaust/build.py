@@ -141,7 +141,7 @@ TD_PHI = math.radians(55.0)
 TD_RC = 6.0                            # the flanks' corners into the sides
 LIP_MIN = 33.0                         # the least climb the lip may have, degrees from level (0.37 mm a layer)
 # The hopper: its left face is the outlet's plane, x + z = H_C, square to the tube, reaching the roof at the slot's
-# left end; its right face, x - z = C_R2, reaches the slot's right end at the floor's height inside. Both 45 degrees,
+# left end; its right face, x - z = C_R2, reaches the slot's right end just above the heel's height. Both 45 degrees,
 # so the hopper's mouth spans the slot and every channel between the ribs empties into it.
 H_C = -XR + SLOT_H
 C_R2 = XR - WALL - HEEL_Z - SKIN + FUN_T * S2
