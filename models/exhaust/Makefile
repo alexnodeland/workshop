@@ -21,7 +21,7 @@ vent: ## The window vent and its cuff coupon, and their checks
 .PHONY: slice
 slice: ## The vent's and the coupon's Bambu Studio projects, with their times and grams (build them first)
 	./slice.sh
-	PART=coupon-cuff SUPPORT_CHECK=0 ./slice.sh
+	PART=coupon-cuff ./slice.sh
 
 .PHONY: models
 models: ## Every exhaust part, with its checks

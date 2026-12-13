@@ -1,14 +1,16 @@
 # Window vent for 100 mm (4-inch) flexible duct, with the duct running down the wall. A slim slot lies on the sill of
-# a double-hung window, under the lower sash, which closes down onto it. Room-side of the sash it crosses the stool
-# strip, then drops in front of the strip's edge into a tube leaning 45 degrees to the left, which ends in the cuff
-# the duct slides over. The duct's weight hangs almost straight down, close to the wall, and the tube's axis passes
-# through the middle of the slot, so the duct neither levers the vent off the sill nor twists it. A grate across
-# the mouth keeps animals out. Run: freecadcmd build.py (from this folder). Checks go to out/report.json; any failure
-# exits 1.
+# a double-hung window, under the lower sash, which closes down onto it. Room-side of the sash the passage crosses the
+# stool strip, then a hopper in front of the strip's edge turns the air down into a tube leaning 45 degrees to the
+# left, which ends in the cuff the duct slides over. The tube's axis passes through the middle of the slot, so the
+# duct's pull neither levers the vent off the sill nor twists it. A crosshatch grate across the mouth keeps animals
+# out. Run: freecadcmd build.py (from this folder). Checks go to out/report.json; any failure exits 1.
 #
-# Frame (installed): x across the window, centred, positive to the right as seen from the room; y outward, 0 at the
-# closed sash's room-side face (negative is into the room); z up from the sill under the sash. The files are written
-# lying on the slot's left end, as they print: installed x becomes height, so every side profile prints as walls.
+# Frame (installed, the stool strip level): x across the window, centred, positive to the right as seen from the
+# room; y outward, 0 at the closed sash's room-side face (negative is into the room); z up from the sill at the
+# sash's room-side face. The sill under the sash slopes down outward at SILL_SLOPE, and the slot's floor follows it.
+# The files are written roof-down, as they print: the roof is one plane, on the bed, and installed down becomes up.
+# So every face that faces up when installed faces down as it prints: the floors are bridges between the ribs, and
+# everything else (the hopper, the tube, the grate's bars) slopes at 45 degrees or steeper.
 import json
 import math
 import os
@@ -36,65 +38,116 @@ STOOL_STEP = env("STOOL_STEP", 9.5)   # the stool strip at the sash's room-side 
 OAK_D = env("OAK_D", 51.0)            # the stool strip, from the sash's face to its front edge (2 in, ruler photo)
 SILL_DEPTH = env("SILL_DEPTH", 105.0)  # sash's room-side face to the storm window's frame (scaled from a ruler photo)
 SASH_SLOP = 3.0                       # the sash may close up to this far room-side of the strip's edge
+SILL_SLOPE = env("SILL_SLOPE", 3.0)   # degrees, the sill under the sash, down outward: the shallow end of the 3 to 6
+SILL_SLOPE_MAX = 6.0                  # read from fit photos; on a steeper sill the part over the strip lifts a little
 
 # --- The vent ---
-SLOT_H = env("SLOT_H", 31.75)         # 1 1/4 in: the slot's outside height, how far the sash stays open
-SLOT_W = env("SLOT_W", 240.0)         # also the print's height, lying on its end (the X2D takes 261)
+SLOT_H = env("SLOT_H", 31.75)         # 1 1/4 in: the roof's height at the sash's face, how far the sash stays open
+SLOT_W = env("SLOT_W", 220.0)         # the narrowest whose passage over the strip keeps AREA_MIN with margin
 REACH = env("REACH", 12.0)            # the mouth stops this far past the sash's outside face
 TURN_MIN = 40.0                       # room left before the storm frame for the air to turn up and out
-WALL = env("WALL", 0.84)              # 2 lines: the lightest wall that prints; ribs carry the sash
-HEEL_CLEAR = 0.5                      # the heel clears the stool strip, so the slot sits flat under the sash
-ROOF_LEAD = 4.0                       # the roof stays low this far room-side of the sash's face (> SASH_SLOP)
-ROOF_TOP = env("ROOF_TOP", 40.0)      # room-side of that the roof rises at 45 degrees to this, for the turn down
+LAYER_H = 0.24                        # slice.sh's layers
+SKIN = env("SKIN", 0.72)              # the roof and the floors, which print flat: 3 layers
+WALL = env("WALL", 0.84)              # walls that stand up as it prints: 2 lines
+FUN_T = env("FUN_T", 0.84)            # the hopper's sloping walls, square to their faces
+HEEL_CLEAR = 0.5                      # the floor over the stool strip clears it, so the slot sits flat under the sash
 OAK_GAP = env("OAK_GAP", 5.0)         # below the strip's top, nothing comes nearer its front edge than this
-FOOT = 6.0                            # the drop's top-left stands on the bed this tall, not on a knife edge
-B_LEN = 25.0                          # the drop's rectangular outlet becomes the round tube over this length
-DROP_HALF_Y = 35.0                    # the outlet's half-depth: its left edge must stay inside the tube's circle
+B_LEN = 20.0                          # the hopper's rectangular outlet becomes the round tube over this length
+DROP_HALF_Y = 35.0                    # the outlet's half-depth
+TUBE_L = 30.0                         # straight tube from the transition to the cuff's end (>= CLAMP_L + BEAD_L)
+R_MOUTH, R_FRONT = 6.0, 20.0          # plan corners: at the mouth, and room-side
+R_EDGE, R_EDGE_IN = 2.5, 1.7          # edges that print on top, rounded outside and in (the wall stays ~0.7 thick)
+R_HOP = 16.0                          # the hopper's edges, rounded (inside, less its wall), but for:
+R_KEEL = 8.0                          # its point: inside, the round is a ceiling as it prints, ~10 mm across, bridged
+R_FL = 16.0                           # its front edge on the outlet's side: the transition starts this far inside
+                                      # the hopper, so its root covers the round (else the passage shows through)
+CHAMFER = 0.6                         # edges on the bed, against elephant's foot
 
 # --- The cuff: sized from the duct's nominal bore, the same sizes as the printed adapter at the printer ---
 DUCT_ID = env("DUCT_ID", 100.0)       # 100 mm / 4-inch flexible duct, nominal bore
 COLLAR_OD = DUCT_ID - 3.0             # slides into the duct with room for a hose clamp to close it
 BEAD_OD = DUCT_ID + 1.0               # 1 mm over the bore, so the duct stretches over it and grips
-COLLAR_WALL = env("COLLAR_WALL", 2.0)  # under a hose clamp
+COLLAR_WALL = env("COLLAR_WALL", 1.6)  # under a hose clamp
 COLLAR_ID = COLLAR_OD - 2 * COLLAR_WALL
 CLAMP_L = 26.0                        # at least this much straight tube behind the bead's front, for the clamp
-BEAD_L = 3.0                          # the bead at the very end: square in front (it starts the print on the bed)
+BEAD_L = 3.0                          # the bead at the very end, square in front
+BEAD_TAPER = 10.0                     # its back tapers to the collar over this length: printed roof-down, the cuff's
+                                      # end is the top of a tube leaning 45 degrees, and a square back would start
+                                      # in mid-air on the tube's underside; tapered, it is a 2 mm overhang at ~55 deg
 
-# --- Inside the slot ---
-RIB_T = env("RIB_T", 1.2)             # ribs carry the sash's weight and keep the roof from sagging
-RIBS = int(env("RIBS", 3))            # evenly across the slot; each crosses the slot's mid-height at 45 degrees
-SLAT_T = 0.84                         # grate slats: 2 lines
+# --- Inside ---
+RIB_T = env("RIB_T", 0.84)            # ribs: walls along y under the floors, which bridge from one to the next
+BRIDGE_MAX = 25.0                     # the longest bridge the floors may make between ribs
+STIFF_D = 6.0                         # stiffeners inside the hopper's front and back faces and along its sloping
+ROOF_D = 5.0                          # faces, this deep; under its roof, the ribs carry on this deep
 GAP_MAX = 5.0                         # a house mouse passes about 6 mm
-GRATE_L = 5.0                         # the slats' depth at the mouth
+GAP = GAP_MAX - 0.4                   # the grate's square openings, across
+BAR_W = 1.26                          # the grate's bars, across each layer (3 lines); they lean 45 degrees either way
+BAR_T = BAR_W / S2                    # so square to their faces they are this thick
+GRATE_L = 5.0                         # the bars' depth at the mouth
 AREA_MIN = 4000.0                     # mm2: the narrowest passage may not be smaller than this (README)
+VOL_MAX = 153.0                       # cm3: the first vent sliced at 162 g from 146.6 cm3; this keeps it near 170 g
 COUPON_L = 20.0                       # the coupon: the bead and the clamp's band, enough to try the duct on
 
 # --- Derived ---
 XR = SLOT_W / 2
-RIB_X = [-XR + SLOT_W * (k + 1) / (RIBS + 1) for k in range(RIBS)]
-HEEL_Z = STOOL_STEP + HEEL_CLEAR      # the underside room-side of y = 0
+TS = math.tan(math.radians(SILL_SLOPE))
+CS = math.cos(math.radians(SILL_SLOPE))
+HEEL_Z = STOOL_STEP + HEEL_CLEAR      # the underside over the strip
 MOUTH_Y = SASH_T + REACH
-Y_R = -ROOF_LEAD                      # the roof starts to rise here
-Y_TOP = Y_R - (ROOF_TOP - SLOT_H)     # and reaches ROOF_TOP here
-FLOOR_LEAD = WALL * (S2 - 1)          # shifts the inside of a 45-degree ramp so the wall stays WALL thick
 R_O, R_B, R_I = COLLAR_OD / 2, BEAD_OD / 2, COLLAR_ID / 2
 Y_GAP = -(OAK_D + OAK_GAP)
 Y_C = Y_GAP - R_B                     # the tube's axis, in y: the bead's back on Y_GAP
-Y_DB, Y_DF = Y_C + DROP_HALF_Y, Y_C - DROP_HALF_Y  # the drop's back and front faces
+Y_DB, Y_DF = Y_C + DROP_HALF_Y, Y_C - DROP_HALF_Y  # the hopper's back and front faces
 E = V(1, 0, 1).normalize()            # up along the tube, away from the duct
 F = V(1, 0, -1).normalize()           # across the tube, in the wall's plane
 C_AX = -SLOT_H / 2                    # the tube's axis, x - z = C_AX: through the slot's middle (x 0, mid-height)
-C_R = C_AX + R_O * S2                 # the drop's right side, x - z = C_R: the tube's right side carried up
-# The outlet's left edge sits inside the tube's circle at the outlet's top and bottom (y +-DROP_HALF_Y), inside and
-# out, so the walls only widen from it to the tube: a narrowing there would face down past 45 degrees as it prints.
-W_L_IN = -math.sqrt(R_I ** 2 - (DROP_HALF_Y - WALL) ** 2) + 0.4
-W_L = W_L_IN - WALL
-# The drop's left side, x + z = H_C, is square to the tube; place it so the outlet's top-left corner is at HEEL_Z.
-H_C = 2 * (HEEL_Z + W_L / S2) + C_AX
+# The outlet, in the tube's frame (w across it, along F): its left edge on the tube's left side, so the tube's
+# underside as it prints (installed up-left) runs straight on from the hopper's face; its right edge inside the
+# circle at the outlet's corners, so the bore's top as it prints only widens on its way to the circle.
+W_L = -R_O
+W_R = math.sqrt(R_I ** 2 - (DROP_HALF_Y - FUN_T) ** 2) - 0.4 + FUN_T
+# Its right end, which as it prints is the lip where the bore's top leaves the hopper's sloping face, comes to a point
+# on the bore's bottom line, its flanks TD_PHI off the slot's depth. Square across, that lip would start as a 64 mm
+# ridge in mid-air; a flank in the 45-degree face climbs at asin(sin(TD_PHI) / sqrt 2) instead, from the outlet's
+# sides to the point, so each layer reaches LAYER_H / tan(that) further along it.
+TD_PHI = math.radians(55.0)
+TD_RC = 6.0                            # the flanks' corners into the sides
+LIP_MIN = 33.0                         # the least climb the lip may have, degrees from level (0.37 mm a layer)
+# The hopper: its left face is the outlet's plane, x + z = H_C, square to the tube, reaching the roof at the slot's
+# left end; its right face, x - z = C_R2, reaches the slot's right end at the floor's height inside. Both 45 degrees,
+# so the hopper's mouth spans the slot and every channel between the ribs empties into it.
+H_C = -XR + SLOT_H
+C_R2 = XR - WALL - HEEL_Z - SKIN + FUN_T * S2
+APEX = ((H_C + C_R2) / 2, (H_C - C_R2) / 2)
 U_OUT = H_C / S2                      # positions along the tube's axis (E), from the origin's projection
-U_IN = U_OUT + WALL
+APEX_W = (APEX[0] - APEX[1] - C_AX) / S2   # the point, across the tube (w)
 U_C = U_OUT - B_LEN                   # where the tube is round
-U_F = S2 * (-XR - C_AX / 2) + R_B     # the cuff's free end: the bead's rim just reaches the slot's left end (bed)
+U_F = U_C - TUBE_L                    # the cuff's free end
+Y_RAMP = HEEL_Z / (1 - TS)            # the underside steps off the strip at 45 degrees and meets the sloping floor here
+X_V = -XR + 9.0                       # the hopper's short upright wall, where its left face would meet the roof
+R_S = 20.0                            # the plan steps in to it behind the hopper in an S of two arcs this radius
+S_TURN = math.acos(1 - (X_V + XR) / (2 * R_S))   # each arc's turn
+S_D = R_S * math.tan(S_TURN / 2)                 # its tangent length
+
+
+def _ribs():
+    span = SLOT_W - 2 * WALL
+    n = 0
+    while (span - n * RIB_T) / (n + 1) > BRIDGE_MAX:
+        n += 1
+    pitch = span / (n + 1)
+    return [-XR + WALL + pitch * (k + 1) for k in range(n)], (span - n * RIB_T) / (n + 1)
+
+
+RIB_X, BRIDGE = _ribs()
+
+
+def floor_in(y):
+    """The floor's inside height at y: over the strip, then the 45-degree step down, then the slot's sloping floor."""
+    if y < 0:
+        return HEEL_Z + SKIN
+    return max(min(HEEL_Z + SKIN, HEEL_Z - y + SKIN * S2), -y * TS + SKIN / CS)
 
 
 def axis_pt(u, w=0.0, y=None):
@@ -114,6 +167,7 @@ class Report:
     def check(self, name, ok, detail=""):
         self.data["checks"].append({"check": name, "ok": bool(ok), "detail": detail})
         print(("PASS " if ok else "FAIL ") + name + (" - " + detail if detail else ""))
+        sys.stdout.flush()
         return ok
 
     def part(self, name, **dims):
@@ -135,22 +189,6 @@ def poly(pts):
     return Part.makePolygon(pts + [pts[0]])
 
 
-def pent(y, z0, z1, inset=0.0):
-    """The slot's section at y, outside (inset 0) or inside (inset WALL): floor z0, roof z1, square at the left
-    end, pointed at the right end with two 45-degree faces, so the inside never has a ceiling as it prints."""
-    zm = (z0 + z1) / 2
-    zf, zr = z0 + inset, z1 - inset
-    xl, apex = -XR + inset, XR - inset * S2
-    xa = XR - zm - inset * S2 + zf
-    xb = XR + zm - inset * S2 - zr
-    return poly([V(xl, y, zf), V(xa, y, zf), V(apex, y, zm), V(xb, y, zr), V(xl, y, zr)])
-
-
-def prism_y(wire, y1):
-    y0 = wire.Vertexes[0].Point.y
-    return Part.Face(wire).extrude(V(0, y1 - y0, 0))
-
-
 def loft(w0, w1):
     return Part.makeLoft([w0, w1], True, True)
 
@@ -159,10 +197,12 @@ def xz_prism(pts, y0, y1):
     return Part.Face(poly([V(x, y0, z) for x, z in pts])).extrude(V(0, y1 - y0, 0))
 
 
+def yz_prism(pts, x0, x1):
+    return Part.Face(poly([V(x0, y, z) for y, z in pts])).extrude(V(x1 - x0, 0, 0))
+
+
 def fuse_all(shapes):
-    s = shapes[0]
-    for t in shapes[1:]:
-        s = s.fuse(t)
+    s = shapes[0].multiFuse(shapes[1:]) if len(shapes) > 1 else shapes[0]
     return s.removeSplitter()
 
 
@@ -174,15 +214,50 @@ def cyl(r, u0, u1):
     return Part.makeCylinder(r, u1 - u0, axis_pt(u0), E)
 
 
-def rr_lengths(a, b, r):
-    side, top, arc = 2 * (b - r), 2 * (a - r), math.pi * r / 2
-    return [side, arc, top, arc, side, arc, top, arc]
+def outline_wire(inset, z):
+    """The vent's plan, one closed curve at height z, moved in by inset: the room-side corners, the mouth's, and an S
+    behind the hopper's left end where the slot's end steps in to the hopper's upright wall. Counter-clockwise."""
+    y4 = Y_DB + S_D
+    y3 = y4 + (X_V + XR) / math.tan(S_TURN)
+    corners = [((XR, Y_DF), R_FRONT, 1), ((XR, MOUTH_Y), R_MOUTH, 1), ((-XR, MOUTH_Y), R_MOUTH, 1),
+               ((-XR, y3), R_S, 1), ((X_V, y4), R_S, -1), ((X_V, Y_DF), R_FRONT, 1)]
+    n = len(corners)
+    lines = []
+    for i in range(n):
+        (x0, y0), (x1, y1) = corners[i][0], corners[(i + 1) % n][0]
+        ln = math.hypot(x1 - x0, y1 - y0)
+        dx, dy = (x1 - x0) / ln, (y1 - y0) / ln
+        lines.append(((x0 - dy * inset, y0 + dx * inset), (dx, dy)))   # left of travel is inside
+    pts = [meet(*lines[i - 1], *lines[i]) for i in range(n)]
+    def tangent(i):
+        (ax, ay), (bx, by) = lines[i - 1][1], lines[i][1]
+        r = corners[i][1] - inset * corners[i][2]
+        return r, r * math.tan(math.acos(max(-1.0, min(1.0, ax * bx + ay * by))) / 2)
+
+    edges = []
+    for i in range(n):
+        (px, py), conv = pts[i], corners[i][2]
+        r, d = tangent(i)
+        (ax, ay), (bx, by) = lines[i - 1][1], lines[i][1]
+        t1, t2 = (px - ax * d, py - ay * d), (px + bx * d, py + by * d)
+        cx, cy = t1[0] - ay * r * conv, t1[1] + ax * r * conv
+        mx, my = px - cx, py - cy
+        k = r / math.hypot(mx, my)
+        edges.append(Part.Arc(V(*t1, z), V(cx + mx * k, cy + my * k, z), V(*t2, z)).toShape())
+        q = pts[(i + 1) % n]
+        bq = (q[0] - bx * tangent((i + 1) % n)[1], q[1] - by * tangent((i + 1) % n)[1])
+        if math.hypot(bq[0] - t2[0], bq[1] - t2[1]) > 1e-6:
+            edges.append(Part.LineSegment(V(*t2, z), V(*bq, z)).toShape())
+    return Part.Wire(edges)
+
+
+def outline(inset=0.0, z0=-400.0, z1=400.0):
+    return Part.Face(outline_wire(inset, z0)).extrude(V(0, 0, z1 - z0))
 
 
 def rr_wire(u, wc, a, b, r):
     """A rounded rectangle square to the tube at u, centred at w = wc, y = Y_C (half-sizes a across, b in y): 8
-    edges, counter-clockwise in (w, y), starting at the bottom of its right side, to loft edge for edge with
-    circle_wire()."""
+    edges, counter-clockwise in (w, y), starting at the bottom of its right side."""
     def p(w, y):
         return axis_pt(u, wc + w, Y_C + y)
 
@@ -199,24 +274,73 @@ def rr_wire(u, wc, a, b, r):
                       line((-(a - r), -b), (a - r, -b)), arc((a - r, -(b - r)), 3 * math.pi / 2)])
 
 
-def circle_wire(u, rad, a, b, r):
-    """The tube's circle at u split into 8 arcs in the proportions of rr_wire(a, b, r)'s edges, the first centred on
-    +w, so a ruled loft maps side to side and corner to corner."""
-    lens = rr_lengths(a, b, r)
-    tot = sum(lens)
-    ang = [-math.pi * lens[0] / tot]
+def outlet_td(inset):
+    """The outlet's pointed section moved in by inset: its top end and its point (w), its half-depth (0.5 inside the
+    hopper's faces), its top corners' radius and its flanks' corners' radius. Inside (inset FUN_T) the point sits 0.4
+    inside the bore's line, so the bore's top as it prints runs straight on from it to the round tube."""
+    half = math.pi / 2 - TD_PHI          # between a flank and the tube's axis, at the point
+    wp = R_I - 0.4 + (FUN_T - inset) / math.sin(half)
+    return W_L + inset, wp, DROP_HALF_Y - inset - 0.5, 3.0 - inset, TD_RC - inset
+
+
+def td_wire(u, wl, wp, b, r, rc):
+    """The outlet's section square to the tube at u: 9 edges, counter-clockwise in (w, y) from the point, and their
+    lengths, to loft edge for edge with td_circle()."""
+    sp, cp = math.sin(TD_PHI), math.cos(TD_PHI)
+    tau = math.pi / 2 - TD_PHI           # each flank's turn into its side
+    dt = rc * math.tan(tau / 2)
+    fw = wp - b * math.tan(TD_PHI)       # where a flank would meet its side
+
+    def p(w, y):
+        return axis_pt(u, w, Y_C + y)
+
+    def arc(c, rad, a0, a1):
+        return Part.Arc(*[p(c[0] + rad * math.cos(a), c[1] + rad * math.sin(a))
+                          for a in (a0, (a0 + a1) / 2, a1)]).toShape()
+
+    def line(p0, p1):
+        return Part.LineSegment(p(*p0), p(*p1)).toShape()
+
+    f1, f0 = (fw + sp * dt, b - cp * dt), (fw + sp * dt, -b + cp * dt)
+    c1, c0 = (f1[0] - rc * cp, f1[1] - rc * sp), (f0[0] - rc * cp, f0[1] + rc * sp)
+    edges = [line((wp, 0), f1), arc(c1, rc, TD_PHI, math.pi / 2), line((fw - dt, b), (wl + r, b)),
+             arc((wl + r, b - r), r, math.pi / 2, math.pi), line((wl, b - r), (wl, -(b - r))),
+             arc((wl + r, -(b - r)), r, math.pi, 1.5 * math.pi), line((wl + r, -b), (fw - dt, -b)),
+             arc(c0, rc, -math.pi / 2, -TD_PHI), line(f0, (wp, 0))]
+    flank, side = math.hypot(wp - f1[0], f1[1]), fw - dt - wl - r
+    lens = [flank, rc * tau, side, r * math.pi / 2, 2 * (b - r), r * math.pi / 2, side, rc * tau, flank]
+    return Part.Wire(edges), lens
+
+
+def td_circle(u, rad, lens):
+    """The tube's circle at u in arcs in the proportions of lens, the first starting on +w (the bore's top as it
+    prints), so a ruled loft maps the outlet's point to it and each edge to its share of the circle."""
+    tot, ang = sum(lens), [0.0]
     for ln in lens:
         ang.append(ang[-1] + 2 * math.pi * ln / tot)
 
     def p(t):
         return axis_pt(u, rad * math.cos(t), Y_C + rad * math.sin(t))
 
-    return Part.Wire([Part.Arc(p(ang[k]), p((ang[k] + ang[k + 1]) / 2), p(ang[k + 1])).toShape() for k in range(8)])
+    return Part.Wire([Part.Arc(p(ang[k]), p((ang[k] + ang[k + 1]) / 2), p(ang[k + 1])).toShape()
+                      for k in range(len(lens))])
+
+
+def td_trans(inset, rad):
+    """The transition: the outlet's section straight through the hopper's wall from inside the hopper (its front edge's
+    round leaves the outlet's plane, so a start on the plane would leave a groove at the root), then ruled to the
+    round tube from the wall's outer face. Inside and out both turn at that face, so the wall keeps its thickness,
+    and the inside's lip is the pointed section itself."""
+    g = outlet_td(inset)
+    w0, lens = td_wire(U_OUT + R_FL, *g)
+    w1, _ = td_wire(U_OUT, *g)
+    return Part.makeLoft([w0, w1, td_circle(U_C, rad, lens)], True, True)
 
 
 def outlet(inset):
-    """The drop's outlet rectangle (w from W_L to R_O, y within DROP_HALF_Y), and its corner radius."""
-    w0, w1 = W_L + inset, R_O - inset
+    """The hopper's outlet rectangle (w from W_L to W_R, y within DROP_HALF_Y), and its corner radius: the stiffening
+    band keeps clear of it."""
+    w0, w1 = W_L + inset, W_R - inset
     return (w0 + w1) / 2, (w1 - w0) / 2, DROP_HALF_Y - inset, 3.0 - inset
 
 
@@ -227,118 +351,260 @@ def meet(p0, d0, p1, d1):
     return (p0[0] + s * d0[0], p0[1] + s * d0[1])
 
 
-def inset_poly(pts, d):
-    """A clockwise polygon in (x, z) with every edge moved d inward (its corners where the moved edges cross)."""
+def inset_poly(pts, ds):
+    """A clockwise polygon in (x, z) with edge i moved ds[i] inward (its corners where the moved edges cross)."""
     n = len(pts)
     lines = []
     for i in range(n):
         (x0, z0), (x1, z1) = pts[i], pts[(i + 1) % n]
         ln = math.hypot(x1 - x0, z1 - z0)
         nx, nz = (z1 - z0) / ln, -(x1 - x0) / ln          # to the right of travel: inside, for clockwise
-        lines.append(((x0 + nx * d, z0 + nz * d), (x1 - x0, z1 - z0)))
+        lines.append(((x0 + nx * ds[i], z0 + nz * ds[i]), (x1 - x0, z1 - z0)))
     return [meet(*lines[i - 1], *lines[i]) for i in range(n)]
 
 
-def drop_section(inset):
-    """The drop's section in (x, z), outside (inset 0) or inside: its top the roof; its right side the tube's right
-    side carried up; its lower left the outlet, square to the tube; its upper left a slope from the outlet's top
-    corner up to a foot on the slot's left end, so it starts on the bed as it prints (a top edge ending in air
-    would start a layer in mid-air, and a knife edge on the bed is too thin to print). Clockwise from the top
-    left."""
-    apex = ((H_C + C_R) / 2, (H_C - C_R) / 2)
-    pts = [(-XR, ROOF_TOP), (C_R + ROOF_TOP, ROOF_TOP), apex, (H_C - HEEL_Z, HEEL_Z), (-XR, ROOF_TOP - FOOT)]
-    return inset_poly(pts, inset) if inset else pts
+def hopper_section(inside):
+    """The hopper in (x, z), clockwise from the roof's left end: the roof, the slot's right end down to the right face,
+    the apex, the left face (the outlet's plane), and a short upright wall where the left face would meet the roof in
+    a knife edge (no fillet survives one); the wall stands where the plan's room-side corner rounding ends."""
+    x_v = X_V if inside else X_V - 3   # outside, the plan's edge cuts the wall: one face with the slot's S above it
+    pts = [(x_v, SLOT_H), (XR, SLOT_H), (XR, XR - C_R2), APEX, (x_v, H_C - x_v)]
+    return inset_poly(pts, [SKIN, WALL, FUN_T, FUN_T, WALL]) if inside else pts
 
 
-def clip_above(pts, zs):
-    """The part of a polygon in (x, z) above z = zs (Sutherland-Hodgman against one line)."""
-    out = []
-    for i in range(len(pts)):
-        p, q = pts[i - 1], pts[i]
-        if (p[1] >= zs) != (q[1] >= zs):
-            t = (zs - p[1]) / (q[1] - p[1])
-            out.append((p[0] + t * (q[0] - p[0]), zs))
-        if q[1] >= zs:
-            out.append(q)
-    return out
+def slot_profile(inside):
+    """The slot and the passage over the strip, in (y, z), from the hopper's back face to the mouth."""
+    if not inside:
+        return [(Y_DB, SLOT_H), (MOUTH_Y, SLOT_H), (MOUTH_Y, -MOUTH_Y * TS), (Y_RAMP, -Y_RAMP * TS), (0.0, HEEL_Z),
+                (Y_DB, HEEL_Z)]
+    y_ri = (HEEL_Z + SKIN * S2 - SKIN / CS) / (1 - TS)   # the ramp's inside meets the floor's
+    y_rh = SKIN * (S2 - 1)                              # and the inside over the strip
+    y_m = MOUTH_Y + 1
+    return [(Y_DB + WALL, SLOT_H - SKIN), (y_m, SLOT_H - SKIN), (y_m, -y_m * TS + SKIN / CS),
+            (y_ri, -y_ri * TS + SKIN / CS), (y_rh, HEEL_Z + SKIN), (Y_DB + WALL, HEEL_Z + SKIN)]
+
+
+def normal_at(face, p):
+    u, v = face.Surface.parameter(p)
+    return face.normalAt(u, v)
+
+
+def round_edges(shape, r, pick):
+    """Fillet the edges pick(edge, faces) chooses, skipping edges between faces that already meet smoothly. Returns
+    the shape and how many edges were rounded (0 if the fillet failed: the build reports it)."""
+    edges = []
+    for e in shape.Edges:
+        faces = shape.ancestorsOfType(e, Part.Face)
+        if len(faces) != 2 or not pick(e, faces):
+            continue
+        m = e.valueAt((e.FirstParameter + e.LastParameter) / 2)
+        if normal_at(faces[0], m).dot(normal_at(faces[1], m)) > 0.995:
+            continue
+        edges.append(e)
+    if not edges:
+        return shape, 0
+    try:
+        s = shape.makeFillet(r, edges)
+        return (s, len(edges)) if s.isValid() and len(s.Solids) == 1 else (shape, 0)
+    except Exception:
+        return shape, 0
+
+
+def fillet_mixed(shape, kind, tries):
+    """Fillet the edges kind(edge, faces) names (None: leave it), each at its kind's radius, all in one operation;
+    tries is a list of {kind: radius} taken in order until one gives a valid solid no bigger than before. Returns the
+    shape and the radii used ({} if none did)."""
+    picks = []
+    for i, e in enumerate(shape.Edges):
+        fs = shape.ancestorsOfType(e, Part.Face)
+        if len(fs) != 2:
+            continue
+        m = e.valueAt((e.FirstParameter + e.LastParameter) / 2)
+        if normal_at(fs[0], m).dot(normal_at(fs[1], m)) > 0.995:
+            continue
+        k = kind(e, fs)
+        if k:
+            picks.append((i, k))
+    bb = shape.BoundBox
+    for radii in tries:
+        doc = App.newDocument("fillet")
+        try:
+            b = doc.addObject("Part::Feature", "b")
+            b.Shape = shape
+            f = doc.addObject("Part::Fillet", "f")
+            f.Base = b
+            f.Edges = [(i + 1, radii[k], radii[k]) for i, k in picks]
+            doc.recompute()
+            t = f.Shape.copy()
+        finally:
+            App.closeDocument(doc.Name)
+        if t.isNull() or not t.isValid() or len(t.Solids) != 1 or t.Volume >= shape.Volume:
+            continue
+        tb = t.BoundBox
+        if all(abs(a - c) < 0.01 or (a > c if k < 3 else a < c) for k, (a, c) in enumerate(
+                zip((tb.XMin, tb.YMin, tb.ZMin, tb.XMax, tb.YMax, tb.ZMax),
+                    (bb.XMin, bb.YMin, bb.ZMin, bb.XMax, bb.YMax, bb.ZMax)))):
+            return t, radii
+    return shape, {}
+
+
+def hopper_kind(inside):
+    """The hopper's edges below its roof and off its back face, outside or in: its point (the keel), its front edge
+    on the outlet's side, and the rest."""
+    d = FUN_T * S2 if inside else 0.0
+    top, back, front = (SLOT_H - SKIN, Y_DB - FUN_T, Y_DF + WALL) if inside else (SLOT_H, Y_DB, Y_DF)
+
+    def kind(e, fs):
+        bb = e.BoundBox
+        if bb.ZMin > top - 0.5 or bb.YMin > back - 0.01:
+            return None
+        m = e.valueAt((e.FirstParameter + e.LastParameter) / 2)
+        if abs(m.x - APEX[0]) < 1 and abs(m.z - APEX[1] - d) < 1:
+            return "keel"
+        if bb.YMax < front + 0.01 and abs(m.x + m.z - H_C - d) < 0.5:
+            return "front-left"
+        return "edge"
+    return kind
+
+
+def bottom_to_side(e, faces, keep=lambda e: True):
+    """An edge between a face looking down and one standing up: a floor's edge, which prints on top."""
+    m = e.valueAt((e.FirstParameter + e.LastParameter) / 2)
+    nz = sorted(normal_at(f, m).z for f in faces)
+    return nz[0] < -0.2 and abs(nz[1]) < 0.2 and keep(e)
 
 
 def outer_envelope():
-    slot = prism_y(pent(HEEL_Z, 0, SLOT_H), MOUTH_Y)
-    ramp = loft(pent(0.0, HEEL_Z, SLOT_H), pent(HEEL_Z, 0, SLOT_H))   # off the strip at 45 degrees, outward of y 0
-    throat = prism_y(pent(Y_R, HEEL_Z, SLOT_H), 0.0)
-    rise = loft(pent(Y_TOP, HEEL_Z, ROOF_TOP), pent(Y_R, HEEL_Z, SLOT_H))
-    oak = prism_y(pent(Y_DB, HEEL_Z, ROOF_TOP), Y_TOP)
-    drop = xz_prism(drop_section(0), Y_DF, Y_DB)
-    wc, a, b, r = outlet(0)
-    trans = loft(rr_wire(U_OUT, wc, a, b, r), circle_wire(U_C, R_O, a, b, r))
+    rounded = {}
+    slot = yz_prism(slot_profile(False), -XR, XR).common(outline())
+    # The floor's edges along the S and the end walls, over the strip and down the step.
+    slot, rounded["slot"] = round_edges(slot, R_EDGE, lambda e, fs: bottom_to_side(
+        e, fs, lambda e: e.BoundBox.YMax > Y_DB + 0.01 and e.BoundBox.YMax < Y_RAMP + 0.5))
+    # (not the sill's part: a fillet runs on round the tangent corner and along the mouth, and bares the passage)
+    hop = xz_prism(hopper_section(False), Y_DF, Y_DB).common(outline())
+    tries = [{"edge": e, "keel": R_KEEL, "front-left": R_FL} for e in (R_HOP, 14.0, 12.0)]
+    hop, used = fillet_mixed(hop, hopper_kind(False), tries)
+    rounded["hopper"] = int(bool(used))
+    rounded["hopper radius"] = used.get("edge", 0)
+    # Its sides start 0.5 inside the front and back faces and cross them as they flare (a start on the face itself
+    # left the cuff a separate solid).
+    trans = td_trans(0, R_O)
     tube = cyl(R_O, U_F + BEAD_L, U_C)
-    bead = cyl(R_B, U_F, U_F + BEAD_L)
-    return fuse_all([slot, ramp, throat, rise, oak, drop, trans, tube, bead]), trans
+    bead = cyl(R_B, U_F, U_F + BEAD_L).fuse(Part.makeCone(R_B, R_O, BEAD_TAPER, axis_pt(U_F + BEAD_L), E))
+    outer = slot
+    for t in (hop, trans, tube, bead):
+        outer = outer.fuse(t)
+    outer = outer.removeSplitter()
+    # The bed's edges: cut by the plan's outline drawn in CHAMFER at the roof (a chamfer round the whole roof at once
+    # fails where the hopper meets it).
+    c = CHAMFER
+    lo = box(-400, 400, -400, 400, -400, SLOT_H - c)   # everything below the bevel (the cuff reaches past the plan)
+    top = loft(outline_wire(0, SLOT_H - c), outline_wire(c, SLOT_H))
+    capped = outer.common(lo.fuse(top))
+    rounded["roof chamfer"] = int(capped.isValid() and len(capped.Solids) == 1)
+    outer = capped if rounded["roof chamfer"] else outer
+    return outer, trans, rounded, used
 
 
-def passage():
-    """The air's space. The pieces meet face to face: a sliver of overlap between near-tangent faces once left a
-    skin across the bore."""
-    w = WALL
-    slot = prism_y(pent(FLOOR_LEAD + HEEL_Z, 0, SLOT_H, w), MOUTH_Y + 1)
-    ramp = loft(pent(FLOOR_LEAD, HEEL_Z, SLOT_H, w), pent(FLOOR_LEAD + HEEL_Z, 0, SLOT_H, w))
-    y_ri = Y_R - FLOOR_LEAD
-    y_ti = y_ri - (ROOF_TOP - SLOT_H)
-    throat = prism_y(pent(y_ri, HEEL_Z, SLOT_H, w), FLOOR_LEAD)
-    rise = loft(pent(y_ti, HEEL_Z, ROOF_TOP, w), pent(y_ri, HEEL_Z, SLOT_H, w))
-    oak = prism_y(pent(Y_DB + w, HEEL_Z, ROOF_TOP, w), y_ti)
-    sec = drop_section(w)
-    funnel = xz_prism(sec, Y_DF + w, Y_DB - w)
-    front = xz_prism(clip_above(sec, HEEL_Z + w), Y_DB - w, Y_DB + w)  # through the drop's back wall
-    wc, a, b, r = outlet(w)
-    trans = loft(rr_wire(U_IN, wc, a, b, r), circle_wire(U_C, R_I, a, b, r))
+def passage(used):
+    """The air's space, and the slot's part of it alone (the ribs and the grate stay inside that). The pieces overlap
+    solidly where they join: a sliver of overlap between near-tangent faces once left a skin across the bore."""
+    rounded = {}
+    inner_plan = outline(WALL)
+    mouth = box(-XR + R_MOUTH, XR - R_MOUTH, MOUTH_Y - WALL - 1, MOUTH_Y + 2, -400, 400)
+    slot = yz_prism(slot_profile(True), -XR + WALL, XR - WALL).common(inner_plan.fuse(mouth))
+    slot, rounded["slot inside"] = round_edges(slot, R_EDGE_IN, lambda e, fs: bottom_to_side(
+        e, fs, lambda e: e.BoundBox.YMax > Y_DB + WALL + 0.01 and e.BoundBox.YMax < MOUTH_Y - R_MOUTH + 0.01))
+    sec = hopper_section(True)
+    # The hopper's inside: built as the outside is, from the section moved in by its walls, and rounded by the
+    # outside's radii less the wall, so every round keeps the wall's thickness (an offset of the outside fails).
+    hop = xz_prism(sec, Y_DF, Y_DB - FUN_T).common(outline(WALL))
+    hop, got = fillet_mixed(hop, hopper_kind(True), [{k: r - FUN_T for k, r in used.items()}] if used else [])
+    rounded["hopper inside"] = int(bool(got))
+    # Through the back wall: the hopper's inside as it is just in front of the wall (its rounds included), carried
+    # into the slot, above the floor over the strip.
+    cut = hop.common(box(-400, 400, Y_DB - FUN_T - 0.6, Y_DB - FUN_T - 0.5, HEEL_Z + SKIN, 400))
+    face = [f for f in cut.Faces if abs(f.normalAt(0, 0).y) > 0.99 and f.CenterOfMass.y > Y_DB - FUN_T - 0.55][0]
+    join = face.extrude(V(0, FUN_T + WALL + 1.0, 0))
+    trans = td_trans(FUN_T, R_I)   # as outside
     bore = cyl(R_I, U_F - 1, U_C)
-    return fuse_all([slot, ramp, throat, rise, oak, front, funnel, trans, bore]), trans
+    s = slot
+    for t in (hop, join, trans, bore):   # one at a time: a single multi-fuse here left the tube apart
+        s = s.fuse(t)
+    return s.removeSplitter(), slot, hop.fuse(join), join, trans, rounded
 
 
-def fin45(c, t, y0, y1):
-    """A rib or grate bar: the slab between the planes x - z = c -+ t*sqrt(2)/2 (t thick), from y0 to y1. At 45
-    degrees it grows from the wall below it as it prints, never over air."""
+def stiffeners():
+    """Inside the hopper: on its front and back faces at each rib's x, under its roof carrying each rib on, and along
+    its sloping faces at mid-depth (away from the outlet). Shallow, so they stiffen the panels without walling off
+    the air, and every one stands up or leans 45 degrees as it prints."""
+    st = []
+    for x in RIB_X:
+        x0, x1 = x - RIB_T / 2, x + RIB_T / 2
+        st.append(box(x0, x1, Y_DF, Y_DF + WALL + STIFF_D, -200, 100))
+        zt = HEEL_Z + SKIN   # its end slopes 45 degrees off the wall, so as it prints it grows out of the wall
+        st.append(yz_prism([(Y_DB - WALL - STIFF_D, -200), (Y_DB, -200), (Y_DB, zt), (Y_DB - WALL, zt),
+                            (Y_DB - WALL - STIFF_D, zt - STIFF_D)], x0, x1))
+        st.append(box(x0, x1, Y_DF, Y_DB + WALL + 0.5, SLOT_H - SKIN - ROOF_D, 100))
+    sec = hopper_section(True)
+    deep = inset_poly(hopper_section(False), [SKIN, WALL, FUN_T + STIFF_D, FUN_T + STIFF_D, WALL + 3])
+    y0, y1 = Y_C - RIB_T / 2, Y_C + RIB_T / 2
+    band = xz_prism(sec, y0, y1).cut(xz_prism(deep, y0 - 1, y1 + 1))
+    wc, a, b, r = outlet(0)
+    # Not on the left face from the outlet to the point either: a fin square to a 45-degree wall always has its
+    # lower end in mid-air as it prints, unless that end meets a wall (the band's other ends do).
+    w0, w1 = W_L - 3, APEX_W + 10
+    keep_out = Part.Face(rr_wire(U_OUT - 2, (w0 + w1) / 2, (w1 - w0) / 2, b + 3, r + 3)).extrude(
+        E * (FUN_T + STIFF_D + 6))
+    st.append(band.cut(keep_out))
+    return st
+
+
+def slab45(c, sgn, t, y0, y1):
+    """A slab t thick between the planes x - sgn*z = c -+ t*sqrt(2)/2, from y0 to y1: a grate bar leaning 45 degrees
+    (sgn 1 rises to the right, -1 to the left). It grows from the bar or wall below it as it prints."""
     h = t * S2 / 2
-    return xz_prism([(c - h - 50, -50), (c + h - 50, -50), (c + h + 100, 100), (c - h + 100, 100)], y0, y1)
+    if sgn > 0:
+        pts = [(c - h - 60, -60), (c + h - 60, -60), (c + h + 100, 100), (c - h + 100, 100)]
+    else:
+        pts = [(c - h + 60, -60), (c + h + 60, -60), (c + h - 100, 100), (c - h - 100, 100)]
+    return xz_prism(pts, y0, y1)
 
 
-def slat_zs():
-    """Heights of the grate's slats across the mouth, evenly spaced, so the gaps hold no circle GAP_MAX across. They
-    run the slot's width and print as walls; the ribs, carried to the mouth, brace them every 40 mm."""
-    h = SLOT_H - 2 * WALL
-    n = 1
-    while (h - n * SLAT_T) / (n + 1) > GAP_MAX - 0.4:
-        n += 1
-    gap = (h - n * SLAT_T) / (n + 1)
-    return [WALL + gap * (k + 1) + SLAT_T * (k + 0.5) for k in range(n)], gap
+def grate_bars():
+    """Two families of bars at +-45 degrees, GAP apart square to their faces: square openings standing on a corner."""
+    pitch = (GAP + BAR_T) * S2         # along x - z (or x + z) from one bar to the next
+    y0, y1 = MOUTH_Y - GRATE_L, MOUTH_Y
+    bars = []
+    for sgn in (1, -1):
+        k0 = int(math.floor((-XR - SLOT_H - 10) / pitch))
+        k1 = int(math.ceil((XR + SLOT_H + 10) / pitch))
+        bars += [slab45(k * pitch, sgn, BAR_T, y0, y1) for k in range(k0, k1 + 1)]
+    return bars
 
 
 def build():
-    outer, otrans = outer_envelope()
-    inner, itrans = passage()
+    outer, otrans, r_out, used = outer_envelope()
+    inner, slot_in, hop_in, join, itrans, r_in = passage(used)
     shell = outer.cut(inner)
-    ribs = [fin45(x - SLOT_H / 2, RIB_T, Y_R, MOUTH_Y) for x in RIB_X]
-    cs, gap = slat_zs()
-    bars = [box(-XR, XR, MOUTH_Y - GRATE_L, MOUTH_Y, z - SLAT_T / 2, z + SLAT_T / 2) for z in cs]
-    fins = fuse_all(ribs + bars).common(inner)
+    ribs = [box(x - RIB_T / 2, x + RIB_T / 2, Y_DB - FUN_T - 1, MOUTH_Y, -100, 100) for x in RIB_X]
+    fins = fuse_all(ribs + grate_bars()).common(slot_in.fuse(join)).fuse(fuse_all(stiffeners()).common(hop_in))
     vent = shell.fuse(fins).removeSplitter()
-    air = inner.cut(fins).common(box(-XR - 1, XR + 1, -400, MOUTH_Y, -400, 200))
-    return vent, inner, air, otrans, itrans, cs, gap
+    air = inner.cut(fins).common(box(-XR - 30, XR + 1, -400, MOUTH_Y, -400, 200))
+    return vent, outer, inner, air, otrans, itrans, {**r_out, **r_in}
 
 
 def to_print(s):
-    """Lie it on the slot's left end: installed x becomes height."""
+    """Roof-down: turn it over about x (installed z becomes -z, y becomes -y), the roof on the bed."""
     t = s.copy()
-    t.rotate(V(0, 0, 0), V(0, 1, 0), -90)
+    t.rotate(V(0, 0, 0), V(1, 0, 0), 180)
     t.translate(V(0, 0, -t.BoundBox.ZMin))
     return t
 
 
 def export(rep, label, s, name, step=True):
     stl = os.path.join(OUT, name + ".stl")
-    m = MeshPart.meshFromShape(Shape=s, LinearDeflection=0.02, AngularDeflection=0.15, Relative=False)
+    m = MeshPart.meshFromShape(Shape=s, LinearDeflection=0.02, AngularDeflection=0.08, Relative=False)
     m.write(stl)
     rep.check(f"{label}: STL one watertight body", Mesh.Mesh(stl).isSolid() and m.countComponents() == 1)
     if step:
@@ -346,25 +612,106 @@ def export(rep, label, s, name, step=True):
     return m
 
 
-def overhang(m, limit_deg=45.0, tol_deg=1.0):
-    """Area of faces off the bed tilted less than limit_deg - tol_deg from horizontal while facing down, and the
-    smallest such tilt found (a ceiling is 0, a wall 90)."""
-    flattest, area = 90.0, 0.0
+def from_print(p, zmax):
+    """A point of the printed part back in the installed frame: to_print turned it over about x and lifted it."""
+    return V(p.x, -p.y, zmax - p.z)
+
+
+def is_bridge(q):
+    """An installed point on a floor's inside (or its rounded edge at an end wall), in the slot, over the strip, or
+    through the hopper's back wall: there the floor is a bridge from rib to rib as it prints."""
+    return Y_DB - FUN_T - 0.5 < q.y < MOUTH_Y + 0.5 and abs(q.x) < XR and q.z < floor_in(q.y) + R_EDGE_IN + 0.05
+
+
+KEEL_IN = R_KEEL - FUN_T              # the keel's round inside
+KEEL_SPAN = 2 * KEEL_IN * math.sin(math.radians(44))   # the part of it flatter than the overhang limit, across
+KEEL_END = KEEL_IN + 4.0               # its front end, where it blends into the front face's rounds, a little wider
+
+
+def is_lip(q):
+    """An installed point on the outlet's lip, round its pointed end: where the bore's top leaves the hopper's face."""
+    u, w = (q.x + q.z) / S2, ((q.x - q.z) - C_AX) / S2
+    wl, wp, b, r, rc = outlet_td(FUN_T)
+    return (U_OUT - 0.5 < u < U_OUT + R_FL + 0.5 and wp - b * math.tan(TD_PHI) - rc - 2 < w < wp + 1
+            and abs(q.y - Y_C) < b + 1.5)
+
+
+def is_keel(q):
+    """An installed point on the keel's round inside the hopper, or where it meets the front face's rounds: as it
+    prints, the top of the arch the two sloping walls close with, KEEL_SPAN across, which bridges."""
+    cz = APEX[1] + FUN_T * S2 + KEEL_IN * S2           # the round's centre, above the inside's point
+    arch = abs(q.x - APEX[0]) < KEEL_IN and math.hypot(q.x - APEX[0], q.z - cz) < KEEL_IN + 0.3 and q.z < cz
+    end = q.y < Y_DF + WALL + R_HOP and abs(q.x - APEX[0]) < KEEL_END and q.z < cz + 2
+    return Y_DF < q.y < Y_DB and (arch or end)
+
+
+def in_bead(q):
+    """An installed point on the bead's tapered back: on the tube's underside as it prints, a ledge of
+    (BEAD_OD - COLLAR_OD) / 2 at 45 degrees less the taper's angle."""
+    u = (q.x + q.z) / S2
+    return U_F + BEAD_L - 0.5 < u < U_F + BEAD_L + BEAD_TAPER + 0.5 and math.hypot(
+        ((q.x - q.z) - C_AX) / S2, q.y - Y_C) > R_O - 0.5
+
+
+BEAD_TILT = 45 - math.degrees(math.atan((R_B - R_O) / BEAD_TAPER))
+
+
+def exact_tilt(shape, faces, c):
+    """The tilt from straight down of the shape's own surface at c (a facet's centre): the mesh's facets along an edge
+    can be slivers, and 0.02 mm of deflection across a 0.25 mm sliver tips it 4.5 degrees. None if c is on no face."""
+    pv = Part.Vertex(c)
+    best = None
+    for bb, f in faces:
+        if bb.isInside(c):
+            d = f.distToShape(pv)[0]
+            if d < 0.1 and (best is None or d < best[0]):
+                best = (d, f)
+    if best is None:
+        return None
+    f = best[1]
+    n = f.normalAt(*f.Surface.parameter(c))
+    return math.degrees(math.acos(max(-1.0, min(1.0, -n.z))))
+
+
+def overhang(m, zmax, shape=None, limit_deg=45.0, tol_deg=1.0):
+    """Faces off the bed tilted less than limit_deg - tol_deg from horizontal while facing down as it prints: the
+    floors' bridges apart, and the rest, each facet judged by the shape's own surface where it has one. Returns
+    (bridge area, other area, the flattest other tilt, where, the bead's taper, the area the surface cleared)."""
+    flattest, bridged, other, where, bead, cleared = 90.0, 0.0, 0.0, None, 0.0, 0.0
+    faces = []
+    if shape is not None:
+        for f in shape.Faces:
+            bb = f.BoundBox
+            bb.enlarge(0.1)
+            faces.append((bb, f))
     for f in m.Facets:
         n = f.Normal
         if n.z >= 0 or min(p[2] for p in f.Points) < 0.05:
-            continue  # facing up, or on the bed
+            continue
         tilt = math.degrees(math.acos(min(1.0, -n.z)))
-        flattest = min(flattest, tilt)
-        if tilt < limit_deg - tol_deg:
-            area += f.Area
-    return area, flattest
+        if tilt >= limit_deg - tol_deg:
+            continue
+        c = V(*[sum(p[k] for p in f.Points) / 3 for k in range(3)])
+        q = from_print(c, zmax)
+        if is_bridge(q) or is_keel(q):
+            bridged += f.Area
+        elif in_bead(q) and tilt > BEAD_TILT - 1.5:
+            bead += f.Area
+        else:
+            t = exact_tilt(shape, faces, c) if faces else None
+            if t is not None and t >= limit_deg - tol_deg:
+                cleared += f.Area
+                continue
+            tilt = tilt if t is None else t
+            other += f.Area
+            if tilt < flattest:
+                flattest, where = tilt, q
+    return bridged, other, flattest, where, bead, cleared
 
 
 def local_minima(m, bed=0.05, eps=1e-3):
     """Mesh vertices off the bed with no lower neighbour, among faces that look down and none that looks up: where a
-    layer would start in mid-air. Every face can be 45 degrees and still meet in a downward ridge; the overhang
-    check can't see that. (A rib's foot on the floor below it has an upward face beside it, and stands.)"""
+    layer would start in mid-air."""
     pts, facets = m.Topology
     nb = [set() for _ in pts]
     down, up = [False] * len(pts), [False] * len(pts)
@@ -382,9 +729,7 @@ def local_minima(m, bed=0.05, eps=1e-3):
 
 def ridges(m, bed=0.05, limit_deg=45.0, tol_deg=1.0, turn_deg=30.0):
     """Downward ridges: convex edges off the bed whose two faces each pass the overhang check but turn through
-    straight down between them (a 45-degree face meeting another facing the other way), along an edge flatter than
-    45 degrees. A layer there hangs past the one below. Edges turning less than turn_deg are creases between the
-    facets of one curved face, which the overhang check already judges. Returns (length, midpoint) per edge."""
+    straight down between them, along an edge flatter than 45 degrees. Returns (length, midpoint, climb) per edge."""
     import numpy as np
     pts, facets = m.Topology
     P = np.array([[p.x, p.y, p.z] for p in pts])
@@ -403,16 +748,16 @@ def ridges(m, bed=0.05, limit_deg=45.0, tol_deg=1.0, turn_deg=30.0):
             fj, wj = seen.pop(key)
             n1, n2 = N[fi], N[fj]
             if min(P[u][2], P[v][2]) < bed or np.dot(P[wj] - P[u], n1) > -1e-6:
-                continue  # on the bed, or not convex
+                continue
             if np.dot(n1, n2) > math.cos(math.radians(turn_deg)):
-                continue  # a crease, not a ridge
+                continue
             arc = n1 * (1 - ts) + n2 * ts
             if (arc[:, 2] / np.linalg.norm(arc, axis=1)).min() >= lim:
                 continue
             d = P[v] - P[u]
             ln = float(np.linalg.norm(d))
             if abs(d[2]) / ln < math.sin(math.radians(limit_deg - tol_deg)):
-                out.append((ln, V(*((P[u] + P[v]) / 2))))
+                out.append((ln, V(*((P[u] + P[v]) / 2)), math.degrees(math.asin(min(1.0, abs(d[2]) / ln)))))
     return out
 
 
@@ -430,146 +775,177 @@ def area_on(air, point, normal, clip=None, t=0.2):
 
 def main():
     rep = Report("report")
-    vent, inner, air, otrans, itrans, cs, gap = build()
+    vent, outer, inner, air, otrans, itrans, rounded = build()
     big = 1000
 
-    bb = vent.optimalBoundingBox()
-    z_low = axis_pt(U_F, R_B).z
-    rep.check("vent: valid, one solid; its passage one solid, open end to end",
-              vent.isValid() and len(vent.Solids) == 1 and len(inner.Solids) == 1 and len(air.Solids) == 1,
-              f"{len(vent.Solids)} solid(s), passage {len(inner.Solids)}, air {len(air.Solids)}")
-    rep.check(f"vent: {SLOT_W:.0f} wide, {MOUTH_Y - (Y_C - R_B):.1f} deep, {ROOF_TOP - z_low:.1f} tall",
-              abs(bb.XLength - SLOT_W) < 0.05 and abs(bb.YMax - MOUTH_Y) < 0.01 and abs(bb.YMin - (Y_C - R_B)) < 0.05
-              and abs(bb.ZMax - ROOF_TOP) < 0.01 and abs(bb.ZMin - z_low) < 0.05,
+    air_bits = [a for a in air.Solids if a.Volume > 1.0]   # the grate leaves pinholes of 0.02 mm3 at the floor
+    rep.check("vent: valid, one solid; its passage one solid, open end to end", vent.isValid()
+              and len(vent.Solids) == 1 and len(inner.Solids) == 1 and len(air_bits) == 1,
+              f"{len(vent.Solids)} solid(s), passage {len(inner.Solids)}, air {len(air_bits)}")
+    rep.check("edges: every rounding and chamfer applied",
+              all(v for k, v in rounded.items() if "radius" not in k),
+              ", ".join(f"{k} {v}" for k, v in rounded.items()))
+    bb = vent.BoundBox
+    z_low = bb.ZMin
+    rep.check(f"vent: {bb.XLength:.0f} wide, {bb.YLength:.0f} deep, {bb.ZLength:.0f} tall; the cuff's end "
+              f"{-z_low:.0f} mm below the sill", abs(bb.ZMax - SLOT_H) < 0.01 and abs(bb.YMax - MOUTH_Y) < 0.01,
               f"{bb.XLength:.2f} x {bb.YLength:.2f} x {bb.ZLength:.2f}")
-    past = itrans.common(cyl(300, U_C - 1, U_OUT)).cut(otrans).Volume  # the inside starts a wall inside the drop
+    ends = box(-400, 400, MOUTH_Y - 0.01, 400, -400, 400).fuse(cyl(300, U_F - 50, U_F + 0.01))
+    leak = inner.cut(outer).cut(ends)
+    leak_v = leak.Volume
+    where = "" if leak_v < 1e-3 else " at ({:.0f}, {:.0f}, {:.0f})".format(*leak.BoundBox.Center)
+    rep.check("passage: sealed, open only at the mouth and the cuff's end", leak_v < 1e-3,
+              f"{leak_v:.4f} mm3 outside the body{where}")
+    past = itrans.common(cyl(300, U_C - 1, U_OUT)).cut(otrans).Volume
     rep.check("transition: the inside lies within the outside", past < 1.0, f"{past:.3f} mm3 outside")
+    vol = vent.Volume / 1000
+    rep.check(f"weight: {vol:.1f} cm3 (<= {VOL_MAX:.0f}, about 170 g sliced)", vol <= VOL_MAX)
 
-    # Stand-ins of the window, each seated with zero overlap. The stool strip is solid all the way down: the wall
-    # under its overhang was not measured, so the drop and the cuff stay room-side of its front edge.
+    # The window. The frame has the stool strip level; the sill under the sash slopes down outward at SILL_SLOPE.
+    def sill(deg):
+        s = box(-big, big, 0, big, -big, 0)
+        s.rotate(V(0, 0, 0), V(1, 0, 0), -deg)
+        return s
+
     stand = {
-        f"sash (closed onto the slot at {SLOT_H:.2f}, up to {SASH_SLOP:.0f} mm room-side)":
+        f"sash (closed onto the roof at {SLOT_H:.2f}, up to {SASH_SLOP:.0f} mm room-side)":
             box(-big, big, -SASH_SLOP, SASH_T, SLOT_H, big),
         f"stool strip ({STOOL_STEP:.1f} above the sill, {OAK_D:.0f} deep, solid below), with {OAK_GAP:.0f} mm "
         f"to spare in front": box(-big, big, -OAK_D - OAK_GAP, 0, -big, STOOL_STEP),
-        "sill under the sash (z < 0)": box(-big, big, 0, big, -big, 0),
+        f"sill under the sash, sloping {SILL_SLOPE:.0f} degrees": sill(SILL_SLOPE),
         f"storm window frame (y >= {SILL_DEPTH:.0f})": box(-big, big, SILL_DEPTH, big, -big, big),
     }
     for label, s in stand.items():
         v = vent.common(s).Volume
         rep.check(f"window: clears the {label}", v < 1e-6, f"{v:.4f} mm3")
+    # On a steeper sill the sash presses the slot down onto it, and the part over the strip lifts.
+    tilted = vent.copy()
+    d = SILL_SLOPE_MAX - SILL_SLOPE
+    tilted.rotate(V(0, 0, 0), V(1, 0, 0), -d)
+    v_oak = tilted.common(stand[list(stand)[1]]).Volume
+    v_sill = tilted.common(sill(SILL_SLOPE_MAX)).Volume
+    lift = OAK_D * math.sin(math.radians(d)) + HEEL_Z * math.cos(math.radians(d)) - STOOL_STEP
+    rep.check(f"window: on a {SILL_SLOPE_MAX:.0f}-degree sill it still seats, the part over the strip "
+              f"{lift:.1f} mm above it at the strip's edge (foam takes it up)", v_oak < 1e-6 and v_sill < 1e-3,
+              f"strip {v_oak:.4f} mm3, sill {v_sill:.4f} mm3")
     rep.check(f"window: {SILL_DEPTH - MOUTH_Y:.0f} mm from the mouth to the storm frame for the air to turn "
               f"(>= {TURN_MIN:.0f})", SILL_DEPTH - MOUTH_Y >= TURN_MIN)
 
-    # The duct's pull: along the bore's axis, measured from the built bore, which should pass through the middle of
-    # the slot the sash holds.
+    # The duct's pull: along the bore's axis, measured from the built bore.
     bc = max(air.common(slab(axis_pt((U_F + U_C) / 2), E)).Solids, key=lambda t: t.Volume).CenterOfMass
     arm = abs((bc.x - bc.z) - (0 - SLOT_H / 2)) / S2
     rep.check("duct: the bore's axis passes through the slot's middle, so the duct's pull doesn't twist the vent",
-              arm < 1.0, f"{arm:.2f} mm from the slot's centre; leaning 45 degrees left, its end "
-                         f"{SLOT_H - axis_pt(U_F).z:.0f} mm below the slot's top")
+              arm < 1.0, f"{arm:.2f} mm from the slot's centre")
 
     # The cuff.
     tube_l = U_C - U_F
     probe = cyl(R_I - 0.05, U_F, U_C)
-    sleeve = cyl(R_B + 2, U_F + BEAD_L + 0.05, U_C - 0.05).cut(cyl(R_O + 0.05, U_F, U_C))
+    sleeve = cyl(R_B + 2, U_F + BEAD_L + BEAD_TAPER + 0.05, U_C - 0.05).cut(cyl(R_O + 0.05, U_F, U_C))
     ring = cyl(R_B, U_F + 0.05, U_F + BEAD_L - 0.05).cut(cyl(R_B - 0.05, U_F, U_F + BEAD_L))
     outside = cyl(R_B + 5, U_F - 1, U_C - 0.05).cut(cyl(R_B + 0.05, U_F - 2, U_C))
     v_probe, v_sleeve, v_out = (vent.common(s).Volume for s in (probe, sleeve, outside))
-    rep.check(f"cuff: bore {COLLAR_ID:.0f} clear, collar {COLLAR_OD:.0f} behind a {BEAD_OD:.0f} bead, "
-              f"{tube_l:.0f} mm of tube (>= {CLAMP_L:.0f})",
+    band = tube_l - BEAD_L - BEAD_TAPER
+    rep.check(f"cuff: bore {COLLAR_ID:.1f} clear, collar {COLLAR_OD:.0f} behind a {BEAD_OD:.0f} bead, "
+              f"{tube_l:.0f} mm of tube (>= {CLAMP_L:.0f}), {band:.0f} mm straight for the clamp's band",
               v_probe < 1e-6 and v_sleeve < 1e-6 and v_out < 1e-6 and vent.common(ring).Volume > 0.95 * ring.Volume
-              and tube_l >= CLAMP_L,
+              and tube_l >= CLAMP_L and band >= 14.0,
               f"bore {v_probe:.4f} mm3, behind the bead {v_sleeve:.4f} mm3, past the bead {v_out:.4f} mm3")
 
-    # The grate: no opening holds a GAP_MAX circle (each gap shrunk by GAP_MAX / 2 vanishes).
+    # The grate: no opening holds a GAP_MAX circle (each opening shrunk by GAP_MAX / 2 vanishes).
     yg = MOUTH_Y - GRATE_L / 2
     sec = air.common(slab(V(0, yg, 0), V(0, 1, 0), 0.02))
     faces = [f for f in sec.Faces if abs(f.normalAt(0, 0).y) > 0.99 and f.CenterOfMass.y < yg]
     fits = 0
     for f in faces:
         try:
-            o = f.makeOffset2D(-GAP_MAX / 2)
-            if o.Area > 1e-3:
+            if f.makeOffset2D(-GAP_MAX / 2).Area > 1e-3:
                 fits += 1
         except Exception:
             pass  # the offset ate the whole opening
-    rep.check(f"grate: {len(cs)} slats, gaps {gap:.2f} mm; no opening holds a {GAP_MAX:.0f} mm circle",
-              fits == 0 and len(faces) >= len(cs) + 1, f"{len(faces)} openings, {fits} too big")
+    rep.check(f"grate: bars at +-45 degrees, {GAP:.1f} mm openings; none holds a {GAP_MAX:.0f} mm circle",
+              fits == 0 and len(faces) > 50, f"{len(faces)} openings, {fits} too big")
+    rep.check(f"floors: {len(RIB_X)} ribs, so no bridge is longer than {BRIDGE_MAX:.0f} mm", BRIDGE <= BRIDGE_MAX,
+              f"{BRIDGE:.1f} mm between ribs")
 
-    # Air: each leg's free area across its own direction, ribs and bars taken out.
-    in_drop = box(-big, big, Y_DF - 1, Y_DB, -big, big)        # the drop and the tube, not the slot
-    in_funnel = in_drop.common(cyl(800, U_IN, U_IN + 900))      # the drop above its outlet
-    up = box(-big, big, -big, big, 0, big)                      # the slot and the strip, not the tube below
+    # Air: each leg's free area across its own direction, ribs, stiffeners and bars taken out.
+    back = box(-big, big, -big, Y_DB, -big, big)                  # the hopper and the tube, not the slot
+    in_slot = box(-big, big, Y_DB, big, 8.0, big)                 # the slot and over the strip, not the tube
     named = {
-        "throat over the strip's edge": area_on(air, V(0, -2.0, 0), V(0, 1, 0), up),
-        "slot under the sash": area_on(air, V(0, SASH_T / 2, 0), V(0, 1, 0), up),
-        "grate": area_on(air, V(0, yg, 0), V(0, 1, 0), up),
-        "over the strip": area_on(air, V(0, (Y_DB + Y_TOP) / 2, 0), V(0, 1, 0), up),
-        "into the drop": area_on(air, V(0, Y_DB + 0.6, 0), V(0, 1, 0), up),
-        "down the drop": area_on(air, V(0, 0, HEEL_Z / 2), V(0, 0, 1), in_funnel),
-        "drop's outlet": area_on(air, axis_pt(U_IN - 0.6), E, in_drop),
-        "round tube": area_on(air, axis_pt((U_C + U_F) / 2), E),
+        "the slot under the sash": area_on(air, V(0, SASH_T / 2, 0), V(0, 1, 0)),
+        "the throat over the strip's edge": area_on(air, V(0, -2.0, 0), V(0, 1, 0)),
+        "over the strip": area_on(air, V(0, -OAK_D / 2, 0), V(0, 1, 0), in_slot),
+        "into the hopper": area_on(air, V(0, Y_DB - WALL / 2, 0), V(0, 1, 0), box(-big, big, -big, big, 8, big)),
+        "the hopper's mouth": area_on(air, V(0, 0, HEEL_Z), V(0, 0, 1), box(-big, big, Y_DF, Y_DB, -big, big)),
+        "the outlet": area_on(air, axis_pt(U_OUT - 0.5), E, back),
+        "the outlet, in the hopper's wall": area_on(air, axis_pt(U_OUT + FUN_T / 2), E,
+                                                    Part.Face(td_wire(U_OUT + 5, *outlet_td(-2))[0]).extrude(-E * 10)),
+        "the round tube": area_on(air, axis_pt((U_C + U_F) / 2), E),
+        "the grate": area_on(air, V(0, yg, 0), V(0, 1, 0)),
     }
     ys = [Y_DB + 2 + k * (MOUTH_Y - 1 - Y_DB - 2) / 24 for k in range(25)]
-    sweep = [area_on(air, V(0, y, 0), V(0, 1, 0), up) for y in ys]
-    us = [U_F + 2 + k * (U_IN - 0.6 - U_F - 2) / 12 for k in range(13)]
-    sweep += [area_on(air, axis_pt(u), E, in_drop) for u in us]
+    sweep = [area_on(air, V(0, y, 0), V(0, 1, 0), in_slot if y < 0 else None) for y in ys]
+    us = [U_F + 2 + k * (U_OUT - 0.5 - U_F - 2) / 12 for k in range(13)]
+    sweep += [area_on(air, axis_pt(u), E, back) for u in us]
     a_min = min(list(named.values()) + sweep)
     rep.check(f"air: narrowest {a_min / 100:.1f} cm2 (>= {AREA_MIN / 100:.0f} cm2)", a_min >= AREA_MIN,
               ", ".join(f"{k} {v / 100:.1f}" for k, v in named.items()))
-    rep.check("air: the grate is not the bottleneck", named["grate"] >= a_min - 1.0,
-              f"grate {named['grate'] / 100:.1f} cm2")
+    rep.check("air: the grate is not the bottleneck", named["the grate"] >= a_min - 1.0,
+              f"grate {named['the grate'] / 100:.1f} cm2")
 
-    # Print: lying on the slot's left end. Nothing past 45 degrees, and no layer starting in mid-air.
+    # Print: roof-down. Nothing past 45 degrees but the floors' bridges and the bead's taper; nothing in mid-air.
+    zmax = bb.ZMax
     pv = to_print(vent)
     m = export(rep, "vent", pv, "window-vent")
-    area, worst = overhang(m)
-    rep.check("print: no overhang past 45 degrees from vertical (1 degree tolerance)", area < 5.0,
-              f"{area:.2f} mm2 past it; the flattest downward face is {worst:.1f} degrees from horizontal")
-    lows = local_minima(m)
+    bridged, other, flat, where, bead, cleared = overhang(m, zmax, pv)
+    rep.check(f"print: no overhang past 45 degrees from vertical (1 degree tolerance) but the floors' bridges and "
+              f"the keel's arch ({KEEL_SPAN:.1f} across)", other < 5.0 and KEEL_SPAN < BRIDGE_MAX / 2,
+              f"bridges and keel {bridged / 100:.1f} cm2; the bead's taper {bead:.0f} mm2 at {BEAD_TILT:.0f} deg "
+              f"from level, a {R_B - R_O:.0f} mm ledge; {cleared:.1f} mm2 of the mesh's facets cleared by the "
+              f"surface itself; elsewhere {other:.2f} mm2, flattest "
+                           f"{flat:.1f} degrees" + (f" at ({where.x:.0f}, {where.y:.0f}, {where.z:.0f})"
+                                                    if where else ""))
+    lows = [p for p in local_minima(m) if not is_bridge(from_print(p, zmax))]
     rep.check("print: nothing starts in mid-air (no downward ridge or point off the bed)", not lows,
-              f"{len(lows)} point(s)" + (": " + ", ".join(f"({p.x:.1f}, {p.y:.1f}, {p.z:.1f})" for p in lows[:6])
-                                         if lows else ""))
-    # The cuff's square end leans 45 degrees with its rim on the bed: its outer rim rises from the bed too flat to
-    # hold itself (only a tube standing upright prints its end clean), so the slicer supports it from the bed. At
-    # the top of the bore the end's rim closes over the bore as a short bridge. Nothing else may hang.
-    tip, bridge, other = 0.0, 0.0, []
-    for ln, mid in ridges(m):
-        inst = V(mid.z - SLOT_W / 2, mid.y, -mid.x)            # back to the installed frame
-        at_end = abs((inst.x + inst.z) / S2 - U_F) < 1.0
-        if at_end and mid.z < 35:
-            tip += ln
-        elif at_end:
-            bridge += ln
-        else:
-            other.append((ln, inst))
-    rep.check("print: no downward ridge hangs, except the cuff's rim at the bed (slicer support) and its bore's top "
-              "(a bridge)", sum(ln for ln, _ in other) < 1.0,
-              f"cuff rim {tip:.0f} mm, bore top {bridge:.0f} mm; elsewhere {sum(ln for ln, _ in other):.1f} mm"
-              + "".join(f" ({p.x:.0f}, {p.y:.0f}, {p.z:.0f})" for _, p in other[:4]))
+              f"{len(lows)} point(s)" + (": " + ", ".join(
+                  "({:.0f}, {:.0f}, {:.0f})".format(*from_print(p, zmax)) for p in lows[:6]) if lows else ""))
+    rs = [(ln, from_print(mid, zmax), sl) for ln, mid, sl in ridges(m)]
+    lip = [(ln, sl) for ln, q, sl in rs if is_lip(q)]
+    rs = [(ln, q) for ln, q, sl in rs if not (is_bridge(q) or is_keel(q) or is_lip(q))]
+    flat_lip = sum(ln for ln, sl in lip if sl < LIP_MIN)
+    rep.check(f"print: the outlet's lip climbs at {LIP_MIN:.0f} degrees or more from level as it prints (each layer "
+              f"{LAYER_H / math.tan(math.radians(LIP_MIN)):.2f} mm further at most), from the outlet's sides to its point",
+              flat_lip < 1.0, f"lip {sum(ln for ln, _ in lip):.1f} mm, its least climb "
+              f"{min((sl for ln, sl in lip if ln > 0.5), default=90.0):.1f} degrees; {flat_lip:.1f} mm flatter")
+    rep.check("print: no downward ridge hangs", sum(ln for ln, _ in rs) < 1.0,
+              f"{sum(ln for ln, _ in rs):.1f} mm" + "".join(f" ({q.x:.0f}, {q.y:.0f}, {q.z:.0f})" for _, q in rs[:4]))
     pb = pv.BoundBox
     rep.check("print: fits the X2D (256 x 256 x 261)", pb.XLength < 256 and pb.YLength < 256 and pb.ZLength < 261,
               f"{pb.XLength:.1f} x {pb.YLength:.1f} x {pb.ZLength:.1f}")
-    bed = sum(f.Area for f in m.Facets if max(p[2] for p in f.Points) < 0.05)
-    com = pv.Solids[0].CenterOfMass
-    foot = pv.common(box(-big, big, -big, big, -1, 1.0))
-    fc = foot.Solids[0].CenterOfMass if foot.Solids else V()
-    rep.check("print: stands on the slot's end, the cuff's rim touching the bed", bed > 1000,
-              f"{bed:.0f} mm2 on the bed; centre of mass {math.hypot(com.x - fc.x, com.y - fc.y):.0f} mm "
-              f"sideways from the footprint's centre")
+    on_bed = [f for f in m.Facets if max(p[2] for p in f.Points) < 0.05]
+    bed = sum(f.Area for f in on_bed)
+    rep.check("print: stands on its roof", bed > 20000, f"{bed / 100:.0f} cm2 on the bed")
+    # For slice_check.py, which reads the slicer's G-code back: the roof's footprint (installed x and y), and the
+    # places build.py lets a face be flatter than 45 degrees, where the slicer may want a support.
+    xs = [p[0] for f in on_bed for p in f.Points]
+    ys = [-p[1] for f in on_bed for p in f.Points]
+    slicer = {"zmax": round(zmax, 3), "bed": [round(v, 2) for v in (min(xs), max(xs), min(ys), max(ys))],
+              "keel": {"x": [APEX[0] - KEEL_END, APEX[0] + KEEL_END], "y": [Y_DF, Y_DB],
+                       "z_max": APEX[1] + (FUN_T + KEEL_IN) * S2 + 2},
+              "bead": {"c_ax": C_AX, "y_c": Y_C, "u": [U_F + BEAD_L, U_F + BEAD_L + BEAD_TAPER], "r": [R_O, R_B]}}
 
     cut = cyl(R_B + 5, U_F - 1, U_F + COUPON_L)
     coupon = vent.common(cut)
     coupon.rotate(V(0, 0, 0), V(0, 1, 0), -45)
     coupon.translate(V(0, 0, -coupon.BoundBox.ZMin))
     export(rep, "cuff coupon", coupon, "coupon-cuff", step=False)
+    vent.exportStep(os.path.join(OUT, "window-vent-installed.step"))
 
     rep.part("window-vent", x=round(bb.XLength, 2), y=round(bb.YLength, 2), z=round(bb.ZLength, 2),
-             into_room=round(-(Y_C - R_B), 1), below_slot_top=round(SLOT_H - z_low, 1),
-             volume_cm3=round(vent.Volume / 1000, 1), areas_cm2={k: round(v / 100, 1) for k, v in named.items()},
-             narrowest_cm2=round(a_min / 100, 1), grate_slats=len(cs), grate_gap=round(gap, 2),
-             tube_mm=round(tube_l, 1), print_height=round(pb.ZLength, 1))
+             into_room=round(-bb.YMin, 1), below_sill=round(-z_low, 1), volume_cm3=round(vol, 1),
+             areas_cm2={k: round(v / 100, 1) for k, v in named.items()}, narrowest_cm2=round(a_min / 100, 1),
+             ribs=len(RIB_X), bridge_mm=round(BRIDGE, 1), grate_gap=GAP, tube_mm=round(tube_l, 1),
+             print_height=round(pb.ZLength, 1), sill_slope_deg=SILL_SLOPE, lift_at_max_slope=round(lift, 1),
+             slicer=slicer)
     rep.part("coupon-cuff", height=round(coupon.BoundBox.ZLength, 2), volume_cm3=round(coupon.Volume / 1000, 1))
     rep.finish()
 
