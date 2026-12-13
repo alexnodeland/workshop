@@ -68,7 +68,7 @@ floor, in strips no wider than 5.9 mm, and the checks have no such allowance:
 
 What we turned down, with the numbers:
 
-- **No floor at all**, the slot standing open on the sill and the strip. It printed with nothing over air but one
+- **No floor at all**, the slot standing open on the sill and the strip. It sliced with nothing over air but one
   band, at 151 cm³. But it left the 0.5 mm over the strip open to the room, 1.5 cm² of it, on the room's side of the
   sash, where a fan's pressure pushes fumes out; it asked thin feet to seal on rough painted wood; and it made the
   wood a wall of the duct.
@@ -166,7 +166,7 @@ skin, its haunches, the ribs and the fins all stand in it. `AREA_MIN` (40 cm²) 
 - A closed duct, checked two ways. The passage cut from the body leaves it only at the mouth and the cuff's end. And
   the finished solid, with the mouth and the cuff's end capped, shuts the passage in: cut from a box round it, the
   passage is a space of its own, the size of the air. A hole in a floor, or a wall that failed to join, would let it
-  run into the outside.
+  run into the outside: with a 2 mm hole through the floor, the step or the chute, it finds one space, not two.
 - Stand-ins of the window, each with zero overlap: the sash closed onto the roof (and up to 3 mm short of the strip),
   the stool strip (solid below, with `OAK_GAP` to spare in front), the sill at 14°, the storm window's frame. Seated
   by the sash on a 12° and a 16° sill, it clears both and the strip's face, its roof tilts at most `TILT_MAX`, and no
@@ -200,12 +200,15 @@ inside the keel: four wall loops of 49 to 58 mm. `tests/test_slice_check.py` hol
 23.5 mm bridge from rib to rib fails, whatever the slicer calls it and however it cuts it into moves.
 
 On this vent plastic is laid over air on two layers only, the first layer of each floor. Over the strip: 2899 bridge
-lines across the 20 flats, 5.3 to 6.3 mm as the check measures them (it steps along each path 0.5 mm at a time), and
-the 200 wall loops that cross the flats at the floor's two edges, 6.0 mm at most. Under the sash: 1744 bridge lines,
-6.3 mm at most, and 199 wall loops, 6.2 mm at most; the short ones, 1 to 4 mm, are between the grate's bars. They are
-allowed because 5.9 mm is the widest ceiling the standards print, each line lands on a haunch at both ends, and the
-slot coupon tries four channels of both floors first. Nowhere else is any path over air for even 1 mm: not on the
-step, the chute, the bead's taper (a 2 mm ledge at 34°), the hopper's point or the outlet's lip.
+lines across the 20 flats, most read as 5.8 mm and none over 6.3, and the 200 wall loops that cross the flats at the
+floor's two edges, 6.0 mm at most. Under the sash: 1744 bridge lines, most read as 6.3 mm and none over it, and 199
+wall loops, 6.2 mm at most; the short ones, 1 to 4 mm, are between the grate's bars. The flats are 5.9 mm in the
+model. The readings fit where each floor falls among the layers: a layer is cut from the model at its middle, which
+for the layer under the floor is 0.07 mm below it over the strip and 0.19 mm below it under the sash, and there the
+haunches stand 6.0 and 6.3 mm apart. They are allowed because
+5.9 mm is the widest ceiling the standards print, each line lands on a haunch at both ends, and the slot coupon tries
+four channels of both floors first. Nowhere else is any path over air for even 1 mm: not on the step, the chute, the
+bead's taper (a 2 mm ledge at 34°), the hopper's point or the outlet's lip.
 
 `SILL_DEPTH=85` and `SLOT_H=26` each make a check fail: the turning room and the air.
 

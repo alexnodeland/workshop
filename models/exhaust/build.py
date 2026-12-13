@@ -870,7 +870,7 @@ def main():
     vent, outer, inner, air, otrans, itrans, rounded = build()
     big = 1000
 
-    air_bits = [a for a in air.Solids if a.Volume > 1.0]   # the grate leaves pinholes of 0.02 mm3 at the floor
+    air_bits = [a for a in air.Solids if a.Volume > 1.0]
     rep.check("vent: valid, one solid; its passage one solid, open end to end", vent.isValid()
               and len(vent.Solids) == 1 and len(inner.Solids) == 1 and len(air_bits) == 1,
               f"{len(vent.Solids)} solid(s), passage {len(inner.Solids)}, air {len(air_bits)}")
@@ -884,7 +884,8 @@ def main():
               f"{bb.XLength:.2f} x {bb.YLength:.2f} x {bb.ZLength:.2f}")
     # Sealed, twice over. The cut leaves the body only at the mouth and the cuff's end. And the finished solid, its
     # mouth and the cuff's end capped, shuts the passage in: cut from a box round it, the passage is a piece of its
-    # own, the size of the air. A hole anywhere, or a wall that failed to join, would let it run into the outside.
+    # own, the size of the air. A hole anywhere, or a wall that failed to join, would let it run into the outside:
+    # a 2 mm hole through the floor, the step or the chute leaves one space, not two.
     ends = box(-400, 400, MOUTH_Y - 0.01, 400, -400, 400).fuse(cyl(300, U_F - 50, U_F + 0.01))
     leak = inner.cut(outer).cut(ends)
     leak_v = leak.Volume
