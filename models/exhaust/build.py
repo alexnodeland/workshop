@@ -8,16 +8,17 @@
 # Frame (installed, the stool strip level): x across the window, centred, positive to the right as seen from the
 # room; y outward, 0 at the closed sash's room-side face (negative is into the room); z up from the sill at the
 # sash's room-side face. The sill under the sash slopes down outward at SILL_SLOPE.
-# The slot has no floor: the sill and the stool strip are its floor. Its ribs and end walls stand on them, as feet
-# cut to the sill's slope under the sash and 0.5 mm clear of the strip room-side of it. The one piece of floor left
-# is the heel, a band over the strip's front edge that closes the passage against the wood, and room-side of the heel
-# the chute, a 45-degree wall down to the hopper's back.
+# The passage is a closed duct from the cuff to the mouth: it carries a printer's fumes under a fan's pressure, so
+# nothing of it is open to the room, and no part of the window is one of its walls. Its floor runs level over the
+# stool strip, 0.5 mm clear of it, steps down at 45 degrees off the strip's edge, and runs level again under the sash
+# to the mouth, where the ribs and end walls carry on below it as feet cut to the sill's slope. Room-side, a chute
+# runs down at 45 degrees from the floor to the hopper's back.
 # The files are written roof-down, as they print: the roof is one plane, on the bed, and installed down becomes up.
 # So every face that faces up when installed faces down as it prints, and a level one is a ceiling laid over air.
 # Two floors coupons had level floors bridging 23.5 mm from rib to rib in PETG, and both strung along every channel.
-# Now nothing level is wider than FLAT_MAX (STANDARDS.md): the heel is carried by the ribs and a fin between each
-# pair, with 45-degree haunches that leave flats HEEL_FLAT wide, and everything else (the chute, the hopper to its
-# point, the tube, the grate's bars) slopes at 45 degrees or steeper.
+# Now nothing level is wider than FLAT_MAX (STANDARDS.md): between every two ribs stands a fin, and every rib, fin and
+# end wall has a 45-degree haunch under the floor, which leaves it level for FLOOR_FLAT between two haunches. All
+# else (the step, the chute, the hopper to its point, the tube, the grate's bars) slopes at 45 degrees or steeper.
 import json
 import math
 import os
@@ -60,7 +61,7 @@ SLOT_W = env("SLOT_W", 220.0)         # the narrowest whose passage over the str
 REACH = env("REACH", 12.0)            # the mouth stops this far past the sash's outside face
 TURN_MIN = 40.0                       # room left before the storm frame for the air to turn up and out
 LAYER_H = 0.24                        # slice.sh's layers
-SKIN = env("SKIN", 0.72)              # the roof, which prints flat on the bed: 3 layers
+SKIN = env("SKIN", 0.72)              # the roof and the floors, which print flat: 3 layers
 WALL = env("WALL", 0.84)              # walls that stand up as it prints: 2 lines
 FUN_T = env("FUN_T", 0.84)            # the hopper's sloping walls, square to their faces
 HEEL_CLEAR = 0.5                      # the underside over the stool strip clears it, so the slot sits flat under the sash
@@ -94,15 +95,14 @@ BEAD_TAPER = 10.0                     # its back tapers to the collar over this 
                                       # in mid-air on the tube's underside; tapered, it is a 2 mm overhang at ~55 deg
 
 # --- Inside ---
-RIB_T = env("RIB_T", 0.84)            # ribs: walls along y under the roof, which carry the sash; 2 lines
-FOOT_T = env("FOOT_T", 1.26)          # under the sash they stand on the sill with no floor to tie them: 3 lines
-N_RIBS = 8                            # 24.3 mm apart, as both floors coupons printed them
+RIB_T = env("RIB_T", 0.84)            # ribs and fins: walls along y under the roof, which carry the sash; 2 lines
+N_RIBS = int(env("N_RIBS", 9))        # ribs: they carry on under the floor as feet, and into the hopper
 FLAT_MAX = 8.0                        # STANDARDS.md: nothing flat wider than this prints over air
-HEEL_FLAT = 5.9                       # the heel's flats: the widest ceiling the standard has printed
-HEEL_T = 2 * LAYER_H                  # the heel's skin: 2 layers, the first a bridge across each flat
-HEEL_LAP = env("HEEL_LAP", 6.0)       # the heel reaches this far over the strip from its front edge
-LAP_MIN = 3.0                         # and must, this far, wherever the vent ends up along y
-FIN_BACK = 6.0                        # the heel's fins start this far room-side of it, under the chute
+FLOOR_FLAT = 5.9                      # the floors' flats: the widest ceiling the standard has printed
+# The floor over the strip. Its first layer is bridges across the flats, so 3 layers leave two solid ones between the
+# fumes and the room. With 2 (FLOOR_T=0.48) the passage over the strip is 40.7 cm2, not 40.2.
+FLOOR_T = env("FLOOR_T", SKIN)
+FIN_BACK = 6.0                        # the fins start this far room-side of the floor, under the chute
 STIFF_D = 6.0                         # stiffeners inside the hopper's front and back faces and along its sloping
 ROOF_D = 5.0                          # faces, this deep; under its roof, the ribs carry on this deep
 GAP_MAX = 5.0                         # a house mouse passes about 6 mm
@@ -111,10 +111,11 @@ BAR_W = 1.26                          # the grate's bars, across each layer (3 l
 BAR_T = BAR_W / S2                    # so square to their faces they are this thick
 GRATE_L = 5.0                         # the bars' depth at the mouth
 AREA_MIN = 4000.0                     # mm2: the narrowest passage may not be smaller than this (README)
-VOL_MAX = 153.0                       # cm3: the first vent sliced at 162 g from 146.6 cm3; this keeps it near 170 g
+VOL_MAX = 190.0                       # cm3: our filament budget. 153 until the floor was closed on fins and haunches
+SLICED = 1.106                        # g of PETG sliced for each cm3 of the solid (167.2 g from 151.2 cm3)
 COUPON_L = 20.0                       # the coupon: the bead and the clamp's band, enough to try the duct on
-COUPON_RIBS = 2                       # the slot coupon: the slot's left end to this rib, so its end channel and one
-                                      # between ribs: four of the heel's flats, the chute, the feet and the grate
+COUPON_RIBS = 2                       # the slot coupon: the slot's left end to this rib: four channels of both floors,
+                                      # the step, the chute, the feet and the grate
 
 # --- Derived ---
 XR = SLOT_W / 2
@@ -141,7 +142,7 @@ TD_PHI = math.radians(55.0)
 TD_RC = 6.0                            # the flanks' corners into the sides
 LIP_MIN = 33.0                         # the least climb the lip may have, degrees from level (0.37 mm a layer)
 # The hopper: its left face is the outlet's plane, x + z = H_C, square to the tube, reaching the roof at the slot's
-# left end; its right face, x - z = C_R2, reaches the slot's right end just above the heel's height. Both 45 degrees,
+# left end; its right face, x - z = C_R2, reaches the slot's right end at the floor's height inside. Both 45 degrees,
 # so the hopper's mouth spans the slot and every channel between the ribs empties into it.
 H_C = -XR + SLOT_H
 C_R2 = XR - WALL - HEEL_Z - SKIN + FUN_T * S2
@@ -152,36 +153,35 @@ U_C = U_OUT - B_LEN                   # where the tube is round
 U_F = U_C - TUBE_L                    # the cuff's free end
 Y_RAMP = HEEL_Z / (1 - TS)            # the underside steps off the strip at 45 degrees and meets the sill here,
 Z_FLOOR = -Y_RAMP * TS                # at this height, and follows the sill from there to the mouth
-Y_H0 = Y_GAP                          # the heel: from OAK_GAP in front of the strip's edge
-Y_H1 = -OAK_D + HEEL_LAP              # to HEEL_LAP over the strip
-Y_HK = Y_H0 - (FUN_T * S2 - HEEL_T)   # inside, the chute leaves the heel's level here
+Y_H0 = Y_GAP                          # the floor starts OAK_GAP in front of the strip's edge; room-side, the chute
+Y_HK = Y_H0 - (FUN_T * S2 - FLOOR_T)  # inside, the chute leaves the floor's level here
+Y_SA = FUN_T * S2 - FLOOR_T           # inside, the step leaves the floor over the strip here
+Y_SB = HEEL_Z + FUN_T * S2 - Z_FLOOR - SKIN   # and meets the floor under the sash here
+ZL_A, ZL_B = HEEL_Z + FLOOR_T, Z_FLOOR + SKIN   # the two floors' tops, inside: over the strip, under the sash
 Z_CHUTE = HEEL_Z - (Y_H0 - Y_DB)      # the chute's foot outside, on the hopper's back face
 X_V = -XR + 9.0                       # the hopper's short upright wall, where its left face would meet the roof
 # The plan steps in to it behind the hopper in an S of two arcs this radius. At 20 the S ran on over the strip and
-# narrowed the slot at the heel, which is the passage's narrowest part; at 10 it ends 1 mm short of the heel.
+# narrowed the slot over it, which is the passage's narrowest part; at 10 it ends 1 mm short of the floor.
 R_S = 10.0
 S_TURN = math.acos(1 - (X_V + XR) / (2 * R_S))   # each arc's turn
 S_D = R_S * math.tan(S_TURN / 2)                 # its tangent length
 
 
 def _walls():
-    """The ribs, evenly across the slot; a fin in the middle of every channel (between ribs, and between an end wall
-    and the first rib), which holds the heel up there; and the haunch each wall gets under the heel, the size that
-    leaves HEEL_FLAT level between two haunches in the widest channel."""
-    pitch = (SLOT_W - 2 * WALL) / (N_RIBS + 1)
-    ribs = [-XR + WALL + pitch * (k + 1) for k in range(N_RIBS)]
-    edges = [-XR + WALL] + [x + s * RIB_T / 2 for x in ribs for s in (-1, 1)] + [XR - WALL]
-    fins = [(edges[2 * k] + edges[2 * k + 1]) / 2 for k in range(N_RIBS + 1)]
-    widest = max((edges[2 * k + 1] - edges[2 * k] - RIB_T) / 2 for k in range(N_RIBS + 1))
-    return ribs, fins, max(0.0, (widest - HEEL_FLAT) / 2), widest
+    """The ribs, a fin between every two of them and between each end wall and the first, all with the same channel
+    between them; and the haunch each wall gets under the floor, the size that leaves FLOOR_FLAT level in a channel."""
+    n = 2 * N_RIBS + 1
+    ch = (SLOT_W - 2 * WALL - n * RIB_T) / (n + 1)
+    xs = [-XR + WALL + ch * (k + 1) + RIB_T * (k + 0.5) for k in range(n)]
+    return xs[1::2], xs[0::2], max(0.0, (ch - FLOOR_FLAT) / 2), ch
 
 
 RIB_X, FIN_X, HAUNCH, CHANNEL = _walls()
 
 
 def chute_in(y):
-    """The chute's inside height at y: the 45-degree line down, room-ward, from where it leaves the heel's level."""
-    return HEEL_Z + HEEL_T - (Y_HK - y)
+    """The chute's inside height at y: the 45-degree line down, room-ward, from where it leaves the floor's level."""
+    return ZL_A - (Y_HK - y)
 
 
 def axis_pt(u, w=0.0, y=None):
@@ -407,17 +407,15 @@ def hopper_section(inside):
 
 
 def slot_profile(inside):
-    """The slot in (y, z), from the hopper's back face to the mouth. Outside: the roof, the mouth, and the underside
-    that sits in the window: the sill's line, the 45-degree step up onto the strip, the heel's level over the strip,
-    and the chute down to the hopper's back face. Inside: what is cut out of that, which is everything under the roof
-    from the heel's outer edge to the mouth, down through the underside (there is no floor), and the space above the
-    heel and the chute."""
+    """The slot in (y, z), from the hopper's back face to the mouth. Outside: the roof, the mouth, and the underside:
+    level under the sash's floor (the feet stand below it), the 45-degree step up onto the strip, level over the
+    strip, and the chute down to the hopper's back face. Inside: the same line, moved in by the floors' skins and by
+    FUN_T square to the step and the chute, so the passage is closed underneath all the way."""
     if not inside:
-        return [(Y_DB, SLOT_H), (MOUTH_Y, SLOT_H), (MOUTH_Y, -MOUTH_Y * TS), (Y_RAMP, Z_FLOOR), (0.0, HEEL_Z),
+        return [(Y_DB, SLOT_H), (MOUTH_Y, SLOT_H), (MOUTH_Y, Z_FLOOR), (Y_RAMP, Z_FLOOR), (0.0, HEEL_Z),
                 (Y_H0, HEEL_Z), (Y_DB, Z_CHUTE)]
-    top, y0, y_m, low = SLOT_H - SKIN, Y_DB + WALL, MOUTH_Y + 1, -MOUTH_Y * TS - 20
-    return [(y0, top), (y_m, top), (y_m, low), (Y_H1, low), (Y_H1, HEEL_Z + HEEL_T), (Y_HK, HEEL_Z + HEEL_T),
-            (y0, chute_in(y0))]
+    top, y0, y_m = SLOT_H - SKIN, Y_DB + WALL, MOUTH_Y + 1
+    return [(y0, top), (y_m, top), (y_m, ZL_B), (Y_SB, ZL_B), (Y_SA, ZL_A), (Y_HK, ZL_A), (y0, chute_in(y0))]
 
 
 def normal_at(face, p):
@@ -582,25 +580,37 @@ def stiffeners():
 
 
 def slot_walls():
-    """Inside the slot, every wall that runs along y, each standing on the roof as it prints.
-    The ribs, from the hopper's back wall to the mouth: RIB_T over the strip, FOOT_T from the sash's face outward,
-    where they stand on the sill as feet with no floor to tie them to each other (the grate does, at the mouth).
-    A fin in the middle of each channel, under the heel: it starts FIN_BACK room-side of the heel, under the chute,
-    and past the heel's outer edge its free edge climbs to the roof at 45 degrees, so as it prints it is a gusset
-    38 mm long on the bed that narrows to the heel's 11.
-    And under the heel a haunch on each side of every rib and fin and on both end walls: a 45-degree corbel HAUNCH
-    deep, which leaves the heel level for at most HEEL_FLAT between two of them."""
+    """Inside the slot, every wall that runs along y, each standing on the roof as it prints: the ribs, from the
+    hopper's back wall to the mouth, and the fins, from FIN_BACK room-side of the floor, under the chute.
+    And under the floor a haunch on each side of every rib and fin and on both end walls: a 45-degree corbel HAUNCH
+    deep, which leaves the floor level for FLOOR_FLAT between two of them. It follows the floor: level over the
+    strip, down the step (where the floor needs none, but each floor's edge there is laid across the channel), and
+    level under the sash to the mouth."""
     w = [box(x - RIB_T / 2, x + RIB_T / 2, Y_DB - FUN_T - 1, MOUTH_Y, -100, 100) for x in RIB_X]
-    w += [box(x - FOOT_T / 2, x + FOOT_T / 2, 0, MOUTH_Y, -100, 100) for x in RIB_X]
-    zl = HEEL_Z + HEEL_T
-    y0, y1 = Y_H0 - FIN_BACK, Y_H1 + SLOT_H - zl
-    gusset = yz_prism([(y0, -100), (Y_H1, -100), (Y_H1, zl), (y1, SLOT_H), (y1, 100), (y0, 100)], -XR, XR)
-    w.append(fuse_all([box(x - RIB_T / 2, x + RIB_T / 2, -400, 400, -400, 400) for x in FIN_X]).common(gusset))
+    w += [box(x - RIB_T / 2, x + RIB_T / 2, Y_H0 - FIN_BACK, MOUTH_Y, -100, 100) for x in FIN_X]
     faces = [(-XR + WALL, 1), (XR - WALL, -1)] + [(x + sg * RIB_T / 2, sg) for x in RIB_X + FIN_X for sg in (-1, 1)]
-    h, e = HAUNCH, 0.3   # each reaches e into its wall and into the heel's skin
+    h, e = HAUNCH, 0.3   # each reaches e into its wall and into the floor's skin
+    drop = Y_SB - Y_SA
     for xf, sg in faces:
-        w.append(xz_prism([(xf - sg * e, zl - e), (xf + sg * (h + e), zl - e), (xf - sg * e, zl + h + e)], Y_HK, Y_H1))
+        def tri(y, zl, xf=xf, sg=sg):
+            return Part.Face(poly([V(xf - sg * e, y, zl - e), V(xf + sg * (h + e), y, zl - e),
+                                   V(xf - sg * e, y, zl + h + e)]))
+        w += [tri(Y_HK, ZL_A).extrude(V(0, Y_SA - Y_HK, 0)), tri(Y_SA, ZL_A).extrude(V(0, drop, -drop)),
+              tri(Y_SB, ZL_B).extrude(V(0, MOUTH_Y - Y_SB, 0))]
     return w
+
+
+def feet():
+    """Under the sash's level floor, from the step's foot to the mouth: each rib and both end walls carried down to
+    the sill, so the slot stands on the sill's slope across its width. As it prints they are walls standing on the
+    floor. Not along the mouth: the pockets between them stay open outward. Each reaches up into the floor's skin."""
+    top = Z_FLOOR + 0.3
+    prof = [(Y_RAMP, top), (MOUTH_Y, top), (MOUTH_Y, -MOUTH_Y * TS), (Y_RAMP, -Y_RAMP * TS)]
+    ring = outline().cut(outline(WALL))
+    walls = [ring.common(box(XR - R_MOUTH, 400, -400, 400, -400, 400)),
+             ring.common(box(-400, -XR + R_MOUTH, -400, 400, -400, 400))]
+    ribs = [box(x - RIB_T / 2, x + RIB_T / 2, -400, 400, -400, 400) for x in RIB_X]
+    return yz_prism(prof, -XR - 1, XR + 1).common(fuse_all(ribs + walls)).common(outline())
 
 
 def sill(deg):
@@ -608,13 +618,6 @@ def sill(deg):
     t = box(-1000, 1000, 0, 1000, -1000, 0)
     t.rotate(V(0, 0, 0), V(1, 0, 0), -deg)
     return t
-
-
-def wood():
-    """What the slot stands on, and what closes it underneath: the stool strip, solid below, and the sill, solid below
-    its line from the strip's face (sill() leaves a wedge open there, behind its turned back face)."""
-    under = yz_prism([(0, 0), (1000, -1000 * TS), (1000, -1000), (0, -1000)], -1000, 1000)
-    return box(-1000, 1000, -OAK_D, 0, -1000, STOOL_STEP).fuse(under)
 
 
 def slab45(c, sgn, t, y0, y1):
@@ -643,14 +646,13 @@ def grate_bars():
 def build():
     outer, otrans, r_out, used = outer_envelope()
     inner, slot_in, hop_in, join, itrans, r_in = passage(used)
-    shell = outer.cut(inner)   # the cut goes through the underside: what is left under the roof is the end walls
-    # The slot's walls and the grate's bars, kept to the cut (so the bars end at the mouth's inside edge) and to the
-    # outside (so ribs, end walls and bars all end on the underside's line: the strip's level, the step, the sill).
-    fins = fuse_all(slot_walls() + grate_bars()).common(slot_in.fuse(join)).common(outer)
+    shell = outer.cut(inner)
+    # The slot's walls and the grate's bars, kept to the cut (so the bars end at the mouth's inside edge, and
+    # everything at the floor).
+    fins = fuse_all(slot_walls() + grate_bars()).common(slot_in.fuse(join))
     fins = fins.fuse(fuse_all(stiffeners()).common(hop_in))
-    vent = shell.fuse(fins).removeSplitter()
-    # The air: the cut, less what stands in it, closed underneath by the wood it sits on.
-    air = inner.cut(fins).cut(wood()).common(box(-XR - 30, XR + 1, -400, MOUTH_Y, -400, 200))
+    vent = shell.fuse(fins).fuse(feet()).removeSplitter()
+    air = inner.cut(fins).common(box(-XR - 30, XR + 1, -400, MOUTH_Y, -400, 200))
     return vent, outer, inner, air, otrans, itrans, {**r_out, **r_in}
 
 
@@ -714,8 +716,12 @@ def air_span(shape, c, slabs, reach=60.0):
 
 
 def flat_place(q):
-    """Whether an installed point is in the one place built to have a level ceiling: under the heel."""
-    return "heel" if Y_HK - 1 < q.y < Y_H1 + 0.5 and abs(q.z - HEEL_Z - HEEL_T) < 0.1 else "elsewhere"
+    """Which of the two places built to have level ceilings an installed point is in, if either: the floors."""
+    if Y_HK - 1 < q.y < Y_SA + 1.5 and abs(q.z - ZL_A) < 0.1:
+        return "over the strip"
+    if Y_SB - 1.5 < q.y < MOUTH_Y + 0.1 and abs(q.z - ZL_B) < 0.1:
+        return "under the sash"
+    return "elsewhere"
 
 
 def in_bead(q):
@@ -864,8 +870,7 @@ def main():
     vent, outer, inner, air, otrans, itrans, rounded = build()
     big = 1000
 
-    # The grate leaves pockets at the sill, where a bar, a foot and the sill close a corner: 1.2 mm3 at most.
-    air_bits = [a for a in air.Solids if a.Volume > 5.0]
+    air_bits = [a for a in air.Solids if a.Volume > 1.0]   # the grate leaves pinholes of 0.02 mm3 at the floor
     rep.check("vent: valid, one solid; its passage one solid, open end to end", vent.isValid()
               and len(vent.Solids) == 1 and len(inner.Solids) == 1 and len(air_bits) == 1,
               f"{len(vent.Solids)} solid(s), passage {len(inner.Solids)}, air {len(air_bits)}")
@@ -877,27 +882,27 @@ def main():
     rep.check(f"vent: {bb.XLength:.0f} wide, {bb.YLength:.0f} deep, {bb.ZLength:.0f} tall; the cuff's end "
               f"{-z_low:.0f} mm below the sill", abs(bb.ZMax - SLOT_H) < 0.01 and abs(bb.YMax - MOUTH_Y) < 0.01,
               f"{bb.XLength:.2f} x {bb.YLength:.2f} x {bb.ZLength:.2f}")
-    # Sealed: the cut leaves the body only at the mouth, at the cuff's end, and through the underside from the heel's
-    # outer edge to the mouth, where the strip and the sill close it. What is left open to the room is the clearance
-    # over the strip, HEEL_CLEAR under the heel and under both end walls as far as the sash.
+    # Sealed, twice over. The cut leaves the body only at the mouth and the cuff's end. And the finished solid, its
+    # mouth and the cuff's end capped, shuts the passage in: cut from a box round it, the passage is a piece of its
+    # own, the size of the air. A hole anywhere, or a wall that failed to join, would let it run into the outside.
     ends = box(-400, 400, MOUTH_Y - 0.01, 400, -400, 400).fuse(cyl(300, U_F - 50, U_F + 0.01))
-    under = yz_prism([(Y_H1, HEEL_Z + 1e-3), (0.0, HEEL_Z + 1e-3), (Y_RAMP, Z_FLOOR + 1e-3),
-                      (MOUTH_Y, -MOUTH_Y * TS + 1e-3), (MOUTH_Y + 3, -MOUTH_Y * TS + 1e-3), (MOUTH_Y + 3, -100),
-                      (Y_H1, -100)], -400, 400)
-    leak = inner.cut(outer).cut(ends).cut(under)
+    leak = inner.cut(outer).cut(ends)
     leak_v = leak.Volume
     where = "" if leak_v < 1e-3 else " at ({:.0f}, {:.0f}, {:.0f})".format(*leak.BoundBox.Center)
-    lap = Y_H1 + OAK_D
-    slit = (SLOT_W - 2 * WALL - 2 * Y_H1) * HEEL_CLEAR
-    rep.check(f"passage: sealed by the body, and under the slot by the strip and the sill, from the heel "
-              f"{lap:.0f} mm onto the strip (>= {LAP_MIN:.0f}) to the mouth; open only at the mouth and the cuff's end",
-              leak_v < 1e-3 and lap >= LAP_MIN and Y_H0 <= -OAK_D - OAK_GAP + 1e-6,
-              f"{leak_v:.4f} mm3 outside the body{where}; the {HEEL_CLEAR:.1f} mm clearance over the strip, under the "
-              f"heel and both end walls, is {slit:.0f} mm2 open to the room")
+    caps = box(-XR, XR, MOUTH_Y - 0.2, MOUTH_Y + 1, Z_FLOOR, SLOT_H).fuse(cyl(R_O, U_F - 1, U_F + 0.2))
+    around = box(bb.XMin - 5, bb.XMax + 5, bb.YMin - 5, bb.YMax + 5, bb.ZMin - 5, bb.ZMax + 5)
+    voids = sorted((v.Volume for v in around.cut(vent.fuse(caps)).Solids if v.Volume > 1.0), reverse=True)
+    air_v = sum(a.Volume for a in air_bits)
+    shut = len(voids) == 2 and abs(voids[1] - air_v) < 0.01 * air_v
+    rep.check("passage: a closed duct, open only at the mouth and the cuff's end; with both capped, the solid "
+              "shuts it in", leak_v < 1e-3 and shut,
+              f"{leak_v:.4f} mm3 of the cut outside the body{where}; capped, {len(voids)} spaces: the outside, and "
+              + (f"the passage, {voids[1] / 1000:.0f} cm3 (the air is {air_v / 1000:.0f})" if len(voids) > 1
+                 else "none shut in"))
     past = itrans.common(cyl(300, U_C - 1, U_OUT)).cut(otrans).Volume
     rep.check("transition: the inside lies within the outside", past < 1.0, f"{past:.3f} mm3 outside")
     vol = vent.Volume / 1000
-    rep.check(f"weight: {vol:.1f} cm3 (<= {VOL_MAX:.0f}, about 170 g sliced)", vol <= VOL_MAX)
+    rep.check(f"weight: {vol:.1f} cm3 (<= {VOL_MAX:.0f}), about {vol * SLICED:.0f} g sliced", vol <= VOL_MAX)
 
     # The window. The frame has the stool strip level; the sill under the sash slopes down outward at SILL_SLOPE.
     stand = {
@@ -996,23 +1001,23 @@ def main():
             pass  # the offset ate the whole opening
     rep.check(f"grate: bars at +-45 degrees, {GAP:.1f} mm openings; none holds a {GAP_MAX:.0f} mm circle",
               fits == 0 and len(faces) > 50, f"{len(faces)} openings, {fits} too big")
-    # The heel: every rib and fin stands on the roof under it, and reaches it.
-    zl = HEEL_Z + HEEL_T
-    posts = [vent.common(box(x - 0.2, x + 0.2, Y_H0 + 1, Y_H1 - 1, z0, z0 + 0.2)).Volume / (0.4 * 0.2 * (Y_H1 - Y_H0 - 2))
-             for x in RIB_X + FIN_X for z0 in (SLOT_H - SKIN - 0.3, zl + HAUNCH + 0.1)]
-    rep.check(f"heel: {len(RIB_X)} ribs and {len(FIN_X)} fins carry it from the roof, a haunch of {HAUNCH:.1f} on "
-              f"each, so it is level for at most {HEEL_FLAT:.1f} mm (<= {FLAT_MAX:.0f}, STANDARDS.md)",
-              min(posts) > 0.99 and CHANNEL - 2 * HAUNCH <= HEEL_FLAT + 1e-6 and HEEL_FLAT <= FLAT_MAX,
-              f"channels of {CHANNEL:.1f} at most between walls; the walls {min(posts) * 100:.0f} % solid there")
+    # The floors: every rib and fin stands on the roof under them, and reaches them.
+    posts = [vent.common(box(x - 0.2, x + 0.2, y0, y1, z0, z0 + 0.2)).Volume / (0.4 * 0.2 * (y1 - y0))
+             for x in RIB_X + FIN_X for y0, y1, zl in ((Y_H0 + 1, -1.0, ZL_A), (Y_SB + 1, MOUTH_Y - GRATE_L - 1, ZL_B))
+             for z0 in (SLOT_H - SKIN - 0.3, zl + HAUNCH + 0.1)]
+    rep.check(f"floors: {len(RIB_X)} ribs and {len(FIN_X)} fins carry them from the roof, a haunch of {HAUNCH:.1f} "
+              f"on each and on the end walls, so no floor is level for more than {FLOOR_FLAT:.1f} mm (<= "
+              f"{FLAT_MAX:.0f}, STANDARDS.md)",
+              min(posts) > 0.99 and CHANNEL - 2 * HAUNCH <= FLOOR_FLAT + 1e-6 and FLOOR_FLAT <= FLAT_MAX,
+              f"channels of {CHANNEL:.1f} between walls; the walls {min(posts) * 100:.0f} % solid under both floors")
 
     # Air: each leg's free area across its own direction, ribs, stiffeners and bars taken out.
     back = box(-big, big, -big, Y_DB, -big, big)                  # the hopper and the tube, not the slot
-    in_slot = box(-big, big, Y_DB, big, Z_CHUTE - 2, big)         # the slot, the heel and the chute, not the tube
+    in_slot = box(-big, big, Y_DB, big, Z_CHUTE - 2, big)         # the slot and the chute, not the tube
     named = {
         "the slot under the sash": area_on(air, V(0, SASH_T / 2, 0), V(0, 1, 0)),
         "the throat over the strip's edge": area_on(air, V(0, -2.0, 0), V(0, 1, 0)),
-        "over the strip": area_on(air, V(0, Y_H1 / 2, 0), V(0, 1, 0), in_slot),
-        "over the heel": min(area_on(air, V(0, y, 0), V(0, 1, 0), in_slot) for y in (Y_H0 + 0.5, Y_H1 - 0.5)),
+        "over the strip": min(area_on(air, V(0, y, 0), V(0, 1, 0), in_slot) for y in (Y_H0 + 0.5, -OAK_D / 2, -6.0)),
         "into the hopper": area_on(air, V(0, Y_DB - WALL / 2, 0), V(0, 1, 0),
                                    box(-big, big, -big, big, Z_CHUTE - 2, big)),
         "the hopper's mouth": area_on(air, V(0, 0, HEEL_Z), V(0, 0, 1), box(-big, big, Y_DF, Y_DB, -big, big)),
@@ -1038,18 +1043,19 @@ def main():
     m = export(rep, "vent", pv, "window-vent")
     flats, other, flat, where, bead, cleared = overhang(m, zmax, pv)
     # Each level ceiling, measured on the layer under it, by the place it is in.
-    slabs, wide = {}, {"heel": [0.0, 0.0], "elsewhere": [0.0, 0.0]}
+    slabs, wide = {}, {"over the strip": [0.0, 0.0], "under the sash": [0.0, 0.0], "elsewhere": [0.0, 0.0]}
     for area, c, _pts in flats:
         w = wide[flat_place(from_print(c, zmax))]
         w[0] += area
         w[1] = max(w[1], air_span(pv, c, slabs))
     # Over the layer under it a flat reads wider than it is built: the haunches are a layer narrower there.
-    limits = {"heel": HEEL_FLAT + 2 * LAYER_H, "elsewhere": 1.0}
+    limits = {"over the strip": FLOOR_FLAT + 2 * LAYER_H, "under the sash": FLOOR_FLAT + 2 * LAYER_H,
+              "elsewhere": 1.0}
     rep.check(f"print: no overhang past 45 degrees from vertical (1 degree tolerance), and no place let off; level "
-              f"ceilings only under the heel ({HEEL_FLAT:.1f} mm), each measured over the layer under it, none over "
-              f"{FLAT_MAX:.0f} mm (STANDARDS.md)",
+              f"ceilings only under the two floors ({FLOOR_FLAT:.1f} mm), each measured along x over the layer under "
+              f"it, none over {FLAT_MAX:.0f} mm (STANDARDS.md)",
               other < 5.0 and all(w[1] <= min(limits[k], FLAT_MAX) for k, w in wide.items())
-              and wide["heel"][0] > 0,
+              and wide["over the strip"][0] > 0 and wide["under the sash"][0] > 0,
               "; ".join(f"{k}: {w[0]:.0f} mm2 level, {w[1]:.1f} mm at most over air" for k, w in wide.items())
               + f"; the bead's taper {bead:.0f} mm2 at {BEAD_TILT:.0f} deg from level, a {R_B - R_O:.0f} mm ledge; "
               f"{cleared:.1f} mm2 of the mesh's facets cleared by the surface itself; sloping past 45 degrees "
@@ -1083,7 +1089,10 @@ def main():
     # support (installed frame).
     slicer = {"zmax": round(zmax, 3), "footprint": footprint(m),
               "supports": {
-                  "the heel's flats": {"box": [[-XR, XR], [Y_HK - 1, Y_H1 + 1], [HEEL_Z - 1, zl + HAUNCH + 1]]},
+                  "the floor's flats over the strip": {"box": [[-XR, XR], [Y_HK - 1, Y_SA + 1.5],
+                                                               [HEEL_Z - 1, ZL_A + HAUNCH + 1]]},
+                  "the floor's flats under the sash": {"box": [[-XR, XR], [Y_SB - 1.5, MOUTH_Y + 1],
+                                                               [Z_FLOOR - 1, ZL_B + HAUNCH + 1]]},
                   "the bead's taper": {"c_ax": C_AX, "y_c": Y_C, "u": [U_F + BEAD_L, U_F + BEAD_L + BEAD_TAPER],
                                        "r": [R_O, R_B]}}}
 
@@ -1093,12 +1102,11 @@ def main():
     coupon.translate(V(0, 0, -coupon.BoundBox.ZMin))
     m_cuff = export(rep, "cuff coupon", coupon, "coupon-cuff", step=False)
     # The slot coupon, cut from the vent itself and printed the same way up: the slot's left end to rib COUPON_RIBS,
-    # from the hopper's back face to the mouth. It has what is new, to print before the whole vent and to stand in
-    # the window: four of the heel's flats on their haunches and fins, the chute, the feet with no floor between
-    # them, and the grate cut to the sill.
-    xc = RIB_X[COUPON_RIBS - 1]
-    cut = box(-XR - 1, xc + RIB_T / 2, Y_DB, 0, Z_CHUTE - 1, SLOT_H + 1).fuse(
-        box(-XR - 1, xc + FOOT_T / 2, 0, MOUTH_Y + 1, -MOUTH_Y * TS - 1, SLOT_H + 1))
+    # from the hopper's back face to the mouth. To print before the whole vent and to stand in the window: four
+    # channels of both floors on their haunches and fins, the step, the chute, the feet and the grate.
+    xc = RIB_X[COUPON_RIBS - 1] + RIB_T / 2
+    cut = box(-XR - 1, xc, Y_DB, 0, Z_CHUTE - 1, SLOT_H + 1).fuse(
+        box(-XR - 1, xc, 0, MOUTH_Y + 1, -MOUTH_Y * TS - 1, SLOT_H + 1))
     slot_c = to_print(vent.common(cut))
     m_slot = export(rep, "slot coupon", slot_c, "coupon-slot", step=False)
     fc = m_slot.BoundBox   # the mesh's: the cut solid's own box is loose, and read 60.7 x 119.0 x 83.4
@@ -1110,8 +1118,8 @@ def main():
     rep.part("window-vent", x=round(bb.XLength, 2), y=round(bb.YLength, 2), z=round(bb.ZLength, 2),
              into_room=round(-bb.YMin, 1), below_sill=round(-z_low, 1), volume_cm3=round(vol, 1),
              areas_cm2={k: round(v / 100, 1) for k, v in named.items()}, narrowest_cm2=round(a_min / 100, 1),
-             ribs=len(RIB_X), fins=len(FIN_X), heel_flat_mm=round(CHANNEL - 2 * HAUNCH, 1),
-             heel_slit_mm2=round(slit), grate_gap=GAP, tube_mm=round(tube_l, 1),
+             ribs=len(RIB_X), fins=len(FIN_X), floor_flat_mm=round(CHANNEL - 2 * HAUNCH, 1),
+             grate_gap=GAP, tube_mm=round(tube_l, 1),
              print_height=round(pb.ZLength, 1), sill_slope_deg=SILL_SLOPE, lift_at_max_slope=round(lift, 1),
              slicer=slicer)
     rep.part("coupon-cuff", height=round(coupon.BoundBox.ZLength, 2), volume_cm3=round(coupon.Volume / 1000, 1),

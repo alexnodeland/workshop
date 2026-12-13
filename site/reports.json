@@ -35,7 +35,7 @@
    },
    {
     "check": "slot coupon: one solid, the slot's left end to rib 2, on its roof",
-    "detail": "50.0 x 118.5 x 43.5, 19.5 cm3",
+    "detail": "44.7 x 118.5 x 43.5, 24.9 cm3",
     "ok": true
    }
   ],
@@ -2076,8 +2076,8 @@
     "ok": true
    },
    {
-    "check": "passage: sealed by the body, and under the slot by the strip and the sill, from the heel 6 mm onto the strip (>= 3) to the mouth; open only at the mouth and the cuff's end",
-    "detail": "0.0000 mm3 outside the body; the 0.5 mm clearance over the strip, under the heel and both end walls, is 154 mm2 open to the room",
+    "check": "passage: a closed duct, open only at the mouth and the cuff's end; with both capped, the solid shuts it in",
+    "detail": "0.0000 mm3 of the cut outside the body; capped, 2 spaces: the outside, and the passage, 1854 cm3 (the air is 1863)",
     "ok": true
    },
    {
@@ -2086,7 +2086,7 @@
     "ok": true
    },
    {
-    "check": "weight: 151.2 cm3 (<= 153, about 170 g sliced)",
+    "check": "weight: 188.1 cm3 (<= 190), about 208 g sliced",
     "detail": "",
     "ok": true
    },
@@ -2111,7 +2111,7 @@
     "ok": true
    },
    {
-    "check": "window: on a 12-degree sill the sash seats it with its roof tilted +1.3 degrees (outward up), 0.8 mm under the sash at its low end, 0.1 above the strip at its front edge and the feet's tips 0.0 above the sill; rocked outward onto its feet, 0.1 above the strip (<= 2 degrees, <= 1.5 mm), and 1 mm clear of the strip's face",
+    "check": "window: on a 12-degree sill the sash seats it with its roof tilted +1.3 degrees (outward up), 0.8 mm under the sash at its low end, 1.1 above the strip at its front edge and the feet's tips 0.0 above the sill; rocked outward onto its feet, 1.1 above the strip (<= 2 degrees, <= 1.5 mm), and 1 mm clear of the strip's face",
     "detail": "strip 0.0000 mm3, sill 0.0000 mm3, raised 0.63",
     "ok": true
    },
@@ -2137,22 +2137,22 @@
    },
    {
     "check": "grate: bars at +-45 degrees, 4.6 mm openings; none holds a 5 mm circle",
-    "detail": "418 openings, 0 too big",
+    "detail": "416 openings, 0 too big",
     "ok": true
    },
    {
-    "check": "heel: 8 ribs and 9 fins carry it from the roof, a haunch of 2.8 on each, so it is level for at most 5.9 mm (<= 8, STANDARDS.md)",
-    "detail": "channels of 11.5 at most between walls; the walls 100 % solid there",
+    "check": "floors: 9 ribs and 10 fins carry them from the roof, a haunch of 2.1 on each and on the end walls, so no floor is level for more than 5.9 mm (<= 8, STANDARDS.md)",
+    "detail": "channels of 10.1 between walls; the walls 100 % solid under both floors",
     "ok": true
    },
    {
-    "check": "air: narrowest 40.5 cm2 (>= 40 cm2)",
-    "detail": "the slot under the sash 73.7, the throat over the strip's edge 45.6, over the strip 45.6, over the heel 40.5, into the hopper 67.4, the hopper's mouth 132.5, the outlet 47.7, the outlet, in the hopper's wall 47.2, the round tube 69.1, the grate 60.6",
+    "check": "air: narrowest 40.2 cm2 (>= 40 cm2)",
+    "detail": "the slot under the sash 67.2, the throat over the strip's edge 40.2, over the strip 40.2, into the hopper 67.1, the hopper's mouth 132.5, the outlet 47.7, the outlet, in the hopper's wall 47.2, the round tube 69.1, the grate 46.5",
     "ok": true
    },
    {
     "check": "air: the grate is not the bottleneck",
-    "detail": "grate 60.6 cm2",
+    "detail": "grate 46.5 cm2",
     "ok": true
    },
    {
@@ -2161,8 +2161,8 @@
     "ok": true
    },
    {
-    "check": "print: no overhang past 45 degrees from vertical (1 degree tolerance), and no place let off; level ceilings only under the heel (5.9 mm), each measured over the layer under it, none over 8 mm (STANDARDS.md)",
-    "detail": "heel: 1209 mm2 level, 6.1 mm at most over air; elsewhere: 0 mm2 level, 0.0 mm at most over air; the bead's taper 571 mm2 at 34 deg from level, a 2 mm ledge; 18.9 mm2 of the mesh's facets cleared by the surface itself; sloping past 45 degrees 0.84 mm2, flattest 43.9 degrees at (97, -128, -1)",
+    "check": "print: no overhang past 45 degrees from vertical (1 degree tolerance), and no place let off; level ceilings only under the two floors (5.9 mm), each measured along x over the layer under it, none over 8 mm (STANDARDS.md)",
+    "detail": "over the strip: 6718 mm2 level, 6.1 mm at most over air; under the sash: 3718 mm2 level, 6.1 mm at most over air; elsewhere: 0 mm2 level, 0.0 mm at most over air; the bead's taper 571 mm2 at 34 deg from level, a 2 mm ledge; 17.8 mm2 of the mesh's facets cleared by the surface itself; sloping past 45 degrees 0.92 mm2, flattest 43.9 degrees at (97, -128, -1)",
     "ok": true
    },
    {
@@ -2172,12 +2172,12 @@
    },
    {
     "check": "print: the outlet's lip climbs at 33 degrees or more from level as it prints (each layer 0.37 mm further at most), from the outlet's sides to its point",
-    "detail": "lip 100.9 mm, its least climb 35.4 degrees; 0.0 mm flatter",
+    "detail": "lip 99.4 mm, its least climb 35.4 degrees; 0.0 mm flatter",
     "ok": true
    },
    {
     "check": "print: no downward ridge hangs, but a measured ceiling's own edge, 8 mm at most",
-    "detail": "0.0 mm; 36 ceiling edges, the longest 5.9 mm",
+    "detail": "0.0 mm; 80 ceiling edges, the longest 5.9 mm",
     "ok": true
    },
    {
