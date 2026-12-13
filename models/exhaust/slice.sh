@@ -2,6 +2,7 @@
 # Time and grams for the window vent (or its cuff coupon), and a Bambu Studio project to open and print.
 #   ./slice.sh                        # the vent, on its roof
 #   PART=coupon-cuff ./slice.sh       # the cuff alone
+#   PART=coupon-floors ./slice.sh     # a slice of the slot: its floors' bridges and the grate, before the whole vent
 # Build the STL first (build.py). 0.24 mm layers (LAYER=0.20 for finer): the roof and floors are 3 of them (build.py's
 # SKIN), and 45-degree faces print clean at 0.24 in PETG. PETG: it sits in sun and warm exhaust. Its walls are
 # 0.84 mm, so five wall loops make them all perimeters. No brim: the roof puts 400 cm2 on the plate.
@@ -10,7 +11,8 @@
 # to choose, the slicer bridged the floor's two end channels along their 68 mm length. slice_check.py reads the
 # G-code back to hold that, and slices once more with supports on in critical regions only: they may touch nothing
 # but the keel's arch and the bead's taper (SUPPORT_CHECK=0 skips that slice). Ordinary supports prove nothing here:
-# they prop every bridge from the roof whatever bridge_no_support says.
+# they prop every bridge from the roof whatever bridge_no_support says. Bridges go at 30 mm/s with the part fan at
+# 100 % (PETG Basic's own: 50 mm/s, 50 %): 23.5 mm is a long bridge in PETG, so coupon-floors tries them first.
 # COLOUR picks the AMS slot: the project's colour nearest the loaded spool's.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -45,6 +47,8 @@ tuned() { # tuned <dir> [--set ...]
     --set process.brim_type=no_brim \
     --set process.enable_support=0 \
     --set process.bridge_angle=180 \
+    --set 'process.bridge_speed=["30","30","30","30","30","30"]' \
+    --set 'filament.overhang_fan_speed=["100"]' \
     --set filament.filament_colour="$COLOUR" "$@"
 }
 tuned tuned

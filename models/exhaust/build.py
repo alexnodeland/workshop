@@ -88,6 +88,8 @@ GRATE_L = 5.0                         # the bars' depth at the mouth
 AREA_MIN = 4000.0                     # mm2: the narrowest passage may not be smaller than this (README)
 VOL_MAX = 153.0                       # cm3: the first vent sliced at 162 g from 146.6 cm3; this keeps it near 170 g
 COUPON_L = 20.0                       # the coupon: the bead and the clamp's band, enough to try the duct on
+FLOOR_RIBS = 2                        # the floors' coupon: the slot's left end to this rib, so its end channel and
+                                      # one between ribs, with both floors' bridges and the grate
 
 # --- Derived ---
 XR = SLOT_W / 2
@@ -938,6 +940,16 @@ def main():
     coupon.rotate(V(0, 0, 0), V(0, 1, 0), -45)
     coupon.translate(V(0, 0, -coupon.BoundBox.ZMin))
     export(rep, "cuff coupon", coupon, "coupon-cuff", step=False)
+    # The floors' coupon, cut from the vent itself and printed the same way up: the floors bridge 23.5 mm from rib to
+    # rib in PETG, well past the 8 mm the repository's own standard allows over air, so they are tried on a slice of
+    # the slot before the whole vent. In front of the hopper's back face, above the tube, so it holds nothing else.
+    x1 = RIB_X[FLOOR_RIBS - 1] + RIB_T / 2
+    floor_c = to_print(vent.common(box(-XR - 1, x1, Y_DB + 1, MOUTH_Y + 1, -4, SLOT_H + 1)))
+    fc = floor_c.BoundBox
+    rep.check(f"floors coupon: one solid, the slot's left end to rib {FLOOR_RIBS}, on its roof",
+              len(floor_c.Solids) == 1 and floor_c.isValid(),
+              f"{fc.XLength:.1f} x {fc.YLength:.1f} x {fc.ZLength:.1f}, {floor_c.Volume / 1000:.1f} cm3")
+    export(rep, "floors coupon", floor_c, "coupon-floors", step=False)
     vent.exportStep(os.path.join(OUT, "window-vent-installed.step"))
 
     rep.part("window-vent", x=round(bb.XLength, 2), y=round(bb.YLength, 2), z=round(bb.ZLength, 2),
@@ -947,6 +959,8 @@ def main():
              print_height=round(pb.ZLength, 1), sill_slope_deg=SILL_SLOPE, lift_at_max_slope=round(lift, 1),
              slicer=slicer)
     rep.part("coupon-cuff", height=round(coupon.BoundBox.ZLength, 2), volume_cm3=round(coupon.Volume / 1000, 1))
+    rep.part("coupon-floors", x=round(fc.XLength, 1), y=round(fc.YLength, 1), z=round(fc.ZLength, 1),
+             volume_cm3=round(floor_c.Volume / 1000, 1))
     rep.finish()
 
 
