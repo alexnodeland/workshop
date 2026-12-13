@@ -87,8 +87,10 @@ room-side face, negative into the room), z up from the sill under the sash.
   underneath as far as the **heel**, which covers the strip's last 6 mm and the gap in front of it. The roof stays
   one plane all the way.
 - **Seal it to the strip.** The 0.5 mm under the heel and under both end walls, as far as the sash, is open to the
-  room: 1.5 cm² in all. A strip of thin foam tape on the stool strip, under the heel and under each end wall, closes
-  it. The exhaust touches the sill and the strip's top, which the earlier floor kept it off.
+  room: 1.5 cm² in all. Close it with tape, not foam: anything thicker than 0.5 mm under the heel lifts it off the
+  seat the coupon fitted. Either a thin tape on the strip's top there, or tape from the chute's face down onto the
+  strip's front edge, and along the foot of each end wall. Not tried yet. The exhaust touches the sill and the
+  strip's top, which the earlier floor kept it off.
 - The **hopper** hangs in front of the strip's edge. Below the strip's top nothing comes nearer its front edge than
   `OAK_GAP`; the wall under the strip was not measured, so the build treats the strip as solid all the way down. The
   hopper's two sloping faces are 45°: its left face is the outlet's plane, square to the tube; its right face reaches
@@ -176,11 +178,11 @@ holds it everywhere between the named ones.
   bottleneck.
 - Printing on its roof: no face off the bed slopes past 45° from vertical but the bead's taper (34° from level, a
   2 mm ledge) and level ceilings, and no place is let off. Every level ceiling is measured: the layer under it is cut
-  from the solid, and the span over air found across it and along it. It must be under the heel and at most
-  `HEEL_FLAT` across (6.1 mm over the layer under it, where the haunches are a layer narrower); anywhere else, none.
-  Each facet the mesh flags is judged again by the solid's own surface there. No layer starts in mid-air; no downward
-  ridge hangs but a measured ceiling's own edge; the outlet's lip climbs at 33° or more. It fits the X2D and stands
-  on its roof.
+  from the solid, and the span over air found along x, the way `slice.sh` lays every bridge. It must be under the
+  heel and at most `HEEL_FLAT` across (6.1 mm over the layer under it, where the haunches are a layer narrower);
+  anywhere else, none. Each facet the mesh flags is judged again by the solid's own surface there. No layer starts
+  in mid-air; no downward ridge hangs but a measured ceiling's own edge; the outlet's lip climbs at 33° or more. It
+  fits the X2D and stands on its roof.
 - Each STL is one watertight body, and the slot coupon one solid.
 
 `slice.sh` then reads the slicer's own G-code back, for the vent and for each coupon (`slice_check.py`). Consecutive

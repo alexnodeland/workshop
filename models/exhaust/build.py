@@ -695,9 +695,10 @@ def is_lip(q):
 
 def air_span(shape, c, slabs, reach=60.0):
     """How far a level ceiling spans over air at c, a point on it (print frame): the layer under it is cut from the
-    shape, and the nearest plastic on that layer found either way along x, and either way along y. The shorter of the
-    two spans is the bridge the slicer can lay. A side with no plastic within reach counts as reach, so a ledge held
-    on one side only reads as wider than anything allowed. slabs keeps the cut layers, by height."""
+    shape, and the nearest plastic on that layer found either way along x, which is the way slice.sh lays every bridge
+    (bridge_angle 180). A ceiling short along y but long along x is not let through: the slicer would bridge it the
+    long way. A side with no plastic within reach counts as reach, so a ledge held on one side only reads as wider
+    than anything allowed. slabs keeps the cut layers, by height."""
     key = round(c.z, 2)
     if key not in slabs:
         bb = shape.BoundBox
@@ -705,11 +706,11 @@ def air_span(shape, c, slabs, reach=60.0):
                                                V(bb.XMin - 1, bb.YMin - 1, c.z - 0.75 * LAYER_H)))
     p = V(c.x, c.y, c.z - LAYER_H / 2)
 
-    def far(dx, dy):
-        hit = Part.makeLine(p, p + V(dx, dy, 0) * reach).common(slabs[key])
+    def far(dx):
+        hit = Part.makeLine(p, p + V(dx, 0, 0) * reach).common(slabs[key])
         return min((v.Point.distanceToPoint(p) for v in hit.Vertexes), default=reach)
 
-    return min(far(1, 0) + far(-1, 0), far(0, 1) + far(0, -1))
+    return far(1) + far(-1)
 
 
 def flat_place(q):
@@ -1099,11 +1100,11 @@ def main():
     cut = box(-XR - 1, xc + RIB_T / 2, Y_DB, 0, Z_CHUTE - 1, SLOT_H + 1).fuse(
         box(-XR - 1, xc + FOOT_T / 2, 0, MOUTH_Y + 1, -MOUTH_Y * TS - 1, SLOT_H + 1))
     slot_c = to_print(vent.common(cut))
-    fc = slot_c.BoundBox
+    m_slot = export(rep, "slot coupon", slot_c, "coupon-slot", step=False)
+    fc = m_slot.BoundBox   # the mesh's: the cut solid's own box is loose, and read 60.7 x 119.0 x 83.4
     rep.check(f"slot coupon: one solid, the slot's left end to rib {COUPON_RIBS}, on its roof",
               len(slot_c.Solids) == 1 and slot_c.isValid(),
               f"{fc.XLength:.1f} x {fc.YLength:.1f} x {fc.ZLength:.1f}, {slot_c.Volume / 1000:.1f} cm3")
-    m_slot = export(rep, "slot coupon", slot_c, "coupon-slot", step=False)
     vent.exportStep(os.path.join(OUT, "window-vent-installed.step"))
 
     rep.part("window-vent", x=round(bb.XLength, 2), y=round(bb.YLength, 2), z=round(bb.ZLength, 2),

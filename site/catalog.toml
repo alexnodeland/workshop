@@ -801,9 +801,10 @@ than 5.9 mm over air. The outline is one rounded curve and the hopper's edges ar
 window between prints, so it has no flap.
 
 It is built for one window: the sash's thickness, the stool strip's height and depth and the room to the storm window
-were measured there, and each is a parameter. Foam weatherstrip on the roof seals it against the sash, and a strip of
-it on the stool strip, under the band and the end walls, seals it against the wood. Press a foam strip between the
-sashes at the meeting rail too: with the lower sash raised, the two no longer meet.
+were measured there, and each is a parameter. Foam weatherstrip on the roof seals it against the sash. Over the stool
+strip the band and the end walls stand 0.5 mm clear, which tape closes: thin tape on the strip, or tape from the vent
+down onto the strip's edge. Press a foam strip between the sashes at the meeting rail too: with the lower sash raised,
+the two no longer meet.
 """
 checks = [
   "One valid solid, every rounding applied; its passage one solid, closed by the body and, under the slot, by the stool strip and the sill; open only at the mouth and the cuff's end.",

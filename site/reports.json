@@ -29,13 +29,13 @@
  "coupon-slot": {
   "checks": [
    {
-    "check": "slot coupon: one solid, the slot's left end to rib 2, on its roof",
-    "detail": "60.7 x 119.0 x 83.4, 19.5 cm3",
+    "check": "slot coupon: STL one watertight body",
+    "detail": "",
     "ok": true
    },
    {
-    "check": "slot coupon: STL one watertight body",
-    "detail": "",
+    "check": "slot coupon: one solid, the slot's left end to rib 2, on its roof",
+    "detail": "50.0 x 118.5 x 43.5, 19.5 cm3",
     "ok": true
    }
   ],
