@@ -662,6 +662,14 @@ def export(rep, label, s, name, step=True):
     return m
 
 
+def footprint(m):
+    """A mesh's extent on the bed, in its own frame: x from, to, y from, to. slice_check.py finds the slicer's first
+    layer on it before it trusts anything else it reads back."""
+    pts = [p for f in m.Facets if max(q[2] for q in f.Points) < 0.05 for p in f.Points]
+    return [round(v, 2) for v in (min(p[0] for p in pts), max(p[0] for p in pts),
+                                  min(p[1] for p in pts), max(p[1] for p in pts))]
+
+
 def from_print(p, zmax):
     """A point of the printed part back in the installed frame: to_print turned it over about x and lifted it."""
     return V(p.x, -p.y, zmax - p.z)
@@ -1014,21 +1022,21 @@ def main():
     on_bed = [f for f in m.Facets if max(p[2] for p in f.Points) < 0.05]
     bed = sum(f.Area for f in on_bed)
     rep.check("print: stands on its roof", bed > 20000, f"{bed / 100:.0f} cm2 on the bed")
-    # For slice_check.py, which reads the slicer's G-code back: the roof's footprint (installed x and y), and the
-    # places build.py lets a face be flatter than 45 degrees, where the slicer may want a support.
-    xs = [p[0] for f in on_bed for p in f.Points]
-    ys = [-p[1] for f in on_bed for p in f.Points]
-    slicer = {"zmax": round(zmax, 3), "bed": [round(v, 2) for v in (min(xs), max(xs), min(ys), max(ys))],
-              "keel": {"x": [APEX[0] - KEEL_END, APEX[0] + KEEL_END], "y": [Y_DF, Y_DB],
-                       "z_max": APEX[1] + (FUN_T + KEEL_IN) * S2 + 2},
-              "bead": {"c_ax": C_AX, "y_c": Y_C, "u": [U_F + BEAD_L, U_F + BEAD_L + BEAD_TAPER], "r": [R_O, R_B]},
-              "bridge": round(BRIDGE, 2)}
+    # For slice_check.py, which reads the slicer's G-code back: each part's footprint on the bed (the STL's frame),
+    # and for the vent the places build.py lets a face be flatter than 45 degrees, where the slicer may want a
+    # support (installed frame).
+    slicer = {"zmax": round(zmax, 3), "footprint": footprint(m),
+              "supports": {
+                  "the keel's arch": {"box": [[APEX[0] - KEEL_END, APEX[0] + KEEL_END], [Y_DF, Y_DB],
+                                              [-1000.0, APEX[1] + (FUN_T + KEEL_IN) * S2 + 2]]},
+                  "the bead's taper": {"c_ax": C_AX, "y_c": Y_C, "u": [U_F + BEAD_L, U_F + BEAD_L + BEAD_TAPER],
+                                       "r": [R_O, R_B]}}}
 
     cut = cyl(R_B + 5, U_F - 1, U_F + COUPON_L)
     coupon = vent.common(cut)
     coupon.rotate(V(0, 0, 0), V(0, 1, 0), -45)
     coupon.translate(V(0, 0, -coupon.BoundBox.ZMin))
-    export(rep, "cuff coupon", coupon, "coupon-cuff", step=False)
+    m_cuff = export(rep, "cuff coupon", coupon, "coupon-cuff", step=False)
     # The floors' coupon, cut from the vent itself and printed the same way up: the floors bridge 23.5 mm from rib to
     # rib in PETG, well past the 8 mm the repository's own standard allows over air, so they are tried on a slice of
     # the slot before the whole vent. In front of the hopper's back face, above the tube, so it holds nothing else.
@@ -1040,7 +1048,7 @@ def main():
     rep.check(f"floors coupon: one solid, the slot's left end to rib {FLOOR_RIBS}, on its roof",
               len(floor_c.Solids) == 1 and floor_c.isValid(),
               f"{fc.XLength:.1f} x {fc.YLength:.1f} x {fc.ZLength:.1f}, {floor_c.Volume / 1000:.1f} cm3")
-    export(rep, "floors coupon", floor_c, "coupon-floors", step=False)
+    m_floor = export(rep, "floors coupon", floor_c, "coupon-floors", step=False)
     vent.exportStep(os.path.join(OUT, "window-vent-installed.step"))
 
     rep.part("window-vent", x=round(bb.XLength, 2), y=round(bb.YLength, 2), z=round(bb.ZLength, 2),
@@ -1049,9 +1057,10 @@ def main():
              ribs=len(RIB_X), bridge_mm=round(BRIDGE, 1), grate_gap=GAP, tube_mm=round(tube_l, 1),
              print_height=round(pb.ZLength, 1), sill_slope_deg=SILL_SLOPE, lift_at_max_slope=round(lift, 1),
              slicer=slicer)
-    rep.part("coupon-cuff", height=round(coupon.BoundBox.ZLength, 2), volume_cm3=round(coupon.Volume / 1000, 1))
+    rep.part("coupon-cuff", height=round(coupon.BoundBox.ZLength, 2), volume_cm3=round(coupon.Volume / 1000, 1),
+             slicer={"footprint": footprint(m_cuff)})
     rep.part("coupon-floors", x=round(fc.XLength, 1), y=round(fc.YLength, 1), z=round(fc.ZLength, 1),
-             volume_cm3=round(floor_c.Volume / 1000, 1))
+             volume_cm3=round(floor_c.Volume / 1000, 1), slicer={"footprint": footprint(m_floor)})
     rep.finish()
 
 

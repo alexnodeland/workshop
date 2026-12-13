@@ -47,6 +47,7 @@ tuned() { # tuned <dir> [--set ...]
     --set process.brim_type=no_brim \
     --set process.enable_support=0 \
     --set process.bridge_angle=180 \
+    --set process.enable_arc_fitting=0 \
     --set 'process.bridge_speed=["30","30","30","30","30","30"]' \
     --set 'filament.overhang_fan_speed=["100"]' \
     --set filament.filament_colour="$COLOUR" "$@"
@@ -76,15 +77,14 @@ PY
 
 DIR="$HERE/out/slice/$PART"
 slice tuned "$DIR"
-if [ "$PART" = window-vent ]; then
-  if [ "${SUPPORT_CHECK:-1}" = 1 ]; then
-    tuned critical --set process.enable_support=1 --set process.support_type="tree(auto)" \
-      --set process.support_critical_regions_only=1 --set process.support_on_build_plate_only=0
-    slice critical "$DIR-critical" >/dev/null
-    python3 -I "$HERE/slice_check.py" "$HERE/out/report.json" "$DIR" "$DIR-critical"
-  else
-    python3 -I "$HERE/slice_check.py" "$HERE/out/report.json" "$DIR"
-  fi
+# Every part's G-code is read back, the coupons' too: both floors coupons that strung were sliced unchecked.
+if [ "$PART" = window-vent ] && [ "${SUPPORT_CHECK:-1}" = 1 ]; then
+  tuned critical --set process.enable_support=1 --set process.support_type="tree(auto)" \
+    --set process.support_critical_regions_only=1 --set process.support_on_build_plate_only=0
+  slice critical "$DIR-critical" >/dev/null
+  python3 -I "$HERE/slice_check.py" "$HERE/out/report.json" "$PART" "$DIR" "$DIR-critical"
+else
+  python3 -I "$HERE/slice_check.py" "$HERE/out/report.json" "$PART" "$DIR"
 fi
 T="$DIR/$PART.3mf"
 [ -f "$T" ] || {

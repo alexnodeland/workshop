@@ -1,26 +1,23 @@
-"""Read the slicer's G-code back against build.py's own exemptions (python3 -I slice_check.py, from slice.sh).
+"""Read the slicer's G-code back, for every part slice.sh slices (python3 -I slice_check.py, from slice.sh).
 
-  slice_check.py <report.json> <production slice dir> [<critical-supports slice dir>]
+  slice_check.py <report.json> <part> <production slice dir> [<critical-supports slice dir>]
 
 Each slice dir holds the 3MF Bambu Studio's command-line slicer exported (its G-code inside). The extrusions are
-taken back to the installed frame through the 3MF's plate placement, then build.py's turn onto the roof, and
-checked:
+taken back to the STL's own frame through the 3MF's plate placement, and checked:
 
-- The mapping: the first layer lands on the roof's footprint as build.py measured it (else nothing below is trusted).
-- Bridges (the production slice): every bridge line runs across the ribs, along x, so no bridge is longer than the
-  build's rib-to-rib span; or it is short (the keel's arch closes in lines of a few mm). Left to choose, the slicer
-  bridged the two end channels of the floor over the stool strip along their 68 mm length (2026-12-12): slice.sh
-  sets bridge_angle, and this holds it there.
-- Over air (the production slice): no extrusion but a bridge lies over air for long, read from the G-code itself: a
-  line is over air where nothing on the layer below lies within 0.4 mm of it. It may span the rib-to-rib distance
-  along x, as a bridge does (the sill floor's strips close their edges that way), or any way for SHORT; or lie in the
-  keel's arch or the bead's taper, which build.py already lets lean; or be the second layer, which overhangs the
-  first only by the elephant's-foot compensation. Before the end walls' chamfer, the floor's first layer hung three of
-  its wall loops over each end channel for 68 mm along y (the floors coupon showed the strands, 2026-12-12).
-- Supports (the critical-regions slice, optional): Bambu Studio's own idea of where a support is critical touches the
-  part only where build.py already lets a face be flatter than 45 degrees: the keel's arch and the bead's taper. Its
-  ordinary supports prop the floors' bridges whatever bridge_no_support says (+57 g, identical with and without), so
-  they prove nothing.
+- Arcs: the G-code lays no plastic in G2 or G3 moves, which this does not read (slice.sh leaves arc fitting off).
+- The mapping: the first layer lands on the part's footprint as build.py measured it (else nothing below is trusted).
+- Over air (the production slice): nothing is laid over air for more than OVER_AIR_MAX, bridges included, whichever
+  way it runs. STANDARDS.md: nothing flat wider than 8 mm prints over air. A point of a path is over air where
+  nothing on the layer below lies within 0.4 mm of it; consecutive moves are joined into one path, so a run is
+  measured along the path however the slicer cut it into segments, and the 0.4 mm at each end is added back. The
+  second layer is not judged: it overhangs the first only by the elephant's-foot compensation.
+  No place is exempt. Two earlier versions of this check let the failure through: the first judged only the bridges'
+  direction, so a 23.5 mm bridge from rib to rib passed (and strung, twice); the second let any run span the ribs
+  along x, and exempted the keel's arch, where six wall loops ran 46 to 52 mm along the keel over air.
+- Supports (the critical-regions slice, the vent only): Bambu Studio's own idea of where a support is critical
+  touches the part only in the places build.py names (report.json's slicer.supports). Its ordinary supports prop
+  every ceiling whatever bridge_no_support says, so they prove nothing.
 """
 import json
 import math
@@ -29,9 +26,11 @@ import re
 import sys
 import zipfile
 
-SHORT = 12.0  # mm: a bridge line this short may run any way
-CELL = 0.2    # mm: the grid the layers are drawn on, for the over-air check
-REACH = 2     # cells: a line is held up by plastic this near it on the layer below (0.4 mm, about a line's width)
+OVER_AIR_MAX = 8.0  # mm: STANDARDS.md, "nothing flat wider than 8 mm prints over air"
+CELL = 0.2          # mm: the grid the layers are drawn on
+REACH = 2           # cells: a point is held up by plastic this near it on the layer below (0.4 mm, a line's width)
+STEP = 0.5          # mm: a path is sampled this often
+NOTE = 3.0          # mm: runs this long are counted, for the report
 
 
 def transforms(model_xml):
@@ -57,64 +56,90 @@ def invert(m):
     return rt + [nt]
 
 
-def moves(zf):
-    """(feature, layer z, x0, y0, x1, y1) for every G1 that lays plastic along a path in the plate's G-code. A bare
-    `G1 E.4` primes the nozzle where a travel ended, under whatever feature came last: it is not that feature."""
+def paths(zf):
+    """(feature, layer z, [(x, y), ...]) for every unbroken path of plastic in the plate's G-code: consecutive G1
+    moves that extrude, joined end to end. A travel, a retraction with a move, a new feature or a new layer ends a
+    path. A bare `G1 E.4` primes the nozzle where a travel ended: it is no path. Returns the paths and how many G2 or
+    G3 moves extrude (this reads none of them)."""
     name = next(n for n in zf.namelist() if re.fullmatch(r"Metadata/plate_\d+\.gcode", n))
     z, t, x, y = 0.0, None, 0.0, 0.0
     num = re.compile(r"([XYE])(-?[\d.]+)")
+    out, cur, arcs = [], None, 0
+
+    def close():
+        nonlocal cur
+        if cur and len(cur[2]) > 1:
+            out.append(cur)
+        cur = None
+
     for raw in zf.read(name).decode("ascii", "replace").splitlines():
         if raw.startswith("; Z_HEIGHT:"):
+            close()
             z = float(raw.split(":")[1])
         elif raw.startswith("; FEATURE:"):
+            close()
             t = raw.split(":", 1)[1].strip()
+        elif raw.startswith(("G2 ", "G3 ")):
+            close()
+            w = dict(num.findall(raw.split(";")[0]))
+            arcs += float(w.get("E", 0)) > 0
+            x, y = float(w.get("X", x)), float(w.get("Y", y))
         elif raw.startswith(("G0 ", "G1 ")):
             w = dict(num.findall(raw.split(";")[0]))
             x0, y0 = x, y
             x, y = float(w.get("X", x)), float(w.get("Y", y))
-            if t and float(w.get("E", 0)) > 0 and ("X" in w or "Y" in w):  # not the prime after a travel
-                yield t, z, x0, y0, x, y
+            if "X" not in w and "Y" not in w:
+                continue                                  # a prime, a retraction or a lift in place
+            if t and float(w.get("E", 0)) > 0:
+                if cur is None:
+                    cur = (t, z, [(x0, y0)])
+                cur[2].append((x, y))
+            else:
+                close()
+    close()
+    return out, arcs
 
 
-def over_air(ms, rot, exempt, span):
-    """Runs of non-bridge extrusion with nothing on the layer below within REACH cells. Returns the runs that break
-    the rule (feature, length, degrees off x, z, midpoint x, y), how many runs there were, and how many were allowed.
-    The second layer is not judged: it overhangs the first only by the elephant's-foot compensation."""
+def cells(pts, step):
+    """Points along a path every step, with the length walked to each."""
+    s, out = 0.0, []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        ln = math.hypot(x1 - x0, y1 - y0)
+        n = max(1, int(math.ceil(ln / step)))
+        for i in range(n):
+            out.append((x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, s + ln * i / n))
+        s += ln
+    out.append((pts[-1][0], pts[-1][1], s))
+    return out
+
+
+def over_air(ps):
+    """Every run of a path with nothing on the layer below within REACH cells: (span, feature, z, x, y at its
+    middle), the span being the run's length along the path plus the reach at each end. From the third layer up."""
     layers = {}
-    for t, z, x0, y0, x1, y1 in ms:
-        layers.setdefault(z, []).append((t, x0, y0, x1, y1))
-
-    def points(x0, y0, x1, y1, step):
-        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / step))
-        return [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n) for i in range(n + 1)]
-
-    bad, n_runs, held, below = [], 0, 0, None
+    for t, z, pts in ps:
+        layers.setdefault(z, []).append((t, pts))
+    near = [(da, dc) for da in range(-REACH, REACH + 1) for dc in range(-REACH, REACH + 1)]
+    near.sort(key=lambda d: abs(d[0]) + abs(d[1]))
+    runs, below = [], None
     for i, z in enumerate(sorted(layers)):
-        here = {(round(x / CELL), round(y / CELL)) for _t, *m in layers[z] for x, y in points(*m, CELL)}
         if i >= 2:
-            near = {(a + da, c + dc) for a, c in below for da in range(-REACH, REACH + 1)
-                    for dc in range(-REACH, REACH + 1)}
-            for t, x0, y0, x1, y1 in layers[z]:
-                if t == "Bridge":
-                    continue
+            for t, pts in layers[z]:
                 run = []
-                for x, y in points(x0, y0, x1, y1, 0.5) + [(None, None)]:
-                    if x is not None and (round(x / CELL), round(y / CELL)) not in near and not exempt(x, y, z):
-                        run.append((x, y))
-                        continue
+                for x, y, s in cells(pts, STEP) + [(None, None, None)]:
+                    if x is not None:
+                        a, c = round(x / CELL), round(y / CELL)
+                        if not any((a + da, c + dc) in below for da, dc in near):
+                            run.append((x, y, s))
+                            continue
                     if len(run) > 1:
-                        dx, dy = run[-1][0] - run[0][0], run[-1][1] - run[0][1]
-                        ln = math.hypot(dx, dy)
-                        off = math.degrees(math.acos(min(1.0, abs(dx * rot[0][0] + dy * rot[1][0]) / ln)))
-                        if ln >= 5.0:
-                            n_runs += 1
-                            if ln <= SHORT or (off <= 5.0 and ln <= span):
-                                held += 1
-                            else:
-                                bad.append((t, ln, off, z, (run[0][0] + run[-1][0]) / 2, (run[0][1] + run[-1][1]) / 2))
+                        span = run[-1][2] - run[0][2] + 2 * REACH * CELL
+                        if span >= NOTE:
+                            mid = run[len(run) // 2]
+                            runs.append((span, t, z, mid[0], mid[1]))
                     run = []
-        below = here
-    return bad, n_runs, held
+        below = {(round(x / CELL), round(y / CELL)) for _t, pts in layers[z] for x, y, _s in cells(pts, CELL)}
+    return runs
 
 
 def load(slice_dir):
@@ -130,15 +155,10 @@ def load(slice_dir):
 
 
 def main():
-    report, prod = sys.argv[1], sys.argv[2]
-    crit = sys.argv[3] if len(sys.argv) > 3 else None
-    s = json.load(open(report))["parts"]["window-vent"]["slicer"]
-    zmax, fails = s["zmax"], []
-
-    def installed(to_print, x, y, z):
-        """A plate point back to the installed frame: the 3MF's placement undone, then build.py's from_print."""
-        q = apply(to_print, [x, y, z])
-        return q[0], -q[1], zmax - q[2]
+    report, part, prod = sys.argv[1], sys.argv[2], sys.argv[3]
+    crit = sys.argv[4] if len(sys.argv) > 4 else None
+    s = json.load(open(report))["parts"][part]["slicer"]
+    fails = []
 
     def say(name, ok, detail):
         print(("PASS " if ok else "FAIL ") + name + " - " + detail)
@@ -146,77 +166,72 @@ def main():
             fails.append(name)
 
     def read(slice_dir, label):
-        """The slice's extruding moves and its plate-to-print transform, once its first layer is seen to land on the
-        roof's footprint: the proof that the G-code is read back to the installed frame the right way round."""
+        """The slice's paths and its plate-to-print transform, once it is seen to hold no arcs and its first layer
+        to land on the part's footprint: the proof that the G-code is read back to the STL's frame."""
         zf, tp = load(slice_dir)
-        ms = list(moves(zf))
-        z1 = min(m[1] for m in ms)
-        first = [installed(tp, m[4], m[5], m[1]) for m in ms if m[1] == z1]
+        ps, arcs = paths(zf)
+        say(f"slice ({label}): no plastic is laid in arcs (G2, G3), which this does not read", arcs == 0,
+            "%d arc moves extrude" % arcs)
+        z1 = min(p[1] for p in ps)
+        first = [apply(tp, [x, y, z1]) for p in ps if p[1] == z1 for x, y in p[2]]
         bx = [min(p[0] for p in first), max(p[0] for p in first), min(p[1] for p in first), max(p[1] for p in first)]
-        ok = all(abs(a - b) < 2.0 for a, b in zip(bx, s["bed"]))
-        say(f"slice ({label}): its first layer lands on the roof's footprint, read back to the installed frame", ok,
-            "x %.1f..%.1f, y %.1f..%.1f; the roof %.1f..%.1f, %.1f..%.1f" % (*bx, *s["bed"]))
-        if not ok:
+        ok = all(abs(a - b) < 2.0 for a, b in zip(bx, s["footprint"]))
+        say(f"slice ({label}): its first layer lands on the part's footprint, read back to the STL's frame", ok,
+            "x %.1f..%.1f, y %.1f..%.1f; the footprint %.1f..%.1f, %.1f..%.1f" % (*bx, *s["footprint"]))
+        if arcs or not ok:
             sys.exit(1)
-        return ms, tp
+        return ps, tp
 
-    ms, tp = read(prod, "production")
+    ps, tp = read(prod, "production")
+    runs = sorted(over_air(ps), reverse=True)
+    bad = [r for r in runs if r[0] > OVER_AIR_MAX]
+    kinds = {}
+    for r in bad:
+        kinds[r[1]] = kinds.get(r[1], 0) + 1
 
-    rot = [r[:2] for r in tp[:2]]
-    long_off, n = [], 0
-    for t, z, x0, y0, x1, y1 in ms:
-        if t != "Bridge":
-            continue
-        dx, dy = x1 - x0, y1 - y0
-        ln = math.hypot(dx, dy)
-        if ln < 3.0:
-            continue
-        n += 1
-        ix = dx * rot[0][0] + dy * rot[1][0]  # the line's x in the print frame, which is the installed x
-        off = math.degrees(math.acos(min(1.0, abs(ix) / ln)))
-        if off > 5.0 and ln > SHORT:
-            long_off.append((ln, off, installed(tp, (x0 + x1) / 2, (y0 + y1) / 2, z)))
-    say("slice: every bridge runs across the ribs (within 5 degrees of x), or is shorter than %.0f mm" % SHORT,
-        not long_off, "%d bridge lines; %d long and off x" % (n, len(long_off)) + "".join(
-            " (%.0f mm, %.0f deg, at %.0f, %.0f, %.0f)" % (ln, off, *q) for ln, off, q in long_off[:3]))
+    def where(r):
+        return "%s, %.1f mm, at %.0f, %.0f, %.1f" % (r[1], r[0], *apply(tp, [r[3], r[4], r[2]]))
 
-    k, b = s["keel"], s["bead"]
-
-    def exempt(q):
-        """Where build.py lets a face lean past 45 degrees: the keel's arch and the bead's taper (installed frame)."""
-        x, y, z = q
-        if k["x"][0] < x < k["x"][1] and k["y"][0] < y < k["y"][1] and z < k["z_max"]:
-            return "keel"
-        u, w = (x + z) / math.sqrt(2), ((x - z) - b["c_ax"]) / math.sqrt(2)
-        if b["u"][0] - 1.5 < u < b["u"][1] + 1.5 and b["r"][0] - 1.5 < math.hypot(w, y - b["y_c"]) < b["r"][1] + 1.5:
-            return "bead"
-        return None
-
-    span = s["bridge"] + 1.0
-    bad, n_runs, held = over_air(ms, rot, lambda x, y, z: exempt(installed(tp, x, y, z)), span)
-    say("slice: nothing but a bridge lies over air, but along x for at most the rib-to-rib %.1f mm, or for %.0f mm any "
-        "way, or in the keel's arch or the bead's taper" % (span, SHORT), not bad,
-        "%d runs over air, %d of them allowed" % (n_runs, held) + "".join(
-            " (%s, %.0f mm, %.0f deg off x, at %.0f, %.0f, %.0f)" % (f, ln, off, *installed(tp, mx, my, z))
-            for f, ln, off, z, mx, my in sorted(bad, reverse=True, key=lambda r: r[1])[:3]))
+    say("slice: nothing is laid over air for more than %.0f mm, bridges included (STANDARDS.md)" % OVER_AIR_MAX,
+        not bad, "%d runs of %.0f mm or more over air, the longest %s; %d over %.0f mm" % (
+            len(runs), NOTE, "(%s)" % where(runs[0]) if runs else "none", len(bad), OVER_AIR_MAX)
+        + "".join(": %d %s" % (n, k) for k, n in sorted(kinds.items()))
+        + "".join(" (%s)" % where(r) for r in bad[1:4]))
 
     if crit:
-        ms, tp = read(crit, "critical supports")
+        ps, tp = read(crit, "critical supports")
+        zmax, places = s["zmax"], s["supports"]
 
-        hits, where = {"keel": 0, "bead": 0}, []
-        for t, z, _x0, _y0, x1, y1 in ms:
+        def place(x, y, z):
+            """Which of build.py's named places a plate point is in, in the installed frame (build.py's from_print)."""
+            q = apply(tp, [x, y, z])
+            q = (q[0], -q[1], zmax - q[2])
+            for name, p in places.items():
+                if "box" in p:
+                    if all(lo < v < hi for v, (lo, hi) in zip(q, p["box"])):
+                        return name
+                else:                                     # a ring round the tube: along its axis, and its radius
+                    u, w = (q[0] + q[2]) / math.sqrt(2), ((q[0] - q[2]) - p["c_ax"]) / math.sqrt(2)
+                    if p["u"][0] - 1.5 < u < p["u"][1] + 1.5 and (
+                            p["r"][0] - 1.5 < math.hypot(w, q[1] - p["y_c"]) < p["r"][1] + 1.5):
+                        return name
+            return None
+
+        hits, stray = {name: 0 for name in places}, []
+        for t, z, pts in ps:
             if t != "Support interface":
                 continue
-            q = installed(tp, x1, y1, z)
-            e = exempt(q)
-            if e:
-                hits[e] += 1
+            name = place(*pts[-1], z)
+            if name:
+                hits[name] += 1
             else:
-                where.append(q)
-        say("slice: the slicer's critical supports touch only the keel's arch and the bead's taper", not where,
-            "contacts: keel %d, bead %d, elsewhere %d" % (hits["keel"], hits["bead"], len(where)) + "".join(
-                " (%.0f, %.0f, %.0f)" % q for q in where[:4]))
+                q = apply(tp, [*pts[-1], z])
+                stray.append((q[0], -q[1], zmax - q[2]))
+        say("slice: the slicer's critical supports touch only " + (" and ".join(places) or "nothing"), not stray,
+            "contacts: " + ", ".join("%s %d" % kv for kv in hits.items()) + ", elsewhere %d" % len(stray)
+            + "".join(" (%.0f, %.0f, %.0f)" % q for q in stray[:4]))
     sys.exit(1 if fails else 0)
 
 
-main()
+if __name__ == "__main__":
+    main()
