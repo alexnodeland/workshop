@@ -7,7 +7,8 @@
 #
 # Frame (installed, the stool strip level): x across the window, centred, positive to the right as seen from the
 # room; y outward, 0 at the closed sash's room-side face (negative is into the room); z up from the sill at the
-# sash's room-side face. The sill under the sash slopes down outward at SILL_SLOPE, and the slot's floor follows it.
+# sash's room-side face. The sill under the sash slopes down outward at SILL_SLOPE. The slot's floor is level, and
+# feet under it, its ribs and end walls carried down, stand on the sill's slope.
 # The files are written roof-down, as they print: the roof is one plane, on the bed, and installed down becomes up.
 # So every face that faces up when installed faces down as it prints: the floors are bridges between the ribs, and
 # everything else (the hopper, the tube, the grate's bars) slopes at 45 degrees or steeper.
@@ -38,8 +39,14 @@ STOOL_STEP = env("STOOL_STEP", 9.5)   # the stool strip at the sash's room-side 
 OAK_D = env("OAK_D", 51.0)            # the stool strip, from the sash's face to its front edge (2 in, ruler photo)
 SILL_DEPTH = env("SILL_DEPTH", 105.0)  # sash's room-side face to the storm window's frame (scaled from a ruler photo)
 SASH_SLOP = 3.0                       # the sash may close up to this far room-side of the strip's edge
-SILL_SLOPE = env("SILL_SLOPE", 3.0)   # degrees, the sill under the sash, down outward: the shallow end of the 3 to 6
-SILL_SLOPE_MAX = 6.0                  # read from fit photos; on a steeper sill the part over the strip lifts a little
+# Degrees, the sill under the sash, down outward, measured against the stool strip's top (2026-12-13). The floors
+# coupon, seated on its 3-degree floor on the sill, read 10 degrees on its roof (a phone's level), so the sill is 13
+# from level; the strip falls 1 toward the room. The vent sits on both, so 14 between them. The 3 the first versions
+# assumed, from photos, let the slot rock on the sill: the sash pressed it down and the part over the strip lifted.
+SILL_SLOPE = env("SILL_SLOPE", 14.0)
+SILL_SLOPE_MAX = 16.0                 # a steeper sill still seats: the sash rocks the slot down onto it, and the part
+LIFT_MAX = 2.5                        # over the strip lifts no more than this, mm (foam takes it up). A shallower one
+                                      # carries it on its feet's tips at the mouth and the strip, the roof a little tilted
 
 # --- The vent ---
 SLOT_H = env("SLOT_H", 31.75)         # 1 1/4 in: the roof's height at the sash's face, how far the sash stays open
@@ -98,7 +105,6 @@ FLOOR_RIBS = 2                        # the floors' coupon: the slot's left end 
 # --- Derived ---
 XR = SLOT_W / 2
 TS = math.tan(math.radians(SILL_SLOPE))
-CS = math.cos(math.radians(SILL_SLOPE))
 HEEL_Z = STOOL_STEP + HEEL_CLEAR      # the underside over the strip
 MOUTH_Y = SASH_T + REACH
 R_O, R_B, R_I = COLLAR_OD / 2, BEAD_OD / 2, COLLAR_ID / 2
@@ -130,7 +136,8 @@ U_OUT = H_C / S2                      # positions along the tube's axis (E), fro
 APEX_W = (APEX[0] - APEX[1] - C_AX) / S2   # the point, across the tube (w)
 U_C = U_OUT - B_LEN                   # where the tube is round
 U_F = U_C - TUBE_L                    # the cuff's free end
-Y_RAMP = HEEL_Z / (1 - TS)            # the underside steps off the strip at 45 degrees and meets the sloping floor here
+Y_RAMP = HEEL_Z / (1 - TS)            # the underside steps off the strip at 45 degrees and meets the sill here
+Z_FLOOR = -Y_RAMP * TS                # and runs level from there to the mouth, the feet under it down to the sill
 X_V = -XR + 9.0                       # the hopper's short upright wall, where its left face would meet the roof
 R_S = 20.0                            # the plan steps in to it behind the hopper in an S of two arcs this radius
 S_TURN = math.acos(1 - (X_V + XR) / (2 * R_S))   # each arc's turn
@@ -150,10 +157,10 @@ RIB_X, BRIDGE = _ribs()
 
 
 def floor_in(y):
-    """The floor's inside height at y: over the strip, then the 45-degree step down, then the slot's sloping floor."""
+    """The floor's inside height at y: over the strip, then the 45-degree step down, then the slot's level floor."""
     if y < 0:
         return HEEL_Z + SKIN
-    return max(min(HEEL_Z + SKIN, HEEL_Z - y + SKIN * S2), -y * TS + SKIN / CS)
+    return max(min(HEEL_Z + SKIN, HEEL_Z - y + SKIN * S2), Z_FLOOR + SKIN)
 
 
 def axis_pt(u, w=0.0, y=None):
@@ -381,13 +388,13 @@ def hopper_section(inside):
 def slot_profile(inside):
     """The slot and the passage over the strip, in (y, z), from the hopper's back face to the mouth."""
     if not inside:
-        return [(Y_DB, SLOT_H), (MOUTH_Y, SLOT_H), (MOUTH_Y, -MOUTH_Y * TS), (Y_RAMP, -Y_RAMP * TS), (0.0, HEEL_Z),
+        return [(Y_DB, SLOT_H), (MOUTH_Y, SLOT_H), (MOUTH_Y, Z_FLOOR), (Y_RAMP, Z_FLOOR), (0.0, HEEL_Z),
                 (Y_DB, HEEL_Z)]
-    y_ri = (HEEL_Z + SKIN * S2 - SKIN / CS) / (1 - TS)   # the ramp's inside meets the floor's
+    y_ri = HEEL_Z + SKIN * S2 - Z_FLOOR - SKIN          # the ramp's inside meets the floor's
     y_rh = SKIN * (S2 - 1)                              # and the inside over the strip
     y_m = MOUTH_Y + 1
-    return [(Y_DB + WALL, SLOT_H - SKIN), (y_m, SLOT_H - SKIN), (y_m, -y_m * TS + SKIN / CS),
-            (y_ri, -y_ri * TS + SKIN / CS), (y_rh, HEEL_Z + SKIN), (Y_DB + WALL, HEEL_Z + SKIN)]
+    return [(Y_DB + WALL, SLOT_H - SKIN), (y_m, SLOT_H - SKIN), (y_m, Z_FLOOR + SKIN),
+            (y_ri, Z_FLOOR + SKIN), (y_rh, HEEL_Z + SKIN), (Y_DB + WALL, HEEL_Z + SKIN)]
 
 
 def normal_at(face, p):
@@ -535,9 +542,9 @@ def passage(used):
     slot = yz_prism(slot_profile(True), -XR + WALL, XR - WALL).common(inner_plan.fuse(mouth))
     chamfered, rounded["slot inside"] = chamfer_edges(slot, END_CHAMFER, lambda e, fs: bottom_to_side(
         e, fs, lambda e: e.BoundBox.YMax > Y_DB + WALL + 0.01 and e.BoundBox.YMax < MOUTH_Y - R_MOUTH + 0.01))
-    # Kept to the straight end walls. The chamfer runs on round the mouth's plan corners, where the wall faces down the
-    # sill's slope and the chamfer leans flatter than 45 degrees by about half the slope (43.5 at 3 degrees), and ends
-    # in a ridge. The loops it carries hang only along the straight walls; round the corner they span a few mm.
+    # Kept to the straight end walls, where the loops hang. The chamfer runs on round the mouth's plan corners and ends
+    # in a ridge where they meet the mouth (and on the sloping floor of 2026-12-12 it leaned flatter than 45 degrees
+    # there); round the corner the loops span only a few mm.
     gusset = slot.cut(chamfered).common(box(-400, 400, -400, MOUTH_Y - R_MOUTH, -400, 400))
     slot = slot.cut(gusset)
     rounded["slot inside"] *= int(slot.isValid() and len(slot.Solids) == 1 and gusset.Volume > 0)
@@ -586,6 +593,23 @@ def stiffeners():
     return st
 
 
+def feet():
+    """Under the slot's level floor, from the step's foot to the mouth: each rib and both end walls carried down to the
+    sill, so the slot stands on the sill's slope across its width. As it prints they are walls standing on the floor,
+    which stays a level bridge from rib to rib. Not along the mouth: the pockets between them stay open outward.
+    Each reaches up past the floor into its rib or wall, and starts R_EDGE past the step's foot: the round on the
+    step's outside edge runs on along the end walls a little way, and a foot that stopped at the floor's underside
+    began 0.2 mm above what the round left of the wall, in mid-air as it prints."""
+    top = Z_FLOOR + R_EDGE + 0.5
+    y0 = Y_RAMP + R_EDGE
+    prof = [(y0, top), (MOUTH_Y, top), (MOUTH_Y, -MOUTH_Y * TS), (y0, -y0 * TS)]
+    ring = outline().cut(outline(WALL))
+    walls = [ring.common(box(XR - R_MOUTH, 400, -400, 400, -400, 400)),
+             ring.common(box(-400, -XR + R_MOUTH, -400, 400, -400, 400))]
+    ribs = [box(x - RIB_T / 2, x + RIB_T / 2, -400, 400, -400, 400) for x in RIB_X]
+    return yz_prism(prof, -XR - 1, XR + 1).common(fuse_all(ribs + walls)).common(outline())
+
+
 def slab45(c, sgn, t, y0, y1):
     """A slab t thick between the planes x - sgn*z = c -+ t*sqrt(2)/2, from y0 to y1: a grate bar leaning 45 degrees
     (sgn 1 rises to the right, -1 to the left). It grows from the bar or wall below it as it prints."""
@@ -615,7 +639,7 @@ def build():
     shell = outer.cut(inner)
     ribs = [box(x - RIB_T / 2, x + RIB_T / 2, Y_DB - FUN_T - 1, MOUTH_Y, -100, 100) for x in RIB_X]
     fins = fuse_all(ribs + grate_bars()).common(slot_in.fuse(join)).fuse(fuse_all(stiffeners()).common(hop_in))
-    vent = shell.fuse(fins).removeSplitter()
+    vent = shell.fuse(fins).fuse(feet()).removeSplitter()
     air = inner.cut(fins).common(box(-XR - 30, XR + 1, -400, MOUTH_Y, -400, 200))
     return vent, outer, inner, air, otrans, itrans, {**r_out, **r_in}
 
@@ -845,7 +869,8 @@ def main():
     for label, s in stand.items():
         v = vent.common(s).Volume
         rep.check(f"window: clears the {label}", v < 1e-6, f"{v:.4f} mm3")
-    # On a steeper sill the sash presses the slot down onto it, and the part over the strip lifts.
+    # On a steeper sill the sash presses the slot down onto it, turning it about the sill's corner, and the part over
+    # the strip lifts. (On a shallower one it rests on its feet's tips and the strip instead: nothing lifts.)
     tilted = vent.copy()
     d = SILL_SLOPE_MAX - SILL_SLOPE
     tilted.rotate(V(0, 0, 0), V(1, 0, 0), -d)
@@ -853,8 +878,8 @@ def main():
     v_sill = tilted.common(sill(SILL_SLOPE_MAX)).Volume
     lift = OAK_D * math.sin(math.radians(d)) + HEEL_Z * math.cos(math.radians(d)) - STOOL_STEP
     rep.check(f"window: on a {SILL_SLOPE_MAX:.0f}-degree sill it still seats, the part over the strip "
-              f"{lift:.1f} mm above it at the strip's edge (foam takes it up)", v_oak < 1e-6 and v_sill < 1e-3,
-              f"strip {v_oak:.4f} mm3, sill {v_sill:.4f} mm3")
+              f"{lift:.1f} mm above it at the strip's edge (<= {LIFT_MAX:.1f}, foam takes it up)",
+              v_oak < 1e-6 and v_sill < 1e-3 and lift <= LIFT_MAX, f"strip {v_oak:.4f} mm3, sill {v_sill:.4f} mm3")
     rep.check(f"window: {SILL_DEPTH - MOUTH_Y:.0f} mm from the mouth to the storm frame for the air to turn "
               f"(>= {TURN_MIN:.0f})", SILL_DEPTH - MOUTH_Y >= TURN_MIN)
 
@@ -970,7 +995,9 @@ def main():
     # rib in PETG, well past the 8 mm the repository's own standard allows over air, so they are tried on a slice of
     # the slot before the whole vent. In front of the hopper's back face, above the tube, so it holds nothing else.
     x1 = RIB_X[FLOOR_RIBS - 1] + RIB_T / 2
-    floor_c = to_print(vent.common(box(-XR - 1, x1, Y_DB + 1, MOUTH_Y + 1, -4, SLOT_H + 1)))
+    # Down to the feet's tips under the sash, but not over the strip, where the hopper's back wall reaches lower.
+    cut = box(-XR - 1, x1, Y_DB + 1, 0, -4, SLOT_H + 1).fuse(box(-XR - 1, x1, 0, MOUTH_Y + 1, -MOUTH_Y * TS - 1, SLOT_H + 1))
+    floor_c = to_print(vent.common(cut))
     fc = floor_c.BoundBox
     rep.check(f"floors coupon: one solid, the slot's left end to rib {FLOOR_RIBS}, on its roof",
               len(floor_c.Solids) == 1 and floor_c.isValid(),

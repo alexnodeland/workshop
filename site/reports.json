@@ -14,7 +14,7 @@
   "checks": [
    {
     "check": "floors coupon: one solid, the slot's left end to rib 2, on its roof",
-    "detail": "51.4 x 117.6 x 34.3, 18.2 cm3",
+    "detail": "51.4 x 117.6 x 43.5, 18.8 cm3",
     "ok": true
    },
    {
@@ -2086,7 +2086,7 @@
     "ok": true
    },
    {
-    "check": "weight: 150.3 cm3 (<= 153, about 170 g sliced)",
+    "check": "weight: 152.6 cm3 (<= 153, about 170 g sliced)",
     "detail": "",
     "ok": true
    },
@@ -2101,7 +2101,7 @@
     "ok": true
    },
    {
-    "check": "window: clears the sill under the sash, sloping 3 degrees",
+    "check": "window: clears the sill under the sash, sloping 14 degrees",
     "detail": "0.0000 mm3",
     "ok": true
    },
@@ -2111,7 +2111,7 @@
     "ok": true
    },
    {
-    "check": "window: on a 6-degree sill it still seats, the part over the strip 3.2 mm above it at the strip's edge (foam takes it up)",
+    "check": "window: on a 16-degree sill it still seats, the part over the strip 2.3 mm above it at the strip's edge (<= 2.5, foam takes it up)",
     "detail": "strip 0.0000 mm3, sill 0.0000 mm3",
     "ok": true
    },
@@ -2132,7 +2132,7 @@
    },
    {
     "check": "grate: bars at +-45 degrees, 4.6 mm openings; none holds a 5 mm circle",
-    "detail": "346 openings, 0 too big",
+    "detail": "348 openings, 0 too big",
     "ok": true
    },
    {
@@ -2142,12 +2142,12 @@
    },
    {
     "check": "air: narrowest 40.3 cm2 (>= 40 cm2)",
-    "detail": "the slot under the sash 66.0, the throat over the strip's edge 42.9, over the strip 42.9, into the hopper 40.3, the hopper's mouth 130.9, the outlet 47.7, the outlet, in the hopper's wall 47.2, the round tube 69.1, the grate 47.9",
+    "detail": "the slot under the sash 71.1, the throat over the strip's edge 42.9, over the strip 42.9, into the hopper 40.3, the hopper's mouth 130.9, the outlet 47.7, the outlet, in the hopper's wall 47.2, the round tube 69.1, the grate 49.2",
     "ok": true
    },
    {
     "check": "air: the grate is not the bottleneck",
-    "detail": "grate 47.9 cm2",
+    "detail": "grate 49.2 cm2",
     "ok": true
    },
    {
@@ -2157,7 +2157,7 @@
    },
    {
     "check": "print: no overhang past 45 degrees from vertical (1 degree tolerance) but the floors' bridges and the keel's arch (9.9 across)",
-    "detail": "bridges and keel 227.0 cm2; the bead's taper 571 mm2 at 34 deg from level, a 2 mm ledge; 14.2 mm2 of the mesh's facets cleared by the surface itself; elsewhere 0.61 mm2, flattest 43.9 degrees at (97, -128, -1)",
+    "detail": "bridges and keel 221.2 cm2; the bead's taper 571 mm2 at 34 deg from level, a 2 mm ledge; 14.2 mm2 of the mesh's facets cleared by the surface itself; elsewhere 0.61 mm2, flattest 43.9 degrees at (97, -128, -1)",
     "ok": true
    },
    {
@@ -2187,7 +2187,7 @@
    },
    {
     "check": "floors coupon: one solid, the slot's left end to rib 2, on its roof",
-    "detail": "51.4 x 117.6 x 34.3, 18.2 cm3",
+    "detail": "51.4 x 117.6 x 43.5, 18.8 cm3",
     "ok": true
    },
    {

@@ -17,7 +17,7 @@ comes out of the window between prints.
 | `out/window-vent.stl` | The vent on its roof, as it prints |
 | `out/window-vent.step`, `out/window-vent-installed.step` | The same, as it prints and as it sits in the window |
 | `out/coupon-cuff.stl` | The cuff's last 20 mm, standing upright: the bead and the clamp's band, to try a duct on. Optional: the cuff's collar and bead are the sizes a printed collar already holding this duct has |
-| `out/coupon-floors.stl` | The slot from its left end to the second rib, on its roof: the floors' bridges, the end wall's chamfer and the grate, to print before the vent |
+| `out/coupon-floors.stl` | The slot from its left end to the second rib, on its roof: the level floor's bridges, the end wall's chamfer, the feet and the grate, to try in the window and print before the vent |
 | `out/window-vent.3mf`, `out/coupon-cuff.3mf`, `out/coupon-floors.3mf` | Each sliced for the X2D in PETG (`slice.sh`) |
 
 ### Version 3, and why
@@ -41,15 +41,24 @@ mid-air, so the cuff's rim needed tree supports. This version:
   depth), so where the bore's top leaves the hopper's sloping face it climbs at 35° as it prints instead of starting
   as a 64 mm ridge in mid-air.
 - **220 mm wide** instead of 240, with eight ribs, so no floor bridges more than 23.5 mm.
+- **A level floor on feet, for a 14° sill.** The floors coupon, tried in the window, showed the sill slopes 14° to
+  the stool strip, not the 3° we had from photos, and the slot rocked: the sash pressed it down and the part over
+  the strip lifted. The floor is now level and the ribs and end walls carry on under it as feet cut to the sill, so
+  the floor prints as a level bridge whatever the sill's slope.
+- **A chamfer under the floor at the end walls.** The coupon's strands were the floor's first-layer wall loops
+  hanging over the end channels, not its bridges. A 45° chamfer there carries them a layer at a time, and the slice
+  check now fails anything but a bridge over air.
 
 ### How it sits in the window
 
 The model's frame: x across the window (positive to the right, seen from the room), y outward (0 at the closed sash's
 room-side face, negative into the room), z up from the sill under the sash.
 
-- The **slot** (y 0 to 47) lies on the sill, and its floor follows the sill's slope down outward (3°). The sash rests
-  on its roof at `SLOT_H`. Foam weatherstrip on the roof seals against the sash, and foam under the slot takes up a
-  steeper sill.
+- The **slot** (y 0 to 47) lies on the sill, which slopes down outward at 14° to the stool strip's top. Its floor is
+  level, where the step off the strip meets the sill, and its ribs and end walls carry on below it as **feet** cut to
+  the sill's slope, so it stands on the sill across its width while the floor prints as a level bridge. The pockets
+  between the feet open outward only. The sash rests on its roof at `SLOT_H`. Foam weatherstrip on the roof seals
+  against the sash, and foam under the slot takes up a steeper sill.
 - Room-side of the sash the floor clears a raised **stool strip** by 0.5 mm, so the slot sits flat where the sash
   presses on it, and steps down off the strip at 45° outward of its edge. The roof stays one plane all the way.
 - The **hopper** hangs in front of the strip's edge. Below the strip's top nothing comes nearer its front edge than
@@ -98,7 +107,8 @@ holds it everywhere between the named ones.
 | `STOOL_STEP` | 9.5 | Measured: the stool strip stands 3/8 in above the sill under the sash |
 | `OAK_D` | 51 | Measured with a ruler: the sash's face to the stool strip's front edge (2 in) |
 | `SILL_DEPTH` | 105 | Scaled from a ruler photo: the sash's room-side face to the storm window's frame |
-| `SILL_SLOPE` | 3 | Estimated from fit photos at 3 to 6°; the build checks it still seats at 6 (`SILL_SLOPE_MAX`) |
+| `SILL_SLOPE` | 14 | Measured: the floors coupon, seated on its 3° floor on the sill, read 10° on its roof with a phone's level, so the sill is 13° from level, and the stool strip falls 1° toward the room. The vent sits on both: 14° between them. The 3° the first versions took from photos let the slot rock on the sill, and the part over the strip lifted when the sash closed |
+| `SILL_SLOPE_MAX`, `LIFT_MAX` | 16, 2.5 | On a sill 2° steeper the sash rocks the slot down onto it and the part over the strip lifts 2.3 mm, which the foam takes up; the build fails past 2.5. On a shallower sill it rests on its feet's tips and the strip, and nothing lifts |
 | `SLOT_H` | 31.75 | Chosen: 1¼ in, how far the sash stays open |
 | `SLOT_W` | 220 | Chosen: the narrowest whose passage over the strip keeps `AREA_MIN` with margin |
 | `REACH` | 12 | Chosen: the mouth past the sash's outside face; leaves 58 mm before the storm frame |
@@ -118,8 +128,9 @@ holds it everywhere between the named ones.
 - One valid solid, 228 × 204 × 134 mm, every rounding applied; its passage one solid, sealed, open only at the mouth
   and the cuff's end; the transition's inside within its outside. At most `VOL_MAX`.
 - Stand-ins of the window, each with zero overlap: the sash closed onto the roof (and up to 3 mm short of the strip),
-  the stool strip (solid below, with `OAK_GAP` to spare in front), the sill at 3°, the storm window's frame. On a 6°
-  sill it still seats. At least 40 mm from the mouth to the storm frame.
+  the stool strip (solid below, with `OAK_GAP` to spare in front), the sill at 14°, the storm window's frame. On a
+  16° sill it still seats, the part over the strip lifting at most `LIFT_MAX`. At least 40 mm from the mouth to the
+  storm frame.
 - The bore's axis, measured from the built bore, passes through the slot's middle.
 - The cuff's bore is clear, nothing stands proud of the collar behind the bead, the bead is 101 mm, and at least 26 mm
   of tube.
@@ -143,4 +154,4 @@ was before `END_CHAMFER`: the floor's wall loops hung 68 to 70 mm along each end
 PETG, on its roof, 0.24 mm layers, five walls (every wall prints as solid perimeters), no brim, no supports.
 `slice.sh` sets `bridge_angle` to lay every bridge along x, across the ribs: left to choose, Bambu Studio bridged
 the floor's two end channels along their 68 mm length. Inside the hopper's point, the keel's arch closes as a short
-bridge, out of sight. The vent: 6.2 h, 166.7 g. The cuff coupon: 0.45 h, 16.9 g. The floors coupon: 1.0 h, 20.1 g.
+bridge, out of sight. The vent: 6.2 h, 169.0 g. The cuff coupon: 0.45 h, 16.9 g. The floors coupon: 1.1 h, 20.7 g.
