@@ -2,12 +2,12 @@
 # Time and grams for the window vent (or a coupon), and a Bambu Studio project to open and print.
 #   ./slice.sh                        # the vent, on its roof
 #   PART=coupon-cuff ./slice.sh       # the cuff alone
-#   PART=coupon-slot ./slice.sh       # a slice of the slot: the heel, the chute, the feet and the grate, before the vent
-# Build the STL first (build.py). 0.24 mm layers (LAYER=0.20 for finer): the roof is 3 of them and the heel 2
-# (build.py's SKIN and HEEL_T), and 45-degree faces print clean at 0.24 in PETG. PETG: it sits in sun and warm
+#   PART=coupon-slot ./slice.sh       # a slice of the slot: both floors, the chute, the feet and the grate; print it first
+# Build the STL first (build.py). 0.24 mm layers (LAYER=0.20 for finer): the roof and the floors are 3 of them
+# (build.py's SKIN and FLOOR_T), and 45-degree faces print clean at 0.24 in PETG. PETG: it sits in sun and warm
 # exhaust. Its walls are 0.84 mm, so five wall loops make them all perimeters. No brim: the roof puts 400 cm2 on the
 # plate.
-# No supports: build.py's checks keep every face at 45 degrees or steeper but the heel's flats, level ceilings 5.9 mm
+# No supports: build.py's checks keep every face at 45 degrees or steeper but the floors' flats, level ceilings 5.9 mm
 # wide, and the bead's taper. bridge_angle=180 lays every bridge along x, which is across each flat, from haunch to
 # haunch. Bridges go at 30 mm/s with the part fan at 100 % (PETG Basic's own: 50 mm/s, 50 %).
 # Arc fitting stays off: slice_check.py reads straight moves only.

@@ -919,10 +919,10 @@ def main():
     # Off the measured slope, the sash comes down level onto the roof and presses the vent onto the sill and the strip
     # until it can go no lower: the pose that leaves the sash lowest, found from the vent's own underside. On a
     # shallower sill the feet's tips at the mouth land first and it tips up outward onto the strip's front edge; on a
-    # steeper one the heel lands flat on the strip and the feet stand clear, and the sash may rock it outward about
+    # steeper one the floor lands flat on the strip and the feet stand clear, and the sash may rock it outward about
     # the strip's sash-side corner until they touch.
     low = [(q.y, q.z) for q in vent.tessellate(0.1)[0] if q.z < HEEL_Z + 1 and q.y > -OAK_D - 1]
-    low.append((-OAK_D, HEEL_Z))   # the heel over the strip's front edge: a flat face has no vertex there
+    low.append((-OAK_D, HEEL_Z))   # the floor over the strip's front edge: a flat face has no vertex there
 
     def posed(th, t):
         c, sn = math.cos(th), math.sin(th)
@@ -1105,7 +1105,8 @@ def main():
     # from the hopper's back face to the mouth. To print before the whole vent and to stand in the window: four
     # channels of both floors on their haunches and fins, the step, the chute, the feet and the grate.
     xc = RIB_X[COUPON_RIBS - 1] + RIB_T / 2
-    cut = box(-XR - 1, xc, Y_DB, 0, Z_CHUTE - 1, SLOT_H + 1).fuse(
+    # From the chute's own low edge: a millimetre lower took a 0.2 mm flake of the hopper's round with it.
+    cut = box(-XR - 1, xc, Y_DB, 0, Z_CHUTE, SLOT_H + 1).fuse(
         box(-XR - 1, xc, 0, MOUTH_Y + 1, -MOUTH_Y * TS - 1, SLOT_H + 1))
     slot_c = to_print(vent.common(cut))
     m_slot = export(rep, "slot coupon", slot_c, "coupon-slot", step=False)
