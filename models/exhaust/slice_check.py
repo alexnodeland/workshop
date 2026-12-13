@@ -11,6 +11,12 @@ checked:
   build's rib-to-rib span; or it is short (the keel's arch closes in lines of a few mm). Left to choose, the slicer
   bridged the two end channels of the floor over the stool strip along their 68 mm length (2026-12-12): slice.sh
   sets bridge_angle, and this holds it there.
+- Over air (the production slice): no extrusion but a bridge lies over air for long, read from the G-code itself: a
+  line is over air where nothing on the layer below lies within 0.4 mm of it. It may span the rib-to-rib distance
+  along x, as a bridge does (the sill floor's strips close their edges that way), or any way for SHORT; or lie in the
+  keel's arch or the bead's taper, which build.py already lets lean; or be the second layer, which overhangs the
+  first only by the elephant's-foot compensation. Before the end walls' chamfer, the floor's first layer hung three of
+  its wall loops over each end channel for 68 mm along y (the floors coupon showed the strands, 2026-12-12).
 - Supports (the critical-regions slice, optional): Bambu Studio's own idea of where a support is critical touches the
   part only where build.py already lets a face be flatter than 45 degrees: the keel's arch and the bead's taper. Its
   ordinary supports prop the floors' bridges whatever bridge_no_support says (+57 g, identical with and without), so
@@ -24,6 +30,8 @@ import sys
 import zipfile
 
 SHORT = 12.0  # mm: a bridge line this short may run any way
+CELL = 0.2    # mm: the grid the layers are drawn on, for the over-air check
+REACH = 2     # cells: a line is held up by plastic this near it on the layer below (0.4 mm, about a line's width)
 
 
 def transforms(model_xml):
@@ -66,6 +74,47 @@ def moves(zf):
             x, y = float(w.get("X", x)), float(w.get("Y", y))
             if t and float(w.get("E", 0)) > 0 and ("X" in w or "Y" in w):  # not the prime after a travel
                 yield t, z, x0, y0, x, y
+
+
+def over_air(ms, rot, exempt, span):
+    """Runs of non-bridge extrusion with nothing on the layer below within REACH cells. Returns the runs that break
+    the rule (feature, length, degrees off x, z, midpoint x, y), how many runs there were, and how many were allowed.
+    The second layer is not judged: it overhangs the first only by the elephant's-foot compensation."""
+    layers = {}
+    for t, z, x0, y0, x1, y1 in ms:
+        layers.setdefault(z, []).append((t, x0, y0, x1, y1))
+
+    def points(x0, y0, x1, y1, step):
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / step))
+        return [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n) for i in range(n + 1)]
+
+    bad, n_runs, held, below = [], 0, 0, None
+    for i, z in enumerate(sorted(layers)):
+        here = {(round(x / CELL), round(y / CELL)) for _t, *m in layers[z] for x, y in points(*m, CELL)}
+        if i >= 2:
+            near = {(a + da, c + dc) for a, c in below for da in range(-REACH, REACH + 1)
+                    for dc in range(-REACH, REACH + 1)}
+            for t, x0, y0, x1, y1 in layers[z]:
+                if t == "Bridge":
+                    continue
+                run = []
+                for x, y in points(x0, y0, x1, y1, 0.5) + [(None, None)]:
+                    if x is not None and (round(x / CELL), round(y / CELL)) not in near and not exempt(x, y, z):
+                        run.append((x, y))
+                        continue
+                    if len(run) > 1:
+                        dx, dy = run[-1][0] - run[0][0], run[-1][1] - run[0][1]
+                        ln = math.hypot(dx, dy)
+                        off = math.degrees(math.acos(min(1.0, abs(dx * rot[0][0] + dy * rot[1][0]) / ln)))
+                        if ln >= 5.0:
+                            n_runs += 1
+                            if ln <= SHORT or (off <= 5.0 and ln <= span):
+                                held += 1
+                            else:
+                                bad.append((t, ln, off, z, (run[0][0] + run[-1][0]) / 2, (run[0][1] + run[-1][1]) / 2))
+                    run = []
+        below = here
+    return bad, n_runs, held
 
 
 def load(slice_dir):
@@ -131,18 +180,28 @@ def main():
         not long_off, "%d bridge lines; %d long and off x" % (n, len(long_off)) + "".join(
             " (%.0f mm, %.0f deg, at %.0f, %.0f, %.0f)" % (ln, off, *q) for ln, off, q in long_off[:3]))
 
+    k, b = s["keel"], s["bead"]
+
+    def exempt(q):
+        """Where build.py lets a face lean past 45 degrees: the keel's arch and the bead's taper (installed frame)."""
+        x, y, z = q
+        if k["x"][0] < x < k["x"][1] and k["y"][0] < y < k["y"][1] and z < k["z_max"]:
+            return "keel"
+        u, w = (x + z) / math.sqrt(2), ((x - z) - b["c_ax"]) / math.sqrt(2)
+        if b["u"][0] - 1.5 < u < b["u"][1] + 1.5 and b["r"][0] - 1.5 < math.hypot(w, y - b["y_c"]) < b["r"][1] + 1.5:
+            return "bead"
+        return None
+
+    span = s["bridge"] + 1.0
+    bad, n_runs, held = over_air(ms, rot, lambda x, y, z: exempt(installed(tp, x, y, z)), span)
+    say("slice: nothing but a bridge lies over air, but along x for at most the rib-to-rib %.1f mm, or for %.0f mm any "
+        "way, or in the keel's arch or the bead's taper" % (span, SHORT), not bad,
+        "%d runs over air, %d of them allowed" % (n_runs, held) + "".join(
+            " (%s, %.0f mm, %.0f deg off x, at %.0f, %.0f, %.0f)" % (f, ln, off, *installed(tp, mx, my, z))
+            for f, ln, off, z, mx, my in sorted(bad, reverse=True, key=lambda r: r[1])[:3]))
+
     if crit:
         ms, tp = read(crit, "critical supports")
-        k, b = s["keel"], s["bead"]
-
-        def exempt(q):
-            x, y, z = q
-            if k["x"][0] < x < k["x"][1] and k["y"][0] < y < k["y"][1] and z < k["z_max"]:
-                return "keel"
-            u, w = (x + z) / math.sqrt(2), ((x - z) - b["c_ax"]) / math.sqrt(2)
-            if b["u"][0] - 1.5 < u < b["u"][1] + 1.5 and b["r"][0] - 1.5 < math.hypot(w, y - b["y_c"]) < b["r"][1] + 1.5:
-                return "bead"
-            return None
 
         hits, where = {"keel": 0, "bead": 0}, []
         for t, z, _x0, _y0, x1, y1 in ms:

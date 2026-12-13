@@ -56,7 +56,11 @@ B_LEN = 20.0                          # the hopper's rectangular outlet becomes 
 DROP_HALF_Y = 35.0                    # the outlet's half-depth
 TUBE_L = 30.0                         # straight tube from the transition to the cuff's end (>= CLAMP_L + BEAD_L)
 R_MOUTH, R_FRONT = 6.0, 20.0          # plan corners: at the mouth, and room-side
-R_EDGE, R_EDGE_IN = 2.5, 1.7          # edges that print on top, rounded outside and in (the wall stays ~0.7 thick)
+R_EDGE = 2.5                          # edges that print on top, rounded outside
+# Where a floor meets an end wall inside, a 45-degree chamfer, not a round: the floor's first layer lays its wall
+# loops along the end wall, three of them inboard of the wall's 0.84, and the top of a round is too flat to carry
+# them. On the round they hung over the end channels for their 68 mm (the floors coupon, 2026-12-12).
+END_CHAMFER = env("END_CHAMFER", 2.5)
 R_HOP = 16.0                          # the hopper's edges, rounded (inside, less its wall), but for:
 R_KEEL = 8.0                          # its point: inside, the round is a ceiling as it prints, ~10 mm across, bridged
 R_FL = 16.0                           # its front edge on the outlet's side: the transition starts this far inside
@@ -412,6 +416,20 @@ def round_edges(shape, r, pick):
         return shape, 0
 
 
+def chamfer_edges(shape, d, pick):
+    """Chamfer the edges pick(edge, faces) chooses by d on both faces: on a right-angled edge, a 45-degree face. Returns
+    the shape and how many edges were chamfered (0 if the chamfer failed: the build reports it)."""
+    edges = [e for e in shape.Edges if len(shape.ancestorsOfType(e, Part.Face)) == 2
+             and pick(e, shape.ancestorsOfType(e, Part.Face))]
+    if not edges:
+        return shape, 0
+    try:
+        s = shape.makeChamfer(d, edges)
+        return (s, len(edges)) if s.isValid() and len(s.Solids) == 1 else (shape, 0)
+    except Exception:
+        return shape, 0
+
+
 def fillet_mixed(shape, kind, tries):
     """Fillet the edges kind(edge, faces) names (None: leave it), each at its kind's radius, all in one operation;
     tries is a list of {kind: radius} taken in order until one gives a valid solid no bigger than before. Returns the
@@ -515,8 +533,14 @@ def passage(used):
     inner_plan = outline(WALL)
     mouth = box(-XR + R_MOUTH, XR - R_MOUTH, MOUTH_Y - WALL - 1, MOUTH_Y + 2, -400, 400)
     slot = yz_prism(slot_profile(True), -XR + WALL, XR - WALL).common(inner_plan.fuse(mouth))
-    slot, rounded["slot inside"] = round_edges(slot, R_EDGE_IN, lambda e, fs: bottom_to_side(
+    chamfered, rounded["slot inside"] = chamfer_edges(slot, END_CHAMFER, lambda e, fs: bottom_to_side(
         e, fs, lambda e: e.BoundBox.YMax > Y_DB + WALL + 0.01 and e.BoundBox.YMax < MOUTH_Y - R_MOUTH + 0.01))
+    # Kept to the straight end walls. The chamfer runs on round the mouth's plan corners, where the wall faces down the
+    # sill's slope and the chamfer leans flatter than 45 degrees by about half the slope (43.5 at 3 degrees), and ends
+    # in a ridge. The loops it carries hang only along the straight walls; round the corner they span a few mm.
+    gusset = slot.cut(chamfered).common(box(-400, 400, -400, MOUTH_Y - R_MOUTH, -400, 400))
+    slot = slot.cut(gusset)
+    rounded["slot inside"] *= int(slot.isValid() and len(slot.Solids) == 1 and gusset.Volume > 0)
     sec = hopper_section(True)
     # The hopper's inside: built as the outside is, from the section moved in by its walls, and rounded by the
     # outside's radii less the wall, so every round keeps the wall's thickness (an offset of the outside fails).
@@ -620,9 +644,10 @@ def from_print(p, zmax):
 
 
 def is_bridge(q):
-    """An installed point on a floor's inside (or its rounded edge at an end wall), in the slot, over the strip, or
-    through the hopper's back wall: there the floor is a bridge from rib to rib as it prints."""
-    return Y_DB - FUN_T - 0.5 < q.y < MOUTH_Y + 0.5 and abs(q.x) < XR and q.z < floor_in(q.y) + R_EDGE_IN + 0.05
+    """An installed point on a floor's inside, in the slot, over the strip, or through the hopper's back wall: there the
+    floor is a bridge from rib to rib as it prints. Not its chamfer at an end wall, which stands at 45 degrees and
+    answers to the overhang check like any other face."""
+    return Y_DB - FUN_T - 0.5 < q.y < MOUTH_Y + 0.5 and abs(q.x) < XR and q.z < floor_in(q.y) + 0.05
 
 
 KEEL_IN = R_KEEL - FUN_T              # the keel's round inside
@@ -933,7 +958,8 @@ def main():
     slicer = {"zmax": round(zmax, 3), "bed": [round(v, 2) for v in (min(xs), max(xs), min(ys), max(ys))],
               "keel": {"x": [APEX[0] - KEEL_END, APEX[0] + KEEL_END], "y": [Y_DF, Y_DB],
                        "z_max": APEX[1] + (FUN_T + KEEL_IN) * S2 + 2},
-              "bead": {"c_ax": C_AX, "y_c": Y_C, "u": [U_F + BEAD_L, U_F + BEAD_L + BEAD_TAPER], "r": [R_O, R_B]}}
+              "bead": {"c_ax": C_AX, "y_c": Y_C, "u": [U_F + BEAD_L, U_F + BEAD_L + BEAD_TAPER], "r": [R_O, R_B]},
+              "bridge": round(BRIDGE, 2)}
 
     cut = cyl(R_B + 5, U_F - 1, U_F + COUPON_L)
     coupon = vent.common(cut)

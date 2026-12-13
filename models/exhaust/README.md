@@ -17,7 +17,8 @@ comes out of the window between prints.
 | `out/window-vent.stl` | The vent on its roof, as it prints |
 | `out/window-vent.step`, `out/window-vent-installed.step` | The same, as it prints and as it sits in the window |
 | `out/coupon-cuff.stl` | The cuff's last 20 mm, standing upright: the bead and the clamp's band, to try a duct on. Optional: the cuff's collar and bead are the sizes a printed collar already holding this duct has |
-| `out/window-vent.3mf`, `out/coupon-cuff.3mf` | Each sliced for the X2D in PETG (`slice.sh`) |
+| `out/coupon-floors.stl` | The slot from its left end to the second rib, on its roof: the floors' bridges, the end wall's chamfer and the grate, to print before the vent |
+| `out/window-vent.3mf`, `out/coupon-cuff.3mf`, `out/coupon-floors.3mf` | Each sliced for the X2D in PETG (`slice.sh`) |
 
 ### Version 3, and why
 
@@ -107,6 +108,7 @@ holds it everywhere between the named ones.
 | `WALL`, `FUN_T`, `SKIN` | 0.84, 0.84, 0.72 | Two lines for walls that stand up as it prints and for the hopper's sloping walls; three 0.24 mm layers for the roof and floors |
 | `COLLAR_WALL` | 1.6 | Under a hose clamp |
 | `RIB_T`, `BRIDGE_MAX` | 0.84, 25 | Ribs as many as keep each floor's bridge under 25 mm: eight, 23.5 mm apart |
+| `END_CHAMFER` | 2.5 | Where a floor meets an end wall inside, along the straight walls: a 45° chamfer under the floor's first layer, which lays three of its wall loops inboard of the wall (1.3 mm) |
 | `R_HOP`, `R_KEEL`, `R_FL` | 16, 8, 16 | The hopper's edges. The keel can't be rounder: inside, as it prints, its round (8 less the wall) is a ceiling, and the part of it flatter than 45° is 1.4 times that radius across, 9.9 mm, which bridges |
 | `GAP_MAX` | 5.0 | A house mouse passes about 6 mm |
 | `VOL_MAX` | 153 cm³ | About 170 g of PETG |
@@ -128,8 +130,11 @@ holds it everywhere between the named ones.
   in mid-air; no downward ridge hangs; the outlet's lip climbs at 33° or more. It fits the X2D and stands on its roof.
 - Each STL is one watertight body.
 
-`slice.sh` then reads the slicer's own G-code back (`slice_check.py`): every bridge runs across the ribs, and with
-supports on in critical regions only, the slicer's supports touch nothing but the keel's arch and the bead's taper.
+`slice.sh` then reads the slicer's own G-code back (`slice_check.py`): every bridge runs across the ribs; nothing
+but a bridge lies over air (nothing on the layer below within 0.4 mm) except along x for the rib-to-rib span, for
+12 mm any way, or in the keel's arch or the bead's taper; and with supports on in critical regions only, the
+slicer's supports touch nothing but the keel's arch and the bead's taper. The over-air check fails on the vent as it
+was before `END_CHAMFER`: the floor's wall loops hung 68 to 70 mm along each end wall.
 
 `SILL_DEPTH=85` and `SLOT_H=26` each make a check fail: the turning room and the air.
 
@@ -138,4 +143,4 @@ supports on in critical regions only, the slicer's supports touch nothing but th
 PETG, on its roof, 0.24 mm layers, five walls (every wall prints as solid perimeters), no brim, no supports.
 `slice.sh` sets `bridge_angle` to lay every bridge along x, across the ribs: left to choose, Bambu Studio bridged
 the floor's two end channels along their 68 mm length. Inside the hopper's point, the keel's arch closes as a short
-bridge, out of sight. The vent: 5.9 h, 166 g. The coupon: 0.45 h, 16.9 g.
+bridge, out of sight. The vent: 6.2 h, 166.7 g. The cuff coupon: 0.45 h, 16.9 g. The floors coupon: 1.0 h, 20.1 g.

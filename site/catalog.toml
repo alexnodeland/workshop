@@ -866,6 +866,15 @@ report = { file = "models/exhaust/out/report.json", match = "^cuff coupon" }
 stl = "models/exhaust/out/coupon-cuff.stl"
 note = "We didn't print it: the cuff's sizes match a printed collar that already holds this duct."
 
+[[models.coupons]]
+id = "floors-coupon"
+title = "Floors coupon"
+purpose = "The slot's left end to its second rib, on its roof: the floors' bridges, the end wall and the grate, before the whole vent."
+files = ["models/exhaust/out/coupon-floors.stl", "models/exhaust/out/coupon-floors.3mf"]
+report = { file = "models/exhaust/out/report.json", match = "^floors coupon" }
+stl = "models/exhaust/out/coupon-floors.stl"
+note = "We printed it in PETG: the floors closed and held, and the grate printed clean. Strands along one channel were the floor's wall loops hanging off the cut face, which led to the end walls' chamfer and the slice's over-air check. It also showed the sill is steeper than we had it."
+
 # ------------------------------------------------------------------------------------------------------- credits --
 # Every name here appears in NOTICE (the site test checks it).
 
