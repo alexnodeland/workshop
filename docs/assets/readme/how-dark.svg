@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="830" viewBox="0 0 760 830" role="img" aria-labelledby="title desc">
 <title id="title">How the plugin fits together</title>
-<desc id="desc">You ask Claude Code, which has the plugin's 19 skills, and approve each send. Its shell commands pass the print guard, which reads each one, on their way to the shell: FreeCAD builds, Blender renders, Bambu Studio's command-line slicer and the helper scripts. Four MCP servers drive their apps: freecad drives FreeCAD, blender drives Blender, cadcraft a headless CADCraft session, and bambu-studio drives Bambu Studio's own window, which sends a job to your printer over its own channel.</desc>
+<desc id="desc">You ask Claude Code, which has the plugin's 22 skills, and approve each send. Its shell commands pass the print guard, which reads each one, on their way to the shell: FreeCAD builds, Blender renders, Bambu Studio's command-line slicer and the helper scripts. Four MCP servers drive their apps: freecad drives FreeCAD, blender drives Blender, cadcraft a headless CADCraft session, and bambu-studio drives Bambu Studio's own window, which sends a job to your printer over its own channel.</desc>
 <style>.flow{stroke-dasharray:2 9;stroke-linecap:round;animation:flow 1.1s linear infinite}@keyframes flow{from{stroke-dashoffset:11}to{stroke-dashoffset:0}}@media (prefers-reduced-motion: reduce){.flow{animation:none}.motion{display:none}}</style>
 <defs>
   <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#93A2AD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
@@ -15,7 +15,7 @@
 <rect x="150" y="150" width="460" height="96" rx="16" fill="#16202A" stroke="#D7E0E6" stroke-width="2"/>
 <rect x="150" y="150" width="460" height="96" rx="16" fill="none" stroke="#F0874F" stroke-width="3" opacity="0" class="motion"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.14;0.17;0.32;0.35;1"/></rect>
 <text x="380" y="192" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#D7E0E6" text-anchor="middle">Claude Code</text>
-<text x="380" y="224" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#93A2AD" text-anchor="middle">with the plugin's 19 skills</text>
+<text x="380" y="224" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#93A2AD" text-anchor="middle">with the plugin's 22 skills</text>
 <line class="flow" x1="205" y1="246" x2="205" y2="292" stroke="#93A2AD" stroke-width="2.5" marker-end="url(#arr)"/>
 <polygon points="70,330 94,296 316,296 340,330 316,364 94,364" fill="#3A2A22" stroke="#F0874F" stroke-width="2"/>
 <text x="205" y="326" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#F0874F" text-anchor="middle">print guard</text>

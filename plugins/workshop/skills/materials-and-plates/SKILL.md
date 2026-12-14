@@ -74,4 +74,5 @@ Wet filament pops and hisses at the nozzle, strings, prints rough and weak, and 
 1. The plate fitted, by name.
 2. The material and its preset, matching the slot it will feed from (`ams-and-colour`).
 3. The nozzle size fitted.
-4. Whether the spool is dry enough, and has enough for the job's grams.
+4. Whether the spool is dry enough, and has enough for the job's grams: the inventory knows what's on the shelf
+   and how much is left (`inventory`).

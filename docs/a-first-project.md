@@ -22,6 +22,7 @@ rod-stand/
   out/            generated: STL and STEP per part, the test plate, slices, presets, report.json
   ref/            sources: datasheets, photos, links to models it follows (a download stays in scratch)
   local/          private captures, such as photos of your printer: never published
+  needs.toml      what it takes to make: filament grams, hardware, tools, checked against your inventory
   README.md
 ```
 

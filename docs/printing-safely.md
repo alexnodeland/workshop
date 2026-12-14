@@ -44,7 +44,8 @@ The `print-a-plate` skill runs the steps in order, and stops for the person:
 3. `bambu_slice`, and a look at its screenshot.
 4. `bambu_preview`, which opens Bambu Studio's Send print job dialog and reads it.
 5. A read-back, in one short message: printer, plate, time, grams, filaments and slots, and every notice the dialog
-   shows, word for word. Then the question: is the bed clear, and shall I send it?
+   shows, word for word. If you keep an inventory, whether the spool holds the job's grams. Then the question: is the
+   bed clear, and shall I send it?
 6. Wait for a yes to this print, and a yes that the bed is clear.
 
 The skill never calls `bambu_send` while the printer is printing, not even as a test that would be refused: an

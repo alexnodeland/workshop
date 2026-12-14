@@ -2,7 +2,7 @@
 
 One public repository (MIT) for making things:
 
-- the **workshop plugin** and the Claude Code plugin marketplace it ships in, for 3D modeling and printing (19 skills, four MCP servers and a print guard);
+- the **workshop plugin** and the Claude Code plugin marketplace it ships in, for 3D modeling and printing (22 skills, four MCP servers and a print guard);
 - a **library of 3D models** we print: organizers, storage, holders, baseplates and printer parts, each built by a script that checks it;
 - the **standards** those models follow;
 - the **website** made from them (workshop.alexnodeland.com).

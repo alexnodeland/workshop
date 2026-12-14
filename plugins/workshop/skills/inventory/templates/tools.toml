@@ -1,0 +1,29 @@
+# Tools on hand: hand and measuring tools, the printer's spare parts (nozzles, plates), anything a project needs to
+# have rather than use up. One [[item]] each. An example: replace every entry with your own.
+# The format: skills/inventory/references/format.md.
+#
+# The printer itself and its fitted plate belong to the machine's config, not here; spares and extras do.
+
+[[item]]
+id = "calipers"
+kind = "calipers"
+name = "Digital calipers"
+size = "150 mm"
+qty = 1
+where = "bench"
+
+[[item]]
+id = "soldering-iron"
+kind = "soldering-iron"
+name = "Soldering iron, with heat-set insert tips"
+qty = 1
+where = "bench"
+notes = "the M3 insert tip is in the box"
+
+[[item]]
+id = "nozzle-0-6"
+kind = "nozzle"
+name = "Spare hotend"
+size = "0.6 mm hardened steel"
+qty = 1
+where = "printer drawer"

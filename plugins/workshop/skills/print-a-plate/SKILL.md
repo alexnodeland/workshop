@@ -44,6 +44,11 @@ that the bed is clear. Nothing else stands in for either.
 
    Use the printer's real name from the dialog. Say any `notices` word for word. If the numbers differ from
    the CLI's by more than a minute or two or a few tenths of a gram, say so (`keep-project-settings`).
+   If the workshop keeps an inventory (`inventory`), check the spool covers the job:
+   `inventory.py filament --material PLA --grams 56.5 --colour white`. A spool short of the grams plus its margin
+   goes in the read-back: running out pauses the print unless another slot holds a matching spool. The dialog's
+   grams are the whole job's; with two filaments, check each spool against its own grams from the slice's
+   `result.json` (`bambu-cli-slicing`), and take each off its own spool after.
 7. **Wait for the go.** It must be a yes to this print, and a yes that the bed is clear. A go for an earlier
    plate doesn't carry over. "Looks good" about the numbers isn't a go; ask. If they want a change:
    `bambu_cancel`, change it, then slice and preview again.
@@ -74,7 +79,8 @@ that the bed is clear. Nothing else stands in for either.
      again from step 5, with a new go.
    - The person declined Claude Code's prompt, or (from the shell) the Mac dialog: stop and ask.
 10. **Confirm it started.** `bambu_status`: state `printing` or `preparing`, the right job, a layer count
-    (`0/254`), a stage such as "Homing toolhead", and the finish time. Tell the person.
+    (`0/254`), a stage such as "Homing toolhead", and the finish time. Tell the person. When it finishes, take
+    the dialog's grams off the spool in the inventory: `inventory.py used <spool-id> <grams>` (`inventory`).
 11. **Watch the first layers:** `watch-a-print`.
 
 ## Rules

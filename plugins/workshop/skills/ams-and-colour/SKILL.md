@@ -24,7 +24,8 @@ Real cases:
    shows each slot's material and colour swatch. The parsed status has no AMS fields, so read the picture,
    and ask the person when a swatch is ambiguous (white and natural, two greys). Never rely on a remembered
    layout: spools move. Until the tools read slot colours (coming to bambu-studio-mcp), the screenshot is the
-   only source.
+   only source. The inventory (`inventory`) says what each spool is and how much is left on it; only the printer
+   says which slot it's in.
 2. **Decide the slot for each filament,** and say it: "white PLA from A2".
 3. **Set the project's colour to the loaded colour.** Use the same hex for the same colour every time:
    `#FFFFFF` for white, `#000000` for black. When two loaded colours are close, pick a hex clearly nearer the

@@ -1,7 +1,7 @@
 # Helper scripts
 
-The plugin carries six Python scripts the skills run, in
-[`plugins/workshop/scripts/`](../plugins/workshop/scripts/). Four use the standard library only, and run with
+The plugin carries seven Python scripts the skills run, in
+[`plugins/workshop/scripts/`](../plugins/workshop/scripts/). Five use the standard library only, and run with
 `python3 -I`, which keeps out the working directory, `PYTHON*` environment variables and your user site-packages; two
 of `measure_model.py`'s outputs need matplotlib or Pillow, which uv fetches for the run. `quick_render.py` and
 `prep_scan.py` run inside Blender. Inside Claude Code the skills call them as `"${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"`. The `maker-project`
@@ -15,6 +15,7 @@ skill copies the two preset scripts into each project, so its `slice.sh` runs wi
 | [`measure_model.py`](#measure_modelpy) | Reads someone else's 3MF (title, designer, licence, description), takes its parts out as STLs, and measures them: height maps, pockets, sections | `remix-a-model` |
 | [`quick_render.py`](#quick_renderpy) | Quick grey Blender renders of STLs: iso, top, underside, close-ups | `remix-a-model`, `print-a-museum-scan` |
 | [`prep_scan.py`](#prep_scanpy) | Turns a downloaded 3D scan into a printable STL in Blender: one closed solid at a chosen height, a flat base, a report | `print-a-museum-scan` |
+| [`inventory.py`](#inventorypy) | Checks the inventory's files, looks things up, says whether a job prints from one spool on hand, checks a project's needs, keeps the shopping list | `inventory`, `shopping-list`, `projects-from-stock`, `print-a-plate`, `doctor` |
 
 The same folder holds the four servers' launchers, `run-*.sh`, and `mcp-supervisor.mjs`, which runs the `bambu-studio`
 server so that it can be restarted in place; [Servers](servers.md) describes them.
@@ -181,8 +182,9 @@ blender -b --python-exit-code 1 -P "$B" -- 00-part.stl --close 20,10,40         
 `tests/test_presets.py` and `tests/test_update.py` cover the preset and update scripts, `tests/test_measure_model.py`
 the measuring and rendering scripts (on a small 3MF it builds, with the plots and the contact sheet only where
 matplotlib or Pillow is installed), `tests/test_templates.py` the `freecad-build` template's STEP pin, and
-`tests/test_plugin_scripts.py` the launchers and the print guard, and `tests/test_supervisor.py` the supervisor, run
-by Node with a fake MCP server (`tests/fake_mcp_server.py`) under it. `make test` runs them.
+`tests/test_plugin_scripts.py` the launchers and the print guard, `tests/test_supervisor.py` the supervisor, run
+by Node with a fake MCP server (`tests/fake_mcp_server.py`) under it, `tests/test_prep_scan.py` the scan preparer and
+`tests/test_inventory.py` the inventory, on made-up stock in a temporary folder. `make test` runs them.
 
 ## `prep_scan.py`
 
@@ -211,3 +213,33 @@ blender -b --python-exit-code 1 -P "$S" -- scan.ply --scale 1000 --triangles 300
 
 On a test dome with an open underside and a speck beside it, it drops the speck, fills the underside and reports
 its volume within 1 % of a hemisphere's. The tests run it in Blender when Blender is installed.
+
+## `inventory.py`
+
+The workshop's stock and shopping list, in TOML files outside every repository: `$WORKSHOP_INVENTORY`, else
+`${XDG_CONFIG_HOME:-~/.config}/workshop/inventory/`, else `--dir`. Standard library only; it needs Python 3.11 or
+newer, for `tomllib`. The format is the `inventory` skill's `references/format.md`.
+
+```sh
+I=plugins/workshop/scripts/inventory.py
+python3 -I "$I" init                                   # copy the templates into a new folder; never overwrites
+python3 -I "$I" check                                  # problems (exit 1), then notes: low, stale, to check
+python3 -I "$I" list hardware --match magnet           # by file, by words
+python3 -I "$I" filament --material PETG --grams 150   # exit 0 if one spool covers it with a margin, else 2
+python3 -I "$I" needs ../my-project/needs.toml         # exit 0 if everything is on hand, else 2
+python3 -I "$I" shopping                               # by priority, totals, the month's budget
+python3 -I "$I" want --name "Reusable spool" --why "for the refill" --priority now --price 6 --append
+python3 -I "$I" used petg-grey 150                     # a finished print's grams off a spool
+```
+
+- **Checks** every file against the format: unknown tables and fields (so a typo is caught), required fields, the
+  allowed values, dates, ids unique across the files. Notes, not problems: an item at its `low_at`, grams that are
+  only an estimate and more than 30 days old, a spool whose grams aren't known yet, entries still marked
+  `to_check`.
+- **The filament verdict** asks of each spool of the material whether it holds the job plus a margin: the larger of
+  10 g and 10 % for a weighed or label reading, of 20 g and 25 % for an AMS estimate, subtracted figure or guess. A
+  refill also needs a free reusable spool, and when there's none it names the spools that free up.
+- **Writes** only by editing the text in place, so comments stay: `want --append` adds an entry to the end of
+  `shopping.toml`, and `used` rewrites one spool's `left_g`, `left_how` and `as_of`. Each re-reads the file after
+  and leaves it unchanged on a mistake. It refuses to write inside a git repository: a workshop's repository may be
+  public, and what someone owns is theirs.

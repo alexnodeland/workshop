@@ -1,0 +1,21 @@
+# Other materials on hand: wood, sheet, rod, foam, fabric. One [[item]] each, with a size a design can use.
+# An example: replace every entry with your own. The format: skills/inventory/references/format.md.
+
+[[item]]
+id = "acrylic-3mm"
+kind = "sheet"
+name = "Clear acrylic sheet"
+size = "300 x 200 x 3 mm"
+qty = 2
+unit = "sheets"
+where = "under the bench"
+
+[[item]]
+id = "steel-rod-5mm"
+kind = "rod"
+name = "Steel rod"
+size = "5 mm"
+qty = 1
+unit = "m"
+qty_how = "guess"
+where = "under the bench"

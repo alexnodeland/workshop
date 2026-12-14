@@ -1,0 +1,19 @@
+# What a project needs to be made: one [[need]] each. Kept in the project's own folder, beside its README.
+# Check it against the stock:  python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/inventory.py" needs needs.toml
+# The format: skills/inventory/references/format.md.
+
+project = "shelf-bracket"
+
+[[need]]
+filament = "PETG"             # the slicer's filament type
+grams = 120                   # the whole job, from the slice; it must print from one spool
+why = "the bracket, two copies on one plate"
+
+[[need]]
+kind = "insert"
+size = "M4 x 5"
+qty = 4
+
+[[need]]
+item = "calipers"             # or name one item by its id
+why = "to check the wall it screws to"

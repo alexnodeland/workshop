@@ -17,6 +17,7 @@ One folder per thing being made. Plain files, rebuilt from code: anyone can dele
   render/         render.py and the PNGs it makes (render-and-review)
   out/            generated: STL and STEP per part, test-plate/, slice/, presets/, report.json
   ref/            sources: datasheets, measured photos, links to the models it follows
+  needs.toml      what it takes to make: filament grams, hardware, supplies, tools (projects-from-stock)
   local/          private captures: photos of the printer, the bed, people's things
   README.md
 ```
@@ -42,6 +43,8 @@ One folder per thing being made. Plain files, rebuilt from code: anyone can dele
 5. **Write `slice.sh`** from `references/slice-sh.md`, run it, and put the numbers in the README.
 6. **Print the test plate** (`print-a-plate`), get the person's report on each coupon, tune the parameters,
    rebuild, and only then print the real parts.
+7. **Check the stock** before printing the real parts: `needs.toml` against the inventory
+   (`projects-from-stock`). What's missing goes on the shopping list (`shopping-list`).
 
 ## Coupons first
 

@@ -57,6 +57,8 @@ two of those copies disagree (the stacking fit, the bed temperature). Instead:
   plates and AMS, the camera host, Keychain item names, the scrub's private words file).
 - `config/profiles/*.toml`: printing profiles, for example our X2D with PLA on Textured PEI (210/215 °C, the bed at
   65 °C); a machine's config names the one it uses, and `slice.sh` and the skills read it.
+- `~/.config/workshop/inventory/`: the workshop's stock and shopping list, from templates in the `inventory` skill
+  ([the inventory](inventory.md), decided 2026-12-13).
 - The plugin's `userConfig` stays for what launches its servers.
 
 ## The portal (Astro + Starlight)

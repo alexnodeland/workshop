@@ -7,7 +7,7 @@
   <a href="https://github.com/alexnodeland/workshop/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/alexnodeland/workshop/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/alexnodeland/workshop?color=0A6F9A"></a>
   <a href="plugins/workshop/.claude-plugin/plugin.json"><img alt="Plugin version" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Falexnodeland%2Fworkshop%2Fmain%2Fplugins%2Fworkshop%2F.claude-plugin%2Fplugin.json&query=%24.version&prefix=v&label=plugin&color=0A6F9A"></a>
-  <a href="docs/skills.md"><img alt="Skills: 19" src="https://img.shields.io/badge/skills-19-0A6F9A"></a>
+  <a href="docs/skills.md"><img alt="Skills: 22" src="https://img.shields.io/badge/skills-22-0A6F9A"></a>
   <a href="docs/servers.md"><img alt="MCP servers: 4" src="https://img.shields.io/badge/MCP%20servers-4-0A6F9A"></a>
   <a href="https://www.conventionalcommits.org"><img alt="Conventional Commits" src="https://img.shields.io/badge/commits-conventional-FE5196?logo=conventionalcommits&logoColor=white"></a>
 </p>
@@ -64,7 +64,7 @@ Then ask for something to make. "Let's make a holder for a 22 mm rod" starts a p
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/how-dark.svg">
-  <img alt="You ask Claude Code, which has the plugin's 19 skills, and approve each send. Its shell commands pass the print guard on their way to the shell: FreeCAD builds, Blender renders, Bambu Studio's command-line slicer and the helper scripts. Four MCP servers drive their apps: freecad drives FreeCAD, blender drives Blender, cadcraft a headless CADCraft session, and bambu-studio drives Bambu Studio's own window, which sends a job to your printer over its own channel." src="docs/assets/readme/how-light.svg" width="760">
+  <img alt="You ask Claude Code, which has the plugin's 22 skills, and approve each send. Its shell commands pass the print guard on their way to the shell: FreeCAD builds, Blender renders, Bambu Studio's command-line slicer and the helper scripts. Four MCP servers drive their apps: freecad drives FreeCAD, blender drives Blender, cadcraft a headless CADCraft session, and bambu-studio drives Bambu Studio's own window, which sends a job to your printer over its own channel." src="docs/assets/readme/how-light.svg" width="760">
 </picture>
 
 You work in Claude Code. The skills tell it how to do each step well: which checks a build needs, which settings to slice with, what to read back before a print. Most of the work runs in the shell: FreeCAD builds and Blender renders, headless, and Bambu Studio's command-line slicer. The plugin's hook reads every shell command first, and refuses one that would send a print without your confirmation. The four MCP servers drive the apps themselves. The bambu-studio server works through Bambu Studio's own window, so a job goes to the printer the way it does when you click Send.
@@ -119,6 +119,9 @@ The preview refuses with `PRINTER_BUSY` while a print is printing, preparing or 
 | | `print-a-museum-scan` | A museum's open-access scan of a sculpture or artefact: its licence, a scratch download, one closed solid with a flat base at your size, sliced with supports |
 | Run | `maker-project` | A project as a plain folder that rebuilds from code, coupons first |
 | | `doctor` | The whole setup checked: apps, permissions, servers, options |
+| | `inventory` | What's on hand (filament with grams left, hardware, finishing supplies, tools, materials) in your own TOML files, outside every repository |
+| | `shopping-list` | What to buy, why, for which project and how soon, against a light monthly budget; it never buys anything |
+| | `projects-from-stock` | A project's needs checked against the stock, projects that use what's on hand, and what blocks the rest |
 
 [Skills](docs/skills.md) says when each one starts, what it produces, and which servers and scripts it uses.
 
@@ -130,8 +133,10 @@ The preview refuses with `PRINTER_BUSY` while a print is printing, preparing or 
 - **`bambu_studio_mcp_update.py`** tells whether the running bambu-studio server is behind the newest release, fetches it, and restarts the server onto it without a reconnect.
 - **`measure_model.py`** reads someone else's 3MF (title, designer, licence, description), takes its parts out as STLs, and measures them: height maps, pockets, sections.
 - **`quick_render.py`** renders STLs in Blender for a quick look: iso, top, underside, close-ups.
+- **`prep_scan.py`** turns a downloaded 3D scan into a printable STL in Blender: one closed solid at a chosen height, with a flat base.
+- **`inventory.py`** checks your inventory files, looks things up, says whether a job's grams print from one spool on hand, checks a project's needs, and keeps the shopping list.
 
-They're standard-library Python, run with `python3 -I`, except two of `measure_model.py`'s outputs (plots with matplotlib, a contact sheet with Pillow, fetched by uv) and `quick_render.py`, which runs in Blender. [Helper scripts](docs/helper-scripts.md) has their usage.
+They're standard-library Python, run with `python3 -I`, except two of `measure_model.py`'s outputs (plots with matplotlib, a contact sheet with Pillow, fetched by uv) and `quick_render.py` and `prep_scan.py`, which run in Blender. `inventory.py` needs Python 3.11 or newer. [Helper scripts](docs/helper-scripts.md) has their usage.
 
 ## ⚙️ Options
 
@@ -215,11 +220,11 @@ claude --plugin-dir plugins/workshop   # load your working copy into a session
 [`docs/`](docs/README.md) is written to be read on GitHub:
 
 - 🚀 [Getting started](docs/getting-started.md): install, what each server needs, the options, the doctor.
-- 🧰 [Skills](docs/skills.md): all nineteen, when each starts, what it makes, what it uses.
+- 🧰 [Skills](docs/skills.md): all twenty-two, when each starts, what it makes, what it uses.
 - 🔌 [Servers](docs/servers.md): the four MCP servers, their tools, pins and updates.
 - 🛡️ [Printing safely](docs/printing-safely.md): every check between a request and a running print.
 - 🧱 [A first project](docs/a-first-project.md): from an idea to a printed part, step by step.
-- 🛠️ [Helper scripts](docs/helper-scripts.md): presets for the command-line slicer, the update check, and measuring someone else's model.
+- 🛠️ [Helper scripts](docs/helper-scripts.md): presets for the command-line slicer, the update check, measuring someone else's model, and the inventory.
 - 🩺 [Troubleshooting](docs/troubleshooting.md): servers that won't connect, add-ons, permissions, updates.
 
 ## 🤝 Contributing
