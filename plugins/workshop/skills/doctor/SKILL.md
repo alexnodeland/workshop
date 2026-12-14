@@ -95,6 +95,9 @@ Run them in order and report one line each: ok, missing, or wrong, with the fix.
 9. **The print guard.** The plugin's PreToolUse hook (`hooks/scripts/guard-print.sh`) refuses agent shell
    commands with `--yes`, `BAMBU_STUDIO_MCP_ALLOW_UNCONFIRMED` or `BAMBU_STUDIO_MCP_CONFIRM`. Check
    `hooks/hooks.json` is present; don't test it by sending anything.
+10. **The inventory** (optional): `python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/inventory.py" check`. No folder is
+    fine: it is set up only when the person wants one (`inventory`). Problems in the files are worth fixing; notes
+    (low, stale, to check) are only reported.
 
 ## Report
 

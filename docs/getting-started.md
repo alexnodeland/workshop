@@ -154,7 +154,7 @@ In Claude Code:
 Or ask in words: "check my workshop setup". The `doctor` skill checks, in order: Bambu Studio and its
 permissions, the `bambu-studio` server and whether it is the newest release, the command-line slicer, FreeCAD, the
 `freecad` server and its add-on, Blender and the `blender` server with its add-on, `cadcraft-cli`, MCP servers
-registered twice, and the print guard. Every check is read-only. It ends with a table and the one thing to fix
+registered twice, the print guard, and the inventory if you keep one. Every check is read-only. It ends with a table and the one thing to fix
 first, for example:
 
 | Check | Result | Fix |
