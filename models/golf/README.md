@@ -1,0 +1,138 @@
+# Golf tees
+
+A set of golf tees in three lengths, each with a mark sunk into its head, and a case that holds three of each, built
+and checked by `build.py`: `make golf` from the repository's root (FreeCAD), then `make -C models/golf slice` for the
+Bambu Studio projects. The mark is a parameter: `marks/flag.json` (a flag on its pin) by default, or any JSON file of
+strokes.
+
+| File | What it is |
+|------|------------|
+| `out/tee-54.stl`, `tee-70.stl`, `tee-83.stl` (and `.step`) | The tees, lying on their backs as they print |
+| `out/case-base.stl`, `case-lid.stl` (and `.step`) | The case: the base as it sits, the lid on its top as it prints |
+| `out/coupon-head-8.stl`, `-8.5`, `-9` | The 70 mm tee's head with the mark at three sizes, to see which reads best |
+| `out/coupon-case-base.stl`, `coupon-case-lid.stl` | A short case with both hinges and the whole click, no pockets: two pin fits to try |
+| `out/golf-coupons.3mf`, `golf-set.3mf`, `golf-tees.3mf`, `golf-case.3mf` | The plates, sliced for the X2D in ABS (`slice.sh`) |
+| `out/ref/case-open.stl`, `case-shut.stl` | The case assembled, for renders; not print files |
+
+## A mark of your own
+
+A mark is a list of strokes in a unit box, u to the right and v up, each a polyline of `[u, v]` points:
+
+```json
+{"id": "flag", "strokes": [[[0.32, 0.08], [0.32, 0.94]], [[0.32, 0.94], [0.84, 0.79], [0.32, 0.64]]]}
+```
+
+`MARK=<file> make golf` builds with it, into `out/<its id>/`, so a private mark's files never mix with the ones
+the website offers; `MARK=<file> make -C models/golf slice` slices those. Keep a private mark outside the repository.
+The build checks the mark on every head: inside the flat face by 0.8 mm, and at least 0.45 mm of plastic between
+strokes that don't touch. A dense mark (a character of ten strokes) needs about 8 mm: at 7 mm its land check fails.
+
+## The tee
+
+It prints lying down. Printed standing, a tee has its layers across the shank and snaps where they meet; lying down
+they run along it. So the tee has a flat back on the bed, chamfered 0.4 mm at its edges so there is no elephant's foot
+to trim, and a rounded front that rises from the shank through a smooth neck to a flat-faced head, where the mark sits.
+
+The ball sits in a shallow dish in the head's end. The dish is part of a 16 mm sphere, smaller than the ball's 21.3 mm,
+so the ball rests on the dish's rim, not its floor: the rim is a 6.5 mm circle cut off by the head's 8 mm thickness.
+The build lowers the smallest ball the rules allow onto the head along the tee's axis and finds where it stops: its
+contacts must surround the axis by at least 3.5 mm (they do by 4.0), and none may be on the dish's floor.
+
+### Numbers, and where each came from
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| `LENGTHS` | 54, 70, 83 | The usual tees: 2⅛ in for irons, 2¾ in for a driver, 3¼ in for an oversized driver |
+| `MAX_LEN` | 101.6 | The Rules of Golf: a tee is at most 4 in long |
+| `BALL_D` | 42.67 | The smallest ball the rules allow, which sits lowest in the seat |
+| `HEAD_W`, `HEAD_T` | 14, 8 | Chosen: the seat, wide enough to hold the ball all round and to carry the mark |
+| `HEAD_L`, `NECK_L` | 12, 10 | Chosen: the flat-faced head and the neck it flares from |
+| `SHANK_W`, `SHANK_T` | 5.6, 5.0 | A wooden tee is about 5 mm round; a little wider across the face, which is flat |
+| `TIP_L`, `TIP` | 12, 1.2 | The point: blunt enough to print, sharp enough to push into turf |
+| `SEAT_R`, `DISH_R` | 6.5, 16 | The rim the ball rests on, and the dish's sphere: smaller than the ball's |
+| `MARK_SIZE` | 8 | Chosen from the coupon's 8, 8.5 and 9 mm |
+| `STROKE_W`, `MARK_DEPTH` | 0.5, 0.6 | A groove wider than a line (0.42) so the slicer keeps it open; three 0.2 mm layers deep |
+
+### Checks (`build.py` runs them on every build)
+
+- One valid solid, within the rules' 4 in, the right length, width and thickness.
+- Its whole back on the bed in one piece, and no face off the bed facing down flatter than 45°.
+- The ball rests on the seat's rim all round the axis, and touches nothing else.
+- The mark inside the flat face, every land between strokes at least 0.45 mm, grooves wider than a line and
+  shallower than the head.
+- Each STL one watertight body.
+
+## The case
+
+Three of each length in fitted pockets, heads at alternate ends so the rows nest, 88.6 × 106.8 × 12.1 mm outside.
+The pockets' walls stop 4 mm under the heads' faces, so a head stands proud to pinch.
+
+**The hinges.** The lid turns on two hinges along the back, each on a 5 × 30 mm steel dowel pin pushed in from the
+case's end. A printed hinge pin splits along its layers; a steel one doesn't. The pin's outer thirds press into the
+base (5.2 mm holes) and its middle third turns in the lid's knuckle (5.4 mm). Both sizes come from the PCIe box's
+test print, which measured them on the same plain round holes lying down: 5.1 was too tight to press in. The lid
+opens to 163°, where it rests against the back of the barrel.
+
+**The click.** A ridge on the inside of the lid's front lip clicks into a groove in a sprung bar in the base's
+front. The bar bends, not the lip. The lip stands up from the lid as it prints, so it would bend across its layers,
+which is where printed parts break. The bar stands up from the plate too, but it is held only at its ends, by a slot
+behind it through the floor and a recess in front of it, so it bends sideways, within its layers. The recess is also
+where a nail lifts the lip.
+
+As a beam held at both ends: about 21 N/mm, 6.4 N to push it the 0.3 mm the ridge needs, about 12 N to open over
+the ridge's 45° ramp, and 0.31 % strain. Those are model estimates, not measurements: the coupon settles them
+(`SNAP`, `BAR_T` and `BAR_L` are parameters).
+
+**The lid** prints on its top, on the textured plate, with the mark sunk 0.6 mm into it; the mark's grooves bridge
+their 1.4 mm width. Its knuckles stand on flats cut 4.2 mm from the pin's axis, which leaves no face under them
+flatter than 45° and 1.5 mm of plastic between the flat and the hole.
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| `CLEAR` | 0.4 | Round each tee in its pocket, a side: it drops in and lifts out |
+| `RIB`, `RIB_H` | 0.84, 4.0 | Two lines between pockets, under the shank's 5 mm |
+| `PIN_PRESS`, `PIN_FREE` | 5.2, 5.4 | Measured on the PCIe box's test print (PLA); the case coupon tries ABS |
+| `KNUCKLE_R`, `AXIS_DROP` | 6.0, 4.2 | The barrel, and where its flat is cut: at most 0.707 r for no overhang, and room over the holes |
+| `MIN_PIN_WALL` | 1.2 | Three lines round every pin hole |
+| `BAR_L`, `BAR_T` | 50, 1.6 | The sprung bar: a firm click at well under 1 % strain |
+| `SNAP` | 0.3 | How far the lip's ridge pushes the bar in |
+| `E_ABS`, `MU` | 2000 MPa, 0.3 | Round numbers for the estimates, not measurements |
+
+### Checks
+
+- Base and lid each one valid solid; shut, they touch nowhere.
+- Opening, the lip's ridge must push the bar in, and nothing else is in the way; then the lid opens past 110° without
+  touching.
+- The bar's estimated strain at most 1 %, and its click between 5 and 20 N.
+- Each pin passes base, knuckle and base, flush with the case's end; every pin hole closed, with at least 1.2 mm of
+  plastic round it, measured on the solids' sections.
+- Every tee seats in its pocket, the shut lid clears the heads, a head stands proud to pinch, and at least 0.84 mm
+  of wall between pockets.
+- Base and lid as they print: no face off the bed facing down flatter than 45°, except the pin holes' tops (a 5 mm
+  round hole bridges itself) and the lid mark's roofs.
+
+## The case coupon
+
+A short case, 60.8 mm long, with both hinges and the whole bar, and no pockets. Its two hinges try two fits:
+the left (one dimple in the floor) presses into 5.2 mm and turns in 5.4; the right (two dimples) 5.3 and 5.5. ABS
+shrinks more than PLA, so its holes may print smaller still. Its pin holes run the barrel's length, so a pin pushed
+in at one end drives the other out, and the two pins come back out for the case. Use the fits that press in firmly
+and turn freely: `PIN_PRESS` and `PIN_FREE`.
+
+## Print
+
+ABS on the auxiliary nozzle, which the X2D's AMS HT feeds: it is tough and gives a little where PLA would snap. The
+auxiliary nozzle can't reach within 20.5 mm of the plate's left edge, so `slice.sh` lays the parts out itself
+(`plate.py`), all to the right of that. 0.16 mm layers for the tees' rounded fronts; the tees and coupons nearly
+solid (4 walls, 40 % infill), since they take a club's hit; a 3 mm brim, since ABS lifts at its corners. The
+Textured PEI plate. `MATERIAL=PETG` puts it all on the main nozzle.
+
+| Plate (`PLATE=`) | What's on it | Time | Grams |
+|------------------|--------------|------|-------|
+| `coupons` (the default) | The three head coupons, the case coupon, one tee of each length | 1.47 h | 26.9 |
+| `set` | The case and three of each tee; `EACH=5` fills the plate with five of each | 3.07 h | 74.9 |
+| `tees` | Ten of each tee | 3.33 h | 69.3 |
+| `case` | The case alone (3 walls, 15 % infill) | 2.00 h | 50.5 |
+
+The tees weigh 2.5, 2.9 and 3.3 g. Print the coupons first: the mark's size, the pins' fits, the click, and a tee of
+each length to try on the range.
