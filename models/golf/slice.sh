@@ -8,11 +8,12 @@
 #                               # EACH=3 is just the set the case holds)
 # MARK=<file> slices the parts built with that mark or set (out/<its id>/), as build.py does. A set's tees take its
 # marks in turn: tee-54:5:1 is five 54 mm tees, the marks dealt from the second, so each plate mixes them evenly.
-# ABS by default, on the auxiliary nozzle, which the X2D's AMS HT feeds: tough, and it gives a little on a mishit
-# where PLA would snap. MATERIAL=PETG puts it on the main nozzle. COLOUR picks the AMS slot: the project's colour
-# nearest the loaded spool's (black by default). 0.16 mm layers for the tees' rounded fronts (LAYER=0.12 finer).
-# The parts lie where plate.py puts them (--arrange 0), all at x >= 20.5 mm on the auxiliary nozzle, which can't
-# reach nearer the plate's left edge. A 3 mm brim holds the long thin tees' ends down: ABS lifts at its corners.
+# ABS by default (MATERIAL=PETG): tough, and it gives a little on a mishit where PLA would snap. It prints from the
+# nozzle your ABS feeds: the main one by default, NOZZLE=aux for the auxiliary one. COLOUR picks the AMS slot: the
+# project's colour nearest the loaded spool's (black by default). 0.16 mm layers for the tees' rounded fronts
+# (LAYER=0.12 finer). The parts lie where plate.py puts them (--arrange 0); on the auxiliary nozzle all at
+# x >= 20.5 mm, as it can't reach nearer the plate's left edge. A 3 mm brim holds the long thin tees' ends down: ABS
+# lifts at its corners.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TOOLS="$HERE/../../plugins/workshop/scripts" # the plugin's preset flattener and project fixer
@@ -20,15 +21,24 @@ BS=/Applications/BambuStudio.app/Contents/MacOS/BambuStudio
 PLATE="${PLATE:-coupons}"
 EACH="${EACH:-}"
 MATERIAL="${MATERIAL:-ABS}"
+NOZZLE="${NOZZLE:-main}"
 COLOUR="${COLOUR:-#000000}"
 LAYER="${LAYER:-0.16}"
 MACHINE="Bambu Lab X2D 0.4 nozzle"
 PROCESS="${LAYER}mm Standard @BBL X2D"
 case "$MATERIAL" in
-  ABS) FILAMENT="Bambu ABS @BBL X2D 0.4 nozzle" EXTRUDER=2 X_MIN=20.5 ;;
-  PETG) FILAMENT="Bambu PETG Basic @BBL X2D 0.4 nozzle" EXTRUDER=1 X_MIN=0 ;;
+  ABS) FILAMENT="Bambu ABS @BBL X2D 0.4 nozzle" ;;
+  PETG) FILAMENT="Bambu PETG Basic @BBL X2D 0.4 nozzle" ;;
   *)
     echo "MATERIAL is ABS or PETG" >&2
+    exit 1
+    ;;
+esac
+case "$NOZZLE" in
+  main) EXTRUDER=1 X_MIN=0 ;;
+  aux) EXTRUDER=2 X_MIN=20.5 ;; # the X2D's auxiliary nozzle can't reach the plate's left 20.5 mm
+  *)
+    echo "NOZZLE is main or aux" >&2
     exit 1
     ;;
 esac
