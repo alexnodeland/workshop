@@ -23,7 +23,7 @@ for agents.
 | `plugins/workshop/hooks/` | `guard-print.sh`: refuses agent commands that skip a person's confirmation of a print. |
 | `plugins/workshop/skills/<name>/` | One skill each: `SKILL.md`, optional `references/` and `templates/`. |
 | `plugins/workshop/README.md` | The plugin's own short README; it travels with the installed plugin, so its links are absolute. |
-| `models/<family>/` | The models, one folder per family. `models/gridfinity/`: bins, trays, electronics parts and X2D holders, with their own [notes](models/gridfinity/CLAUDE.md), Makefile and `lib/`. `models/exhaust/`: the window vent. |
+| `models/<family>/` | The models, one folder per family. `models/gridfinity/`: bins, trays, electronics parts and X2D holders, with their own [notes](models/gridfinity/CLAUDE.md), Makefile and `lib/`. `models/exhaust/`: the window vent. `models/golf/`: golf tees and their case, the mark a parameter (a private mark builds into `out/<id>/`). |
 | `models/**/out/` | What builds make (STL, STEP, 3MF, reports). Not in git: see "Model files" below. |
 | `STANDARDS.md` | The grid, the sizes we use, magnets, stacking, printing. A change is a dated decision. The website renders it. |
 | `site/` | The website: `catalog.toml` (every model's words and grouping: collections, families, models), `build.py`, `test_site.py`, `render.py` (Blender: its pictures and 3D models), `reports.json` (the builds' checks), `models.lock.json` (the model files it serves). |
