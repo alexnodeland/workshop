@@ -13,7 +13,8 @@ photographs it and exports it, so the pictures and the 3D view can't disagree. I
     site/glb/<part>.glb             one Draco-compressed glTF a size: the part as a mesh named after its STL, and
                                     nodes "contents" (stand-ins, meshes "contents-*") and "magnets" ("magnet-*")
 
-The rules, the same for every model: grey parts and blue stand-ins (the catalog's [look]), on a transparent ground
+The rules, the same for every model: grey parts and blue stand-ins (the catalog's [look]; a variant may print in its
+own `colour`, and hold printed parts in `contents_colour`), on a transparent ground
 with only their shadow on it; one light rig fixed against the 3/4 camera, the key high at its upper left, a little
 behind, so every shadow falls down and to the right; the 3/4 view from AZ degrees round to the right of the front and
 EL up, fitted to the part with MARGIN to spare; the top view orthographic, straight down; the underside the part
@@ -209,11 +210,22 @@ def magnets(v, holder):
         rod("magnet-%d" % (i + 1), d, t, (x, y, seat + t / 2), "z", holder)
 
 
+def part_key(rel):
+    """site/build.py's part_key: the STL's stem, or for a part a mark built into a subfolder of out/, that folder and
+    the stem. (Blender's Python runs this file, so it keeps its own copy; the site's tests check the 3D models.)"""
+    folder, name = os.path.split(rel)
+    stem = os.path.splitext(name)[0]
+    return "%s-%s" % (os.path.basename(folder), stem) if os.path.basename(os.path.dirname(folder)) == "out" else stem
+
+
 def part(model, v, with_magnets=True):
-    """The part, the way up it is used, with its stand-ins and magnets: {part, contents, magnets}."""
+    """The part, the way up it is used, with its stand-ins and magnets: {part, contents, magnets}. A variant with its
+    own `colour` (the filament it prints in) shows in that colour, and its stand-ins in `contents_colour` (printed
+    parts it holds, such as a case's tees)."""
     stem = os.path.basename(v["stl"])[:-4]
-    dims = REPORTS.get(stem, {}).get("dims", {})
-    ob = stl(v["stl"], stem, M_PART)
+    dims = REPORTS.get(part_key(v["stl"]), {}).get("dims", {})
+    mat = material("part-" + v["colour"], v["colour"], 0.62) if v.get("colour") else M_PART
+    ob = stl(v["stl"], stem, mat)
     if v.get("upside_down"):  # exported as it prints: turn it back over about x, onto the ground
         X, Y, Z = ob.dimensions / S
         ob.rotation_euler = (math.pi, 0, 0)
@@ -232,6 +244,12 @@ def part(model, v, with_magnets=True):
         CONTENTS[model["id"]](v, dims, held)
     contents_bin(model, v, dims, held)
     contents_refs(v, held)
+    if v.get("contents_colour"):
+        mat = material("contents-" + v["contents_colour"], v["contents_colour"], 0.62)
+        for o in held.children_recursive:
+            if o.type == "MESH":
+                o.data.materials.clear()
+                o.data.materials.append(mat)
     mags = None
     feats = {f["id"] for f in model.get("features", [])}
     if with_magnets and "magnets" in feats:
@@ -396,7 +414,7 @@ def variant(model, vid):
 def export_glb(model, v):
     reset()
     part(model, v)
-    path = os.path.join(SITE, "glb", os.path.basename(v["stl"])[:-4] + ".glb")
+    path = os.path.join(SITE, "glb", part_key(v["stl"]) + ".glb")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=False, export_apply=True,
                               export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
@@ -426,19 +444,32 @@ def views(model):
             shoot(scene, os.path.join(out, "under.webp"))
     if "lineup" in wanted:
         reset()
-        # side by side, or one behind another (the catalog's `lineup = "y"`, for long parts), the first in front
+        # side by side, or one behind another (the catalog's `lineup = "y"`, for long parts), the first in front; the
+        # variants in another colour (another set of the same part) start a row of their own behind
         axis = 1 if model.get("lineup") == "y" else 0
-        at, objs = 0.0, []
+        at, row, deep, objs, colour = 0.0, 0.0, 0.0, [], model["variants"][0].get("colour")
         for v in model["variants"]:
+            if v.get("colour") != colour:
+                at, row, deep, colour = 0.0, row + deep + 20.0, 0.0, v.get("colour")
             parts = part(model, v, with_magnets=False)
             for ob in [parts["part"], parts["contents"]]:
                 if ob:
                     ob.location[axis] += at * S
+                    ob.location[1 - axis] += row * S
             objs += everything(parts)
             at += parts["part"].dimensions[axis] / S + 14.0
+            deep = max(deep, parts["part"].dimensions[1 - axis] / S)
         scene = stage()
         aim(scene, objs, "34")
         shoot(scene, os.path.join(out, "lineup.webp"))
+    for x in model["views"]:  # a view of another variant than the default: its own camera, 34 or top
+        if x.get("variant"):
+            reset()
+            parts = part(model, variant(model, x["variant"]))
+            scene = stage()
+            hide([parts["magnets"]], True)
+            aim(scene, everything(parts), x.get("camera", "34"))
+            shoot(scene, os.path.join(out, x["id"] + ".webp"))
     card = model.get("card", "34")
     shrink(os.path.join(out, card + ".webp"), os.path.join(out, "card.webp"), CARD_PX)
 

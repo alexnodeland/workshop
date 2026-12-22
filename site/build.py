@@ -56,6 +56,14 @@ def pinned():
     return set(json.loads(lock.read_text(encoding="utf-8"))["files"]) if lock.exists() else set()
 
 
+def part_key(rel):
+    """A part's name across the site (its report summary, 3D model and release asset): its STL's stem, or for a part a
+    mark built into a subfolder of out/ (models/golf/out/good-luck/case-base.stl) that folder and the stem
+    (good-luck-case-base), so it never takes the name of the default build's part."""
+    p = pathlib.PurePosixPath(rel)
+    return "%s-%s" % (p.parent.name, p.stem) if p.parent.parent.name == "out" else p.stem
+
+
 _stl = {}
 
 
@@ -214,7 +222,7 @@ class Catalog:
         variants = []
         for v in m["variants"]:
             v = dict(v)
-            stem = pathlib.Path(v["stl"]).stem
+            stem = part_key(v["stl"])
             info = stl_info(v["stl"])
             rep = self.reports.get(stem, {})
             dims = rep.get("dims", {})
@@ -249,7 +257,7 @@ class Catalog:
         coupons = []
         for c in m.get("coupons", []):
             c = dict(c)
-            c["report"] = self.reports.get(pathlib.Path(c["stl"]).stem, {}) if c.get("stl") else {}
+            c["report"] = self.reports.get(part_key(c["stl"]), {}) if c.get("stl") else {}
             c["plates"] = [dict(file=f, **slice_info(f)) for f in c["files"] if f.endswith(".3mf")]
             coupons.append(c)
         m["coupons"] = coupons
@@ -273,7 +281,7 @@ class Catalog:
         for m in self.data["models"]:
             for e in m["variants"] + m.get("coupons", []):
                 if isinstance(e.get("report"), dict):
-                    shared.add(pathlib.Path(e["stl"]).stem)
+                    shared.add(part_key(e["stl"]))
         return {(r["source"], None if stem in shared else stem, c["check"])
                 for stem, r in self.reports.items() for c in r["checks"] if c["ok"]}
 
@@ -471,7 +479,9 @@ class Site:
         data = {"look": self.cat.look, "viewer": m["viewer"], "default": dv["id"],
                 "features": [{"id": f["id"], "label": f["label"], "meshes": f["meshes"]} for f in m.get("features", [])],
                 "variants": [{"id": v["id"], "label": v["label"], "glb": root + self.v(v["glb"]),
-                              "stack": v.get("stack_z"), "size": v["size"]} for v in m["variants"]],
+                              "stack": v.get("stack_z"), "size": v["size"], "colour": v.get("colour"),
+                              "contents_colour": v.get("contents_colour")}
+                             for v in m["variants"]],
                 "draco": root + THREE + "/examples/jsm/libs/draco/gltf/"}
         toggles = []
         if any(f["id"] == "contents" for f in m.get("features", [])):
@@ -509,7 +519,7 @@ class Site:
                     '<div class="%s"><dt>%s</dt><dd>%s</dd></div>' % (c, esc(k), val) for c, k, val in self.block_rows(m, v))))
 
         gallery = "".join('<figure>%s<figcaption>%s</figcaption></figure>' % (
-            self.img(root, m, x["id"], "(min-width: 1000px) 400px, 92vw", alt=x["alt"]), esc(VIEW_NAMES[x["id"]]))
+            self.img(root, m, x["id"], "(min-width: 1000px) 400px, 92vw", alt=x["alt"]), esc(x.get("caption") or VIEW_NAMES[x["id"]]))
             for x in views)
 
         body = (

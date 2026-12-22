@@ -885,7 +885,7 @@ blurb = "Golf tees that print lying down, and a case for them."
 id = "golf-tees"
 family = "tees"
 title = "Golf tees and case"
-purpose = "Golf tees in three lengths, 54, 70 and 83 mm, that print lying down with a mark in the head, and a case for nine whose lid turns on two steel dowel pins and clicks shut."
+purpose = "Golf tees in three lengths, 54, 70 and 83 mm, that print lying down with a mark in the head, and a case for nine whose lid turns on two steel dowel pins and clicks shut. With a flag, or a good-luck set in Chinese characters."
 source = "models/golf/build.py"
 make = "make golf"
 readme = "models/golf/README.md"
@@ -893,13 +893,19 @@ default = "case-base"
 description = """
 A tee printed standing has its layers across the shank and snaps where they meet. These print lying down: a flat back
 on the plate, and a rounded front that rises through a smooth neck to a flat-faced head. The mark is sunk 0.6 mm into
-that face, a flag on its pin here; any set of strokes in a small JSON file builds instead (`MARK=<file> make golf`).
+that face: a flag on its pin, or any set of strokes in a small JSON file (`MARK=<file> make golf`).
 The ball sits in a shallow dish in the head's end, smaller than the ball, so it rests on the dish's rim all round.
 
 The case holds three of each length, heads at alternate ends so the rows nest, and each head stands 4 mm proud of
 its pocket to pinch. Its lid turns on two 5 x 30 mm steel dowel pins, pushed in from the case's ends: a printed pin
 splits along its layers, a steel one doesn't. It clicks shut on a sprung bar in the base's front, held only at its
 ends so it bends sideways, along its layers; the lid's lip, which would bend across them, stays stiff.
+
+**The good-luck set** (`MARK=marks/good-luck.json`, shown here in Bambu ABS Tangerine Yellow) puts good wishes in
+traditional Chinese characters on the tees, in turn: 吉 (good luck), 福 (blessing) and 順 (smooth going). 福 is turned
+so it reads upside down when the tee stands in the ground: 倒福, "fortune has arrived". Its case holds one of each on
+every length, and its lid carries 馬到成功, "success the moment the horse arrives". In Chinese custom gold and red are
+lucky colours, and black and white belong to mourning.
 
 The pins' holes are the sizes a PLA test print settled, 5.2 mm to press in and 5.4 mm to turn freely. These print in
 ABS, which shrinks more: **print the coupons first**. The case coupon tries two fits and the whole click; the head
@@ -930,7 +936,7 @@ features = [
 ]
 parameters = [
   { id = "LENGTHS", label = "Lengths", unit = "mm", type = "text", default = "54,70,83", why = "2⅛, 2¾ and 3¼ in: irons, a driver, an oversized driver" },
-  { id = "MARK", label = "Mark", type = "text", default = "marks/flag.json", why = "a JSON file of strokes in a unit box; another builds into out/<its id>/" },
+  { id = "MARK", label = "Mark", type = "text", default = "marks/flag.json", why = "a JSON file of strokes in a unit box, or a set of them (marks/good-luck.json); another builds into out/<its id>/" },
   { id = "MARK_SIZE", label = "Mark size", unit = "mm", type = "float", default = 8.0, why = "a dense mark closes up below 8 mm" },
   { id = "HEAD_W", label = "Head width", unit = "mm", type = "float", default = 14.0, why = "the seat, wide enough to hold the ball all round" },
   { id = "HEAD_T", label = "Head thickness", unit = "mm", type = "float", default = 8.0, why = "off the plate; the ball sits on the rim within it" },
@@ -943,7 +949,9 @@ parameters = [
 views = [
   { id = "34", alt = "The case's base from above and in front, nine blue tees lying in their pockets, heads at alternate ends, and the hinge blocks along the back." },
   { id = "top", alt = "The case's base from straight above: nine tees nesting head to point, the two hinge slots at the back and the sprung bar's slot along the front." },
-  { id = "lineup", alt = "Every part in a row: the 54, 70 and 83 mm tees, each with a flag sunk into its head, then the case's base holding nine and its lid with the flag on top." },
+  { id = "lineup", alt = "Every part in two rows: in front the flag set in grey, its three tees, the case's base holding nine and its lid with the flag; behind it the good-luck set in yellow, its tees with 吉, 福 and 順, its base and its lid with 馬到成功." },
+  { id = "luck", variant = "luck-case-base", camera = "34", caption = "The good-luck set", alt = "The good-luck case's base in yellow from above and in front, nine yellow tees in their pockets, each head carrying 吉, 福 or 順." },
+  { id = "luck-lid", variant = "luck-case-lid", camera = "top", caption = "The good-luck lid", alt = "The good-luck case's lid in yellow from straight above, 馬到成功 sunk across its middle, the hinges at the top." },
 ]
 
 [[models.variants]]
@@ -992,6 +1000,58 @@ step = "models/golf/out/case-lid.step"
 report = { file = "models/golf/out/report.json", match = "^case(:| lid)" }
 upside_down = true
 
+[[models.variants]]
+id = "luck-54"
+label = "Good-luck tee, 54 mm"
+colour = "#FFC72C"
+params = { MARK = "marks/good-luck.json", LENGTHS = "54" }
+stl = "models/golf/out/good-luck/tee-54-ji.stl"
+step = "models/golf/out/good-luck/tee-54-ji.step"
+report = "models/golf/out/good-luck/report.json"
+holds = "a ball on its seat; this one 吉 (good luck), and every length comes in 福 and 順 too"
+
+[[models.variants]]
+id = "luck-70"
+label = "Good-luck tee, 70 mm"
+colour = "#FFC72C"
+params = { MARK = "marks/good-luck.json", LENGTHS = "70" }
+stl = "models/golf/out/good-luck/tee-70-fu-turned.stl"
+step = "models/golf/out/good-luck/tee-70-fu-turned.step"
+report = "models/golf/out/good-luck/report.json"
+holds = "a ball on its seat; this one 福 (blessing), upside down as it stands: fortune has arrived"
+
+[[models.variants]]
+id = "luck-83"
+label = "Good-luck tee, 83 mm"
+colour = "#FFC72C"
+params = { MARK = "marks/good-luck.json", LENGTHS = "83" }
+stl = "models/golf/out/good-luck/tee-83-shun.stl"
+step = "models/golf/out/good-luck/tee-83-shun.step"
+report = "models/golf/out/good-luck/report.json"
+holds = "a ball on its seat; this one 順 (smooth going)"
+
+[[models.variants]]
+id = "luck-case-base"
+label = "Good-luck case base"
+colour = "#FFC72C"
+params = { MARK = "marks/good-luck.json", CASE_EACH = 3 }
+stl = "models/golf/out/good-luck/case-base.stl"
+step = "models/golf/out/good-luck/case-base.step"
+report = { file = "models/golf/out/good-luck/report.json", match = "^case(:| base)" }
+holds = "nine tees: 吉, 福 and 順 on every length"
+contents = ["models/golf/out/good-luck/ref/case-tees.stl"]
+contents_colour = "#FFC72C"
+
+[[models.variants]]
+id = "luck-case-lid"
+label = "Good-luck lid"
+colour = "#FFC72C"
+params = { MARK = "marks/good-luck.json", CASE_EACH = 3 }
+stl = "models/golf/out/good-luck/case-lid.stl"
+step = "models/golf/out/good-luck/case-lid.step"
+report = { file = "models/golf/out/good-luck/report.json", match = "^case(:| lid)" }
+upside_down = true
+
 [[models.plates]]
 file = "models/golf/out/golf-set.3mf"
 holds = { "case-base" = 1, "case-lid" = 1, "54" = 5, "70" = 5, "83" = 5 }
@@ -1004,6 +1064,20 @@ holds = { "54" = 10, "70" = 10, "83" = 10 }
 [[models.plates]]
 file = "models/golf/out/golf-case.3mf"
 holds = { "case-base" = 1, "case-lid" = 1 }
+
+[[models.plates]]
+file = "models/golf/out/good-luck/golf-set.3mf"
+holds = { "luck-case-base" = 1, "luck-case-lid" = 1, "luck-54" = 5, "luck-70" = 5, "luck-83" = 5 }
+note = "The good-luck case and fifteen tees, the marks dealt evenly: five each of 吉, 福 and 順."
+
+[[models.plates]]
+file = "models/golf/out/good-luck/golf-tees.3mf"
+holds = { "luck-54" = 10, "luck-70" = 10, "luck-83" = 10 }
+note = "Ten each of 吉, 福 and 順, mixed over the lengths."
+
+[[models.plates]]
+file = "models/golf/out/good-luck/golf-case.3mf"
+holds = { "luck-case-base" = 1, "luck-case-lid" = 1 }
 
 [[models.coupons]]
 id = "coupon-plate"
@@ -1026,6 +1100,20 @@ purpose = "The 70 mm tee's head with the mark at 8, 8.5 and 9 mm, to see which r
 files = ["models/golf/out/coupon-head-8.stl", "models/golf/out/coupon-head-8.5.stl", "models/golf/out/coupon-head-9.stl"]
 report = "models/golf/out/report.json"
 stl = "models/golf/out/coupon-head-8.stl"
+
+[[models.coupons]]
+id = "luck-coupon-plate"
+title = "The good-luck coupons on one plate"
+purpose = "The case coupon, a head with each of 吉, 福 and 順, and a tee of each length carrying one of them: how the characters read in your filament."
+files = ["models/golf/out/good-luck/golf-coupons.3mf"]
+
+[[models.coupons]]
+id = "luck-mark-coupons"
+title = "Good-luck mark coupons"
+purpose = "The 70 mm tee's head with 吉, 福 and 順 at 8 mm."
+files = ["models/golf/out/good-luck/coupon-head-ji.stl", "models/golf/out/good-luck/coupon-head-fu-turned.stl", "models/golf/out/good-luck/coupon-head-shun.stl"]
+report = "models/golf/out/good-luck/report.json"
+stl = "models/golf/out/good-luck/coupon-head-ji.stl"
 
 # ------------------------------------------------------------------------------------------------------- credits --
 # Every name here appears in NOTICE (the site test checks it).
