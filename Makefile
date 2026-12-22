@@ -59,9 +59,10 @@ scrub: ## No home folder (or private name, from a list outside the repo) in any 
 # --- the models ---------------------------------------------------------------------------------------------------------
 
 .PHONY: models
-models: ## Build every model with its checks (FreeCAD): the Gridfinity bins, trays, electronics and X2D holders, the exhaust parts
+models: ## Build every model with its checks (FreeCAD): the Gridfinity bins, trays, electronics and X2D holders, the exhaust parts, the golf tees
 	$(MAKE) --no-print-directory -C models/gridfinity models
 	$(MAKE) --no-print-directory -C models/exhaust models
+	$(MAKE) --no-print-directory -C models/golf models
 
 .PHONY: bins x2d trays electronics
 bins x2d trays electronics: ## One Gridfinity family and its checks (bins takes NX, NY, NU, MAGNETS, LIP_FIT)
@@ -70,6 +71,10 @@ bins x2d trays electronics: ## One Gridfinity family and its checks (bins takes 
 .PHONY: exhaust
 exhaust: ## The window vent and its cuff coupon, with their checks (FreeCAD); then `make -C models/exhaust slice`
 	$(MAKE) --no-print-directory -C models/exhaust models
+
+.PHONY: golf
+golf: ## The golf tees, their case and coupons, with their checks (FreeCAD; MARK=<file> for another mark); then `make -C models/golf slice`
+	$(MAKE) --no-print-directory -C models/golf models
 
 .PHONY: models-files
 models-files: ## The files the website needs from the builds, and whether each is here
