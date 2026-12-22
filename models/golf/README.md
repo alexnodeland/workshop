@@ -50,7 +50,8 @@ A mark file can also be made of other marks, by path from its own folder:
 | Lid | 馬到成功 (`ma-dao-cheng-gong.json`: `ma`, `dao`, `cheng`, `gong`) | "Success the moment the horse arrives": the stock wish for success, 16.9 mm high |
 
 In Chinese custom gold and red are lucky colours, black and white belong to mourning, and four of anything is
-avoided. `COLOUR` picks the slot: `COLOUR='#FFD700' MARK=marks/good-luck.json make -C models/golf slice`.
+avoided. `COLOUR` picks the slot. The published plates are sliced for Bambu ABS Tangerine Yellow, and the website
+shows the set in it: `COLOUR='#FFC72C' MARK=marks/good-luck.json make -C models/golf slice`.
 
 ## The tee
 

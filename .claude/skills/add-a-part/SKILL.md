@@ -71,7 +71,11 @@ Every printable file the website pins must be on a page, or `make check` fails (
    words, how to print it, its credits (each a `[credits.*]` entry whose names are in `NOTICE`), its `parameters`
    (the environment variables its build reads), and the views to render. A new size of a design is a
    `[[models.variants]]` entry with its `params`, STL, STEP and report; a sliced plate is a `[[models.plates]]` entry
-   saying what it holds; a coupon goes under `[[models.coupons]]`.
+   saying what it holds; a coupon goes under `[[models.coupons]]`. A second set of the same design built another way
+   (another mark, built into its own `out/<id>/`) is more variants on the same page: give them their `colour` (the
+   filament's hex, which the pictures and 3D view use; `contents_colour` for printed parts they hold), and a view
+   with `variant`, `camera` (`34` or `top`) and `caption` to show them. Their files go up under `<id>-<name>`, so
+   they never take the default build's names (golf-tees: the flag set and the good-luck set).
 2. Words go in the catalog; numbers don't. The outside size comes from the STL, time and grams from the 3MF, checks
    from the build's report: `make <project>` runs `python3 site/reports.py`, which refreshes `site/reports.json`.
    Commit that file.

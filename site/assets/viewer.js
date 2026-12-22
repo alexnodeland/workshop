@@ -215,6 +215,8 @@ function start() {
   async function show(id, first = false) {
     const v = data.variants.find(x => x.id === id);
     variant = v;
+    matPart.color.set(v.colour || data.look.part);  // a variant may print in its own colour,
+    matThing.color.set(v.contents_colour || data.look.contents);  // and hold printed parts (a case's tees) in theirs
     say("Loading the 3D model");
     try {
       const src = await load(v.glb);

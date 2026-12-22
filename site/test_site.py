@@ -151,6 +151,12 @@ class Catalog(unittest.TestCase):
                 views = {x["id"] for x in m["views"]}
                 self.assertIn(m.get("card", "34"), views)
                 self.assertTrue(all(x["alt"].strip() for x in m["views"]))
+                for v in m["variants"]:  # a colour is a filament's hex
+                    for k in ("colour", "contents_colour"):
+                        if k in v:
+                            self.assertRegex(v[k], r"^#[0-9A-F]{6}$", "%s %s" % (v["id"], k))
+                for x in m["views"]:  # a view of another variant names it, and says what it shows
+                    self.assertTrue(x["id"] in build.VIEW_NAMES or (x.get("variant") in vids and x.get("caption", "").strip()), x["id"])
                 if "lineup" in views:
                     self.assertGreater(len(vids), 1)
                 for p in m.get("plates", []):
@@ -186,7 +192,7 @@ class Catalog(unittest.TestCase):
             for e in m["variants"] + m.get("coupons", []):
                 if "report" not in e:
                     continue
-                stem = pathlib.Path(e["stl"]).stem
+                stem = build.part_key(e["stl"])
                 with self.subTest(stem):
                     self.assertIn(stem, REPORTS, "no summary: run the build, then `python3 site/reports.py`")
                     r = REPORTS[stem]
@@ -196,7 +202,7 @@ class Catalog(unittest.TestCase):
                         size = build.stl_info(e["stl"])["size"]
                         for a, b in zip(sorted(r["dims"]["outside_mm"]), sorted(size)):
                             self.assertAlmostEqual(a, b, delta=0.02, msg="stale: the STL changed since its report")
-        stems = {pathlib.Path(e["stl"]).stem for m in CAT["models"] for e in m["variants"] + m.get("coupons", []) if "report" in e}
+        stems = {build.part_key(e["stl"]) for m in CAT["models"] for e in m["variants"] + m.get("coupons", []) if "report" in e}
         self.assertEqual(sorted(set(REPORTS) - stems), [], "summaries for parts the catalog doesn't list")
 
     def test_plates_hold_what_they_say(self):
