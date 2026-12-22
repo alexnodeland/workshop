@@ -6,7 +6,8 @@
 #   PLATE=case ./slice.sh       # the case's base and lid
 #   PLATE=set ./slice.sh        # the case and EACH tees of every length on one plate (default 5: the plate's fill;
 #                               # EACH=3 is just the set the case holds)
-# MARK=<file> slices the parts built with that mark (out/<its id>/), as build.py does.
+# MARK=<file> slices the parts built with that mark or set (out/<its id>/), as build.py does. A set's tees take its
+# marks in turn: tee-54:5:1 is five 54 mm tees, the marks dealt from the second, so each plate mixes them evenly.
 # ABS by default, on the auxiliary nozzle, which the X2D's AMS HT feeds: tough, and it gives a little on a mishit
 # where PLA would snap. MATERIAL=PETG puts it on the main nozzle. COLOUR picks the AMS slot: the project's colour
 # nearest the loaded spool's (black by default). 0.16 mm layers for the tees' rounded fronts (LAYER=0.12 finer).
@@ -36,10 +37,10 @@ if [ -n "${MARK:-}" ]; then
   OUT="$HERE/out/$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["id"])' "$MARK")"
 fi
 case "$PLATE" in
-  coupons) PARTS=(coupon-head-8 coupon-head-8.5 coupon-head-9 coupon-case-base coupon-case-lid tee-54 tee-70 tee-83) ;;
-  tees) PARTS=("tee-54:${EACH:-10}" "tee-70:${EACH:-10}" "tee-83:${EACH:-10}") ;;
+  coupons) PARTS=("coupon-head-*" coupon-case-base coupon-case-lid tee-54:1:0 tee-70:1:1 tee-83:1:2) ;;
+  tees) PARTS=("tee-54:${EACH:-10}:0" "tee-70:${EACH:-10}:1" "tee-83:${EACH:-10}:2") ;;
   case) PARTS=(case-base case-lid) ;;
-  set) PARTS=(case-base case-lid "tee-54:${EACH:-5}" "tee-70:${EACH:-5}" "tee-83:${EACH:-5}") ;;
+  set) PARTS=(case-base case-lid "tee-54:${EACH:-5}:0" "tee-70:${EACH:-5}:1" "tee-83:${EACH:-5}:2") ;;
   *)
     echo "PLATE is coupons, tees, case or set" >&2
     exit 1
@@ -70,17 +71,32 @@ flatten tuned \
 LAY="$OUT/slice/$NAME/parts"
 DIR="$OUT/slice/$NAME"
 rm -rf "$DIR"
+# name[:count[:first]] -> path:count. A name the build made is itself; otherwise the build's parts named name-<mark>
+# (a set's), in the build's order, dealt count times from the first-th; a pattern (coupon-head-*) is count of each.
+resolved="$(
+  python3 -I - "$OUT" "${PARTS[@]}" <<'PY'
+import fnmatch, json, os, sys
+out, parts = sys.argv[1], json.load(open(os.path.join(sys.argv[1], "report.json")))["parts"]
+for spec in sys.argv[2:]:
+    name, n, first = (spec.split(":") + ["1", "0"])[:3]
+    if os.path.exists(os.path.join(out, name + ".stl")):
+        found = [name]
+    elif "*" in name:
+        found = [k for k in parts if fnmatch.fnmatch(k, name)]
+    else:
+        found = [k for k in parts if k.startswith(name + "-")]
+    if not found:
+        sys.exit("no %s in %s: run build.py first" % (name, out))
+    counts = [int(n) if "*" in name else 0] * len(found)
+    for i in range(0 if "*" in name else int(n)):
+        counts[(int(first) + i) % len(found)] += 1
+    for k, c in zip(found, counts):
+        if c:
+            print("%s:%d" % (os.path.join(out, k + ".stl"), c))
+PY
+)"
 specs=()
-for p in "${PARTS[@]}"; do
-  f="${p%%:*}"
-  n=1
-  [ "$f" != "$p" ] && n="${p##*:}"
-  [ -f "$OUT/$f.stl" ] || {
-    echo "no $OUT/$f.stl: run build.py first" >&2
-    exit 1
-  }
-  specs+=("$OUT/$f.stl:$n")
-done
+while IFS= read -r line; do specs+=("$line"); done <<<"$resolved"
 python3 -I "$HERE/plate.py" "$LAY" --x-min "$X_MIN" --edge 6 --gap 6 "${specs[@]}" >/dev/null
 stls=()
 for f in "$LAY"/*.stl; do stls+=("$f"); done

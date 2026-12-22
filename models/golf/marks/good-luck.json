@@ -1,0 +1,6 @@
+{
+  "id": "good-luck",
+  "about": "A set of good wishes in traditional characters: the tees take 吉 (good luck), 福 (blessing) and 順 (smooth going) in turn, 福 turned so it reads upside down when the tee stands in the ground (倒福, 'fortune has arrived'); the case's lid carries 馬到成功, 'success the moment the horse arrives'.",
+  "tees": ["ji.json", {"file": "fu.json", "turn": 180, "id": "fu-turned"}, "shun.json"],
+  "case": "ma-dao-cheng-gong.json"
+}
