@@ -148,11 +148,11 @@ and turn freely: `PIN_PRESS` and `PIN_FREE`.
 
 ## Print
 
-ABS on the auxiliary nozzle, which the X2D's AMS HT feeds: it is tough and gives a little where PLA would snap. The
-auxiliary nozzle can't reach within 20.5 mm of the plate's left edge, so `slice.sh` lays the parts out itself
-(`plate.py`), all to the right of that. 0.16 mm layers for the tees' rounded fronts; the tees and coupons nearly
+ABS: it is tough and gives a little where PLA would snap. It prints from the main nozzle, which reaches the whole
+plate; `NOZZLE=aux` slices it for the auxiliary nozzle instead, which can't reach within 20.5 mm of the plate's left
+edge, so `slice.sh` lays the parts out itself (`plate.py`) to the right of that. 0.16 mm layers for the tees' rounded fronts; the tees and coupons nearly
 solid (4 walls, 40 % infill), since they take a club's hit; a 3 mm brim, since ABS lifts at its corners. The
-Textured PEI plate. `MATERIAL=PETG` puts it all on the main nozzle.
+Textured PEI plate. `MATERIAL=PETG` slices it in PETG.
 
 | Plate (`PLATE=`) | What's on it | Time | Grams |
 |------------------|--------------|------|-------|

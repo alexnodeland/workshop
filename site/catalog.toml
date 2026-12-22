@@ -925,8 +925,8 @@ checks = [
 print.orientation = "The tees lying on their flat backs; the base as it sits; the lid on its top, with the mark on the plate."
 print.supports = "None: no face is flatter than 45 degrees, and the pin holes' tops and the lid mark's grooves bridge."
 print.material = "ABS"
-print.settings = "Bambu ABS on the X2D's auxiliary nozzle, 0.16 mm layers, 4 walls and 40 % infill (a tee takes a club's hit; the case on its own plate takes 3 walls and 15 %), a 3 mm brim, the bed at 90 °C."
-print.notes = ["Two 5 x 30 mm steel dowel pins for the hinges, pushed in from the case's ends.", "The auxiliary nozzle can't reach the plate's left 20.5 mm, so every part sits to the right of it."]
+print.settings = "Bambu ABS on the X2D's main nozzle, 0.16 mm layers, 4 walls and 40 % infill (a tee takes a club's hit; the case on its own plate takes 3 walls and 15 %), a 3 mm brim, the bed at 90 °C."
+print.notes = ["Two 5 x 30 mm steel dowel pins for the hinges, pushed in from the case's ends.", "Your ABS on the auxiliary nozzle instead? `NOZZLE=aux` slices the plates for it, every part clear of the plate's left 20.5 mm, which that nozzle can't reach."]
 print.coupon_first = true
 credits = ["rules", "bambu"]
 viewer = { stack = false, magnets = false }
