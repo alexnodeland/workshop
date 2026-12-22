@@ -83,9 +83,13 @@ def slice_info(rel):
     """What Bambu Studio's slicer wrote into a 3MF project: seconds, grams, the objects on the plate and the filament."""
     with zipfile.ZipFile(ROOT / rel) as z:
         root = ET.fromstring(z.read("Metadata/slice_info.config"))
+        model = ET.fromstring(z.read("Metadata/model_settings.config"))
     plate = root.find("plate")
     meta = {m.get("key"): m.get("value") for m in plate.findall("metadata")}
     objects = [o.get("name") for o in plate.findall("object")]
+    if not objects:  # the CLI leaves them out of slice_info when it keeps the parts where they are (--arrange 0)
+        objects = [next((m.get("value") for m in o.findall("metadata") if m.get("key") == "name"), "")
+                   for o in model.findall("object")]
     filament = [{"type": f.get("type"), "colour": f.get("color"), "grams": float(f.get("used_g") or 0)}
                 for f in plate.findall("filament")]
     return {"seconds": int(float(meta["prediction"])), "grams": float(meta["weight"]), "objects": objects,

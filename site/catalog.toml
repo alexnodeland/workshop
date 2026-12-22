@@ -86,6 +86,18 @@ fits something we measured, its notes say what was measured and how, and every s
 so it can be rebuilt for another window or another duct.
 """
 
+[[collections]]
+id = "golf"
+title = "Golf"
+blurb = "Golf tees that print lying down, with a mark of your own in the head, and a case that clicks shut on steel dowel pins."
+image = "golf-tees"
+credits = ["rules"]
+description = """
+Tees in three lengths, within the Rules of Golf's 4 inches, built to print strong: lying down, so the layers run
+along the shank instead of across it. The ball rests on the rim of a shallow dish in the head, and a mark of your own
+sits in the head's flat face: a flag on its pin here, or any set of strokes. The case holds three of each.
+"""
+
 # ---------------------------------------------------------------------------------------------------------- bins --
 
 [[families]]
@@ -861,6 +873,160 @@ report = { file = "models/exhaust/out/report.json", match = "^cuff coupon" }
 stl = "models/exhaust/out/coupon-cuff.stl"
 note = "We didn't print it: the cuff's sizes match a printed collar that already holds this duct."
 
+# ---------------------------------------------------------------------------------------------------------- golf --
+
+[[families]]
+id = "tees"
+collection = "golf"
+title = "Tees"
+blurb = "Golf tees that print lying down, and a case for them."
+
+[[models]]
+id = "golf-tees"
+family = "tees"
+title = "Golf tees and case"
+purpose = "Golf tees in three lengths, 54, 70 and 83 mm, that print lying down with a mark in the head, and a case for nine whose lid turns on two steel dowel pins and clicks shut."
+source = "models/golf/build.py"
+make = "make golf"
+readme = "models/golf/README.md"
+default = "case-base"
+description = """
+A tee printed standing has its layers across the shank and snaps where they meet. These print lying down: a flat back
+on the plate, and a rounded front that rises through a smooth neck to a flat-faced head. The mark is sunk 0.6 mm into
+that face, a flag on its pin here; any set of strokes in a small JSON file builds instead (`MARK=<file> make golf`).
+The ball sits in a shallow dish in the head's end, smaller than the ball, so it rests on the dish's rim all round.
+
+The case holds three of each length, heads at alternate ends so the rows nest, and each head stands 4 mm proud of
+its pocket to pinch. Its lid turns on two 5 x 30 mm steel dowel pins, pushed in from the case's ends: a printed pin
+splits along its layers, a steel one doesn't. It clicks shut on a sprung bar in the base's front, held only at its
+ends so it bends sideways, along its layers; the lid's lip, which would bend across them, stays stiff.
+
+The pins' holes are the sizes a PLA test print settled, 5.2 mm to press in and 5.4 mm to turn freely. These print in
+ABS, which shrinks more: **print the coupons first**. The case coupon tries two fits and the whole click; the head
+coupons show the mark at three sizes.
+"""
+checks = [
+  "Each tee one valid solid, within the rules' 4 inches, the right length, width and thickness.",
+  "Each tee's whole back on the plate, and no face off the plate facing down flatter than 45 degrees.",
+  "The smallest ball the rules allow, lowered onto each head, rests on the seat's rim all round the axis and touches nothing else.",
+  "The mark inside the head's flat face, every land between its strokes at least 0.45 mm, its grooves wider than a line.",
+  "The case shut touches nowhere; opening, the lip's ridge pushes only the sprung bar, then the lid swings clear past 110 degrees.",
+  "Each pin passes base, knuckle and base, flush with the case's end, and every pin hole has at least 1.2 mm of plastic round it, measured on the solids.",
+  "Every tee seats in its pocket, and the shut lid clears the heads.",
+  "Base and lid print with nothing flatter than 45 degrees, except the pin holes' tops and the lid mark's roofs, which bridge.",
+  "Every STL one watertight body.",
+]
+print.orientation = "The tees lying on their flat backs; the base as it sits; the lid on its top, with the mark on the plate."
+print.supports = "None: no face is flatter than 45 degrees, and the pin holes' tops and the lid mark's grooves bridge."
+print.material = "ABS"
+print.settings = "Bambu ABS on the X2D's auxiliary nozzle (its AMS HT), 0.16 mm layers, 4 walls and 40 % infill (a tee takes a club's hit), a 3 mm brim, the bed at 90 °C."
+print.notes = ["Two 5 x 30 mm steel dowel pins for the hinges, pushed in from the case's ends.", "The auxiliary nozzle can't reach the plate's left 20.5 mm, so every part sits to the right of it."]
+print.coupon_first = true
+credits = ["rules", "bambu"]
+viewer = { stack = false, magnets = false }
+slots = { "1" = ["{part}"] }
+features = [
+  { id = "contents", meshes = ["contents-*"], printed = false, label = "Tees" },
+]
+parameters = [
+  { id = "LENGTHS", label = "Lengths", unit = "mm", type = "text", default = "54,70,83", why = "2⅛, 2¾ and 3¼ in: irons, a driver, an oversized driver" },
+  { id = "MARK", label = "Mark", type = "text", default = "marks/flag.json", why = "a JSON file of strokes in a unit box; another builds into out/<its id>/" },
+  { id = "MARK_SIZE", label = "Mark size", unit = "mm", type = "float", default = 8.0, why = "a dense mark closes up below 8 mm" },
+  { id = "HEAD_W", label = "Head width", unit = "mm", type = "float", default = 14.0, why = "the seat, wide enough to hold the ball all round" },
+  { id = "HEAD_T", label = "Head thickness", unit = "mm", type = "float", default = 8.0, why = "off the plate; the ball sits on the rim within it" },
+  { id = "SHANK_W", label = "Shank width", unit = "mm", type = "float", default = 5.6, why = "a wooden tee is about 5 mm round" },
+  { id = "CASE_EACH", label = "Tees of each length in the case", type = "int", default = 3, why = "a set of nine" },
+  { id = "PIN_PRESS", label = "Press-fit hole", unit = "mm", type = "float", default = 5.2, why = "measured on a PLA test print; the coupon tries ABS" },
+  { id = "PIN_FREE", label = "Free-turning hole", unit = "mm", type = "float", default = 5.4, why = "measured on the same print" },
+  { id = "SNAP", label = "Click", unit = "mm", type = "float", default = 0.3, why = "how far the lid's ridge pushes the sprung bar" },
+]
+views = [
+  { id = "34", alt = "The case's base from above and in front, nine blue tees lying in their pockets, heads at alternate ends, and the hinge barrel along the back." },
+  { id = "top", alt = "The case's base from straight above: nine tees nesting head to point, the two hinge slots at the back and the sprung bar's slot along the front." },
+  { id = "lineup", alt = "Every part in a row: the 54, 70 and 83 mm tees, each with a flag sunk into its head, then the case's base holding nine and its lid with the flag on top." },
+]
+
+[[models.variants]]
+id = "54"
+label = "54 mm tee"
+params = { LENGTHS = "54" }
+stl = "models/golf/out/tee-54.stl"
+step = "models/golf/out/tee-54.step"
+report = "models/golf/out/report.json"
+holds = "a ball on its seat, 2⅛ in long"
+
+[[models.variants]]
+id = "70"
+label = "70 mm tee"
+params = { LENGTHS = "70" }
+stl = "models/golf/out/tee-70.stl"
+step = "models/golf/out/tee-70.step"
+report = "models/golf/out/report.json"
+holds = "a ball on its seat, 2¾ in long"
+
+[[models.variants]]
+id = "83"
+label = "83 mm tee"
+params = { LENGTHS = "83" }
+stl = "models/golf/out/tee-83.stl"
+step = "models/golf/out/tee-83.step"
+report = "models/golf/out/report.json"
+holds = "a ball on its seat, 3¼ in long"
+
+[[models.variants]]
+id = "case-base"
+label = "Case base"
+params = { CASE_EACH = 3 }
+stl = "models/golf/out/case-base.stl"
+step = "models/golf/out/case-base.step"
+report = { file = "models/golf/out/report.json", match = "^case(:| base)" }
+holds = "nine tees, three of each length"
+contents = ["models/golf/out/ref/case-tees.stl"]
+
+[[models.variants]]
+id = "case-lid"
+label = "Case lid"
+params = { CASE_EACH = 3 }
+stl = "models/golf/out/case-lid.stl"
+step = "models/golf/out/case-lid.step"
+report = { file = "models/golf/out/report.json", match = "^case(:| lid)" }
+upside_down = true
+
+[[models.plates]]
+file = "models/golf/out/golf-set.3mf"
+holds = { "case-base" = 1, "case-lid" = 1, "54" = 5, "70" = 5, "83" = 5 }
+note = "The case and fifteen tees: the nine it holds and six spares."
+
+[[models.plates]]
+file = "models/golf/out/golf-tees.3mf"
+holds = { "54" = 10, "70" = 10, "83" = 10 }
+
+[[models.plates]]
+file = "models/golf/out/golf-case.3mf"
+holds = { "case-base" = 1, "case-lid" = 1 }
+
+[[models.coupons]]
+id = "case-coupon"
+title = "Case coupon"
+purpose = "A short case with both hinges and the whole click, no pockets. Its left hinge (one dimple in the floor) presses into 5.2 mm and turns in 5.4; its right (two dimples) 5.3 and 5.5. The pin holes run through, so the pins come back out."
+files = ["models/golf/out/coupon-case-base.stl", "models/golf/out/coupon-case-lid.stl"]
+report = { file = "models/golf/out/report.json", match = "^case coupon" }
+stl = "models/golf/out/coupon-case-base.stl"
+
+[[models.coupons]]
+id = "mark-coupons"
+title = "Mark coupons"
+purpose = "The 70 mm tee's head with the mark at 8, 8.5 and 9 mm, to see which reads best."
+files = ["models/golf/out/coupon-head-8.stl", "models/golf/out/coupon-head-8.5.stl", "models/golf/out/coupon-head-9.stl"]
+report = "models/golf/out/report.json"
+stl = "models/golf/out/coupon-head-8.stl"
+
+[[models.coupons]]
+id = "coupon-plate"
+title = "Every coupon on one plate"
+purpose = "The case coupon, the three mark coupons and one tee of each length, laid out for the auxiliary nozzle."
+files = ["models/golf/out/golf-coupons.3mf"]
+
 # ------------------------------------------------------------------------------------------------------- credits --
 # Every name here appears in NOTICE (the site test checks it).
 
@@ -920,6 +1086,12 @@ how = "the layout and orientation, from their photos only; no files of theirs ar
 what = "Bambu Lab and X2D"
 who = "Bambu Lab"
 how = "trademarks of Bambu Lab; this project is not affiliated with or endorsed by Bambu Lab"
+
+[credits.rules]
+what = "The Rules of Golf: Equipment Rules"
+who = "The R&A and the USGA"
+url = "https://www.randa.org/en/rog/equipment-rules"
+how = "a tee's 4 inch limit and the smallest ball, 1.680 inches, which the build seats on every tee"
 
 [credits.blackmesa]
 what = "X2D Low-Profile 100mm Vertical fume Extractor"
