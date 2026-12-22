@@ -47,7 +47,8 @@ Models a part as one parametric FreeCAD script, `build.py`, run headless by `fre
 
 ### `remix-a-model`
 
-Starts a design from someone else's 3MF or STL. It copies the download to a scratch folder, reads its licence, takes
+Starts a design from someone else's 3MF or STL. From a MakerWorld page open in Bambu Studio, it reads the model and
+downloads the profile the person approves. It copies the download to a scratch folder, reads its licence, takes
 its parts out, looks at them and measures them, then builds your own: from scratch, taking ideas and layout but no
 geometry, for anything shared; or as an exact copy for a private remix, proven solid for solid, then changed.
 
@@ -57,7 +58,8 @@ geometry, for anything shared; or as an exact copy for a private remix, proven s
   measurements, STLs and renders of the source in scratch, never in the project; a `build.py` sized from standards
   and the real contents, or, for a private copy, one with the source's version and the changed one, a check that the
   copy matches the source, and region checks that what should stay did.
-- **Uses** the plugin's `measure_model.py` (licence, parts, height maps, pockets, sections) and `quick_render.py`
+- **Uses** `bambu_makerworld` and `bambu_makerworld_download` (a MakerWorld model, after the person's confirmation),
+  the plugin's `measure_model.py` (licence, parts, height maps, pockets, sections) and `quick_render.py`
   (quick Blender renders), `templates/probe_3mf.py` (distinct vertex values, for an exact copy), FreeCAD through
   `freecad-build`, `references/measuring.md` and `references/rebuild-and-prove.md`.
 

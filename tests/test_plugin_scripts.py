@@ -46,6 +46,8 @@ class GuardPrint(unittest.TestCase):
             "npx bambu-studio-mcp send --token t --yes",
             "node dist/bin.js send --token t --slot A2 --yes",
             "bambu-studio-mcp send --yes --token t",
+            "npx bambu-studio-mcp download --title T --designer d --profile p --licence l --yes",
+            "bun src/bin.ts download --yes --title T",
             "BAMBU_STUDIO_MCP_ALLOW_UNCONFIRMED=1 npx bambu-studio-mcp serve",
             "export BAMBU_STUDIO_MCP_ALLOW_UNCONFIRMED=1",
             "BAMBU_STUDIO_MCP_CONFIRM=client npx bambu-studio-mcp serve",
@@ -58,6 +60,8 @@ class GuardPrint(unittest.TestCase):
     def test_lets_everything_else_through(self):
         for cmd in [
             "npx bambu-studio-mcp send --token t --slot A2",
+            "npx bambu-studio-mcp download --title T --designer d --profile p --licence l",
+            "npx bambu-studio-mcp makerworld",
             "npx bambu-studio-mcp status",
             "git commit -m 'send --yes later'",
             "ls",

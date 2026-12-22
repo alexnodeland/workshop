@@ -93,7 +93,8 @@ The token lasts 10 minutes. The send clicks Send once and never retries. Its res
 The plugin's PreToolUse hook, [`guard-print.sh`](../plugins/workshop/hooks/scripts/guard-print.sh), reads every
 shell command Claude Code is about to run. It refuses one that would skip a person's confirmation:
 
-- `bambu-studio-mcp ... send ... --yes`, or the same through a local build's `bin.js`;
+- `bambu-studio-mcp ... send ... --yes` or `bambu-studio-mcp ... download ... --yes` (a MakerWorld download), or the
+  same through a local build's `bin.js`;
 - anything that sets `BAMBU_STUDIO_MCP_ALLOW_UNCONFIRMED` or `BAMBU_STUDIO_MCP_CONFIRM`.
 
 Those switches are for a person to set in their own config, never for an agent. From the shell without them,

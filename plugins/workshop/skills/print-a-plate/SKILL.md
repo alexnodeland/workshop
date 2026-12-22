@@ -69,7 +69,8 @@ that the bed is clear. Nothing else stands in for either.
      nothing was sent. Look at the preview's screenshot. If it plainly shows the slot you expect, say so, and the
      person may choose either way: approve a send with `slots` and `materials` left empty (the job, printer,
      plate, time and grams still checked), or press Send in the dialog themselves. Never drop a field from
-     `expect` without their say. (A fix to the dialog's parser is coming in bambu-studio-mcp; until then, this.)
+     `expect` without their say. An AMS HT's slot reads `HT-A`, or `HT` when its unit's letter can't be read
+     (bambu-studio-mcp 0.9.0): copy whichever the preview gave into `expect.slots`.
 9. **Read the result.** The tool clicks Send once and never retries.
    - `started`: the Device tab shows the job printing or preparing.
    - `unconfirmed`: the dialog closed but the Device tab didn't show the job yet. Wait 30 s and call

@@ -27,12 +27,18 @@ channel.
 | `bambu_instances` | The running Bambu Studio instances (one per open project) and their windows. Read-only |
 | `bambu_open` | Opens a `.3mf` and waits for its window, or uses an instance that already shows it |
 | `bambu_slice` | Slices the plate and waits until it can be printed. Returns a screenshot |
-| `bambu_status` | State, job, progress, layer and finish time from the Device tab. Read-only |
+| `bambu_status` | State, job, progress, layer and finish time, the AMS's slots and the temperatures, from the Device tab. Read-only |
 | `bambu_snapshot` | The printer camera's picture. Restarts the live view if Bambu Studio paused it |
+| `bambu_camera` | Live frames from the printer's own camera stream on your network, with ffmpeg. Clicks nothing |
+| `bambu_slot_colour` | The colour to give a project filament so Bambu Studio maps it to that AMS slot. Read-only |
 | `bambu_preview` | Opens and reads the Send print job dialog, and returns a token. Sends nothing |
 | `bambu_send` | Sends the previewed job, after its checks and the person's confirmation |
 | `bambu_cancel` | Closes the Send print job dialog without sending |
 | `bambu_close` | Closes a project's window, which ends its Bambu Studio instance. Stops at any question, such as whether to save |
+| `bambu_history` | Every print on the Bambu account, from the Home tab's Print History. Read-only |
+| `bambu_find_project` | A past print's project file, to open and print again. Reads files only |
+| `bambu_makerworld` | The MakerWorld model's page open in Bambu Studio: title, designer, licence, print profiles, description, first reviews |
+| `bambu_makerworld_download` | Downloads one print profile with Bambu Studio's Download and Open, after the person's confirmation; refuses unless the page shows what they approved |
 
 There is no pause, stop, home or move. [Printing safely](printing-safely.md) explains how a send is guarded.
 
@@ -55,7 +61,7 @@ There is no pause, stop, home or move. [Printing safely](printing-safely.md) exp
   `mcp-supervisor[bambu-studio]`. `WORKSHOP_MCP_SUPERVISOR=0` in Claude Code's environment runs the server without
   it.
 - **Configured:** `BAMBU_STUDIO_MCP_CONFIRM=client`. The server then relies on Claude Code's approval prompt, which
-  comes before every `bambu_send`, instead of also asking in a macOS dialog.
+  comes before every `bambu_send` and `bambu_makerworld_download`, instead of also asking in a macOS dialog.
 - **Tested on:** Bambu Studio 02.09.02.62 and macOS 27.2.1, with a Bambu Lab X2D, according to its README.
 
 ## freecad

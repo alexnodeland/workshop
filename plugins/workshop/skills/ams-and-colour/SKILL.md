@@ -59,6 +59,9 @@ The tool never clicks the mapping. Either:
   again before each print.
 - **Two slots of the same colour and type:** the app picks one. Say which you expect and put it in `expect`.
 - **Ext** in the dialog is the external spool holder, not the AMS.
+- **An AMS HT** (one slot) is `A` in `bambu_status`, but `HT-A` in the Send dialog, or `HT` when text recognition
+  misses its letter, which sits on the chip's border. It can feed either nozzle, as it's plumbed: read which from
+  `dialog.filaments[].nozzle`, never from where it sat last time.
 - **Two nozzles (X2D, H2D):** the dialog lists filaments under "Main Nozzle" and "Auxiliary Nozzle". On the X2D
   the auxiliary nozzle can't reach x < 20.5 mm, so a part placed there can't use its filament.
 - **Auto-refill** on the Device tab may switch to another slot of the same filament when a spool runs out.

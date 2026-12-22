@@ -127,7 +127,7 @@ The preview refuses with `PRINTER_BUSY` while a print is printing, preparing or 
 
 ### The print guard and the helper scripts
 
-- **The print guard** is a PreToolUse hook on the shell. It refuses a command that would send a print without the person's confirmation: `send --yes`, or the server's confirmation settings. It's a backstop: the main safeguard is Claude Code's own prompt before every send.
+- **The print guard** is a PreToolUse hook on the shell. It refuses a command that would send a print or download a MakerWorld model without the person's confirmation: `send --yes`, `download --yes`, or the server's confirmation settings. It's a backstop: the main safeguard is Claude Code's own prompt before every send.
 - **`bambu_presets.py`** flattens Bambu Studio's system presets into the complete files its command-line slicer needs, with your overrides.
 - **`project_presets.py`** makes a project exported by that slicer keep its tuned settings when the app opens it.
 - **`bambu_studio_mcp_update.py`** tells whether the running bambu-studio server is behind the newest release, fetches it, and restarts the server onto it without a reconnect.
