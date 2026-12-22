@@ -1,5 +1,5 @@
 {
- "commit": "eee1e55bfdcb2695ac71dd92a4298d95e9bd7af3",
+ "commit": "50229910719328263658c40f7f553c11e5c96964",
  "files": {
   "models/exhaust/out/coupon-cuff.3mf": {
    "asset": "coupon-cuff.3mf",
@@ -90,6 +90,91 @@
    "asset": "golf-tees.3mf",
    "sha256": "92daaaef53fca827d13b4c674b2eecec1c0996fbc6b915508b590bbc548abc32",
    "size": 8854195
+  },
+  "models/golf/out/good-luck/case-base.step": {
+   "asset": "good-luck-case-base.step",
+   "sha256": "2913559b10be38e936e626de1673cd66b120d78b205f4b08955d4f50b7697a55",
+   "size": 1041750
+  },
+  "models/golf/out/good-luck/case-base.stl": {
+   "asset": "good-luck-case-base.stl",
+   "sha256": "865ddcbfbf9cf921938e76a814f57bb633cefe92a3cd50e81114311ac22638ac",
+   "size": 290484
+  },
+  "models/golf/out/good-luck/case-lid.step": {
+   "asset": "good-luck-case-lid.step",
+   "sha256": "7b379338ca27cbe9b1ac1a930335fb909683008855d84d684cc9017d207fdb1f",
+   "size": 716239
+  },
+  "models/golf/out/good-luck/case-lid.stl": {
+   "asset": "good-luck-case-lid.stl",
+   "sha256": "1a46112b2dd91754b8b40ec97e9014dcf180659240744430cbbe652a8c7faeb8",
+   "size": 1359684
+  },
+  "models/golf/out/good-luck/coupon-head-fu-turned.stl": {
+   "asset": "good-luck-coupon-head-fu-turned.stl",
+   "sha256": "3ac236738acbb9aa497071f9ce9cc59840e81b4c76e866e4503250ae5848f208",
+   "size": 603184
+  },
+  "models/golf/out/good-luck/coupon-head-ji.stl": {
+   "asset": "good-luck-coupon-head-ji.stl",
+   "sha256": "614b95fbfc03f1ca10f8d15e9ac97c8307dc00b9123e78a545aa710fa4b4c873",
+   "size": 521484
+  },
+  "models/golf/out/good-luck/coupon-head-shun.stl": {
+   "asset": "good-luck-coupon-head-shun.stl",
+   "sha256": "fcd982b1b99cbc9c287c36784ff3062f952040b4d16d5b26375ef676742c258e",
+   "size": 557484
+  },
+  "models/golf/out/good-luck/golf-case.3mf": {
+   "asset": "good-luck-golf-case.3mf",
+   "sha256": "3c9fdeccb47381f39dd88a685ff27042adde9e83a85cf834bc5d3db7d099e61e",
+   "size": 1576674
+  },
+  "models/golf/out/good-luck/golf-coupons.3mf": {
+   "asset": "good-luck-golf-coupons.3mf",
+   "sha256": "136c5bc1793e3e07216df3c8a3e5b73a2dccf9a413002091a0709e924ec1e1ad",
+   "size": 2489467
+  },
+  "models/golf/out/good-luck/golf-set.3mf": {
+   "asset": "good-luck-golf-set.3mf",
+   "sha256": "6b9cb4e1e1a5ea09e7668a8c4dd8432fd6efc91c63fdded1f6fad0d010935f2a",
+   "size": 6796974
+  },
+  "models/golf/out/good-luck/golf-tees.3mf": {
+   "asset": "good-luck-golf-tees.3mf",
+   "sha256": "8786ad604b6bbccafb1c1e7f2cc14539f5a4dfeca65202cb5088a5d965e361e3",
+   "size": 9685733
+  },
+  "models/golf/out/good-luck/tee-54-ji.step": {
+   "asset": "good-luck-tee-54-ji.step",
+   "sha256": "e11e607cc501f8d4560522c560a1c0937d7208d6014342457b2b34cdd63e14d1",
+   "size": 494819
+  },
+  "models/golf/out/good-luck/tee-54-ji.stl": {
+   "asset": "good-luck-tee-54-ji.stl",
+   "sha256": "26b0cb4af449cf497e99b081728f1a5557194e44008df5145184281e8ef1b074",
+   "size": 618184
+  },
+  "models/golf/out/good-luck/tee-70-fu-turned.step": {
+   "asset": "good-luck-tee-70-fu-turned.step",
+   "sha256": "8d9cae44fb763090b563b1af5d49b780f1e961b13fa80dc3f7b9d1f3590f3626",
+   "size": 578254
+  },
+  "models/golf/out/good-luck/tee-70-fu-turned.stl": {
+   "asset": "good-luck-tee-70-fu-turned.stl",
+   "sha256": "14f71c74c4a2e9283332ea0edf34f44d61fa3bf4cec8932cbdc78a0477404749",
+   "size": 695384
+  },
+  "models/golf/out/good-luck/tee-83-shun.step": {
+   "asset": "good-luck-tee-83-shun.step",
+   "sha256": "31c72ab966680c53c26a006aaddca559d47d25786014a771ba98c69ad6797db7",
+   "size": 548857
+  },
+  "models/golf/out/good-luck/tee-83-shun.stl": {
+   "asset": "good-luck-tee-83-shun.stl",
+   "sha256": "2d9e86006c34d699f6938fad320d7b571ca690c4a245748698ec2c05d5dd5b29",
+   "size": 650184
   },
   "models/golf/out/tee-54.step": {
    "asset": "tee-54.step",
@@ -431,6 +516,31 @@
    "sha256": "db3c3068beb9c05e4ba6ce9dcbec5c49ab561200af17a630bfb2d626c31802bc",
    "size": 13016
   },
+  "site/glb/good-luck-case-base.glb": {
+   "asset": "good-luck-case-base.glb",
+   "sha256": "02fbca2e57503b982e74f964868b09630cd5c8bd46d1abc6d11ce75f55c712d1",
+   "size": 168540
+  },
+  "site/glb/good-luck-case-lid.glb": {
+   "asset": "good-luck-case-lid.glb",
+   "sha256": "c6bfdb0c36adadd11e3ddff1e2eb4dbc5d7daab49f801c836fd41f532dbb12c3",
+   "size": 60592
+  },
+  "site/glb/good-luck-tee-54-ji.glb": {
+   "asset": "good-luck-tee-54-ji.glb",
+   "sha256": "69d1b421e2fa3a6ff2a73cfd31c7258204f086fe743dbe926d3e8c979334aca7",
+   "size": 28968
+  },
+  "site/glb/good-luck-tee-70-fu-turned.glb": {
+   "asset": "good-luck-tee-70-fu-turned.glb",
+   "sha256": "82dfa99822fa993f68f35e9b7536765b4b832ad26f9ab698a355656bb284fe0d",
+   "size": 32840
+  },
+  "site/glb/good-luck-tee-83-shun.glb": {
+   "asset": "good-luck-tee-83-shun.glb",
+   "sha256": "7b91f7ea4bcfd01d0456785ee29c1478c446c23ceacfabf4e96a969532e347c0",
+   "size": 30452
+  },
   "site/glb/gridfinity-bin-1x1x1u-mag-fit0.05.glb": {
    "asset": "gridfinity-bin-1x1x1u-mag-fit0.05.glb",
    "sha256": "1d7bcb7146fbb7ecb55749d9b0da01c0ded191f9ed8e501e39b1c7f6967400c6",
@@ -522,5 +632,5 @@
    "size": 35592
   }
  },
- "release": "models-20261221-1"
+ "release": "models-20261222-1"
 }
