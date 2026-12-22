@@ -1,5 +1,5 @@
 {
- "commit": "50229910719328263658c40f7f553c11e5c96964",
+ "commit": "45aa1267f73877e0895caf043ca8521945a317d3",
  "files": {
   "models/exhaust/out/coupon-cuff.3mf": {
    "asset": "coupon-cuff.3mf",
@@ -73,23 +73,23 @@
   },
   "models/golf/out/golf-case.3mf": {
    "asset": "golf-case.3mf",
-   "sha256": "ada94e6cb3457c177c2d29b9042cc0156bee45d203dd7e58eac4e2d88c690074",
-   "size": 1203867
+   "sha256": "fa80f7b818d5209fb8ddd9156af6db402f73962e3840ba27dd0cbc6facae034b",
+   "size": 1199690
   },
   "models/golf/out/golf-coupons.3mf": {
    "asset": "golf-coupons.3mf",
-   "sha256": "41e985fc4c50507ee6f727ed3d7133c362f4db29fff7f392b52b7409f16ba623",
-   "size": 2322715
+   "sha256": "66148d96838a78a9b0fb7f6b35a2163d85345c888005473bdac1df7172b96246",
+   "size": 2277642
   },
   "models/golf/out/golf-set.3mf": {
    "asset": "golf-set.3mf",
-   "sha256": "8236a1e286b02819b17ee0a614032ff57bb26aca31bc3f842ad7ac8b85c9a68f",
-   "size": 6017128
+   "sha256": "458cacfd889187be4f16235e17423d1e3a44be2041f088cc11392290825e16ed",
+   "size": 5963918
   },
   "models/golf/out/golf-tees.3mf": {
    "asset": "golf-tees.3mf",
-   "sha256": "92daaaef53fca827d13b4c674b2eecec1c0996fbc6b915508b590bbc548abc32",
-   "size": 8854195
+   "sha256": "116a9acc501df3cd1297ce8b8cb5d588ee3d4a545768c27ed246e251bbd91449",
+   "size": 8831579
   },
   "models/golf/out/good-luck/case-base.step": {
    "asset": "good-luck-case-base.step",
@@ -128,23 +128,23 @@
   },
   "models/golf/out/good-luck/golf-case.3mf": {
    "asset": "good-luck-golf-case.3mf",
-   "sha256": "3c9fdeccb47381f39dd88a685ff27042adde9e83a85cf834bc5d3db7d099e61e",
-   "size": 1576674
+   "sha256": "0746350f276a4efde28df1df06d83a0708b07eb2ae98050efda2ce1024dd96a7",
+   "size": 1572397
   },
   "models/golf/out/good-luck/golf-coupons.3mf": {
    "asset": "good-luck-golf-coupons.3mf",
-   "sha256": "136c5bc1793e3e07216df3c8a3e5b73a2dccf9a413002091a0709e924ec1e1ad",
-   "size": 2489467
+   "sha256": "356ac2475873a74e85db81ab25ffe0b10245eef85102c4e800453f62126a649a",
+   "size": 2444551
   },
   "models/golf/out/good-luck/golf-set.3mf": {
    "asset": "good-luck-golf-set.3mf",
-   "sha256": "6b9cb4e1e1a5ea09e7668a8c4dd8432fd6efc91c63fdded1f6fad0d010935f2a",
-   "size": 6796974
+   "sha256": "f9cebe4a2338bcd825c8eb19c52cee8134e778c269335e9286903587a0e8a71e",
+   "size": 6747419
   },
   "models/golf/out/good-luck/golf-tees.3mf": {
    "asset": "good-luck-golf-tees.3mf",
-   "sha256": "8786ad604b6bbccafb1c1e7f2cc14539f5a4dfeca65202cb5088a5d965e361e3",
-   "size": 9685733
+   "sha256": "4d5f14960d88c86ae9d54a0f29c0cdb5e68ed1e8b81db868d9fb94cdbbf7dcc4",
+   "size": 9660713
   },
   "models/golf/out/good-luck/tee-54-ji.step": {
    "asset": "good-luck-tee-54-ji.step",
@@ -632,5 +632,5 @@
    "size": 35592
   }
  },
- "release": "models-20261222-1"
+ "release": "models-20261222-2"
 }
