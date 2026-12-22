@@ -8,8 +8,9 @@
 # it stands in the ground; y across its face; z up from the bed, out of its face. Looking down on the face with the
 # head at the top, the mark reads the right way round.
 #
-# MARK names a JSON file of strokes (marks/flag.json, the default). A mark from anywhere else is built into
-# out/<its id>/, so a private mark's files never mix with the ones the website publishes.
+# MARK names a JSON file of strokes (marks/flag.json, the default), or a set: a mark for each tee in turn and one for
+# the case's lid (marks/good-luck.json). Any other mark is built into out/<its id>/, so its files never mix with the
+# ones the website publishes.
 import json
 import math
 import os
@@ -101,13 +102,48 @@ FRONT_WALL = LIP_T + LIP_CLEAR + BAR_T + BAR_SLOT + INNER_WALL
 SNAP = env("SNAP", 0.3)               # how far the lip's ridge pushes the bar in, passing; 45-degree ramps both ways
 E_ABS = 2000.0                        # MPa, printed ABS: a round number for the estimates, not a measurement
 MU = 0.3                              # plastic on plastic, for the estimates
-LID_MARK = env("LID_MARK", 30.0)      # the mark on the lid, mm
+LID_MARK = env("LID_MARK", 30.0)      # the mark on the lid: its height, mm, unless a wide one needs less to fit
 LID_STROKE = env("LID_STROKE", 1.4)
+LID_EDGE = 6.0                        # the lid's mark stays this far inside its top's edges
 COUPON_CASE = (56.0, 20.0)            # the case coupon's inside: both hinges and the whole bar, no pockets
 
-with open(MARK) as f:
+
+
+def load_mark(ref, base):
+    """A mark: its strokes in a box one unit high and `width` wide (u right, v up). A file's own strokes; a row of
+    marks side by side, `gap` apart; or another mark, turned 180 degrees."""
+    if isinstance(ref, str):
+        path = os.path.join(base, ref)
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        base = os.path.dirname(path)
+    else:
+        data = ref
+    if "file" in data:
+        m = load_mark(data["file"], base)
+        if data.get("turn", 0) == 180:
+            w = m["width"]
+            m = dict(m, strokes=[[[w - u, 1 - v] for u, v in st] for st in m["strokes"]])
+        return dict(m, id=data.get("id", m["id"]))
+    if "row" in data:
+        gap, x, strokes = data.get("gap", 0.15), 0.0, []
+        for r in data["row"]:
+            m = load_mark(r, base)
+            strokes += [[[u + x, v] for u, v in st] for st in m["strokes"]]
+            x += m["width"] + gap
+        return {"id": data["id"], "strokes": strokes, "width": x - gap}
+    return {"id": data["id"], "strokes": data["strokes"], "width": data.get("width", 1.0)}
+
+
+with open(MARK, encoding="utf-8") as f:
     MARK_DATA = json.load(f)
 MARK_ID = MARK_DATA["id"]
+if "tees" in MARK_DATA:  # a set: the tees take its marks in turn; the lid has its own
+    TEE_MARKS = [load_mark(r, os.path.dirname(MARK)) for r in MARK_DATA["tees"]]
+    CASE_MARK = load_mark(MARK_DATA["case"], os.path.dirname(MARK)) if "case" in MARK_DATA else TEE_MARKS[0]
+else:
+    TEE_MARKS = [load_mark(os.path.basename(MARK), os.path.dirname(MARK))]
+    CASE_MARK = TEE_MARKS[0]
 DEFAULT_MARK = os.path.abspath(MARK) == os.path.join(HERE, "marks", "flag.json")
 OUT = os.path.join(HERE, "out") if DEFAULT_MARK else os.path.join(HERE, "out", MARK_ID)
 
@@ -219,9 +255,9 @@ def seg_dist(p, q, a, b):
     return min(pt_seg(p, a, b), pt_seg(q, a, b), pt_seg(a, p, q), pt_seg(b, p, q))
 
 
-def mark_lands(size, w):
+def mark_lands(mark, size, w):
     """The narrowest land between two strokes that don't touch (strokes that touch or cross are one groove)."""
-    segs = [[(u * size, v * size) for u, v in st] for st in MARK_DATA["strokes"]]
+    segs = [[(u * size, v * size) for u, v in st] for st in mark["strokes"]]
     worst = (math.inf, None)
     for i in range(len(segs)):
         for j in range(i + 1, len(segs)):
@@ -231,13 +267,13 @@ def mark_lands(size, w):
     return worst
 
 
-def mark_solid(L, size, w, depth):
+def mark_solid(L, mark, size, w, depth):
     """The grooves, to cut from the head's face. The unit box is centred on the head's flat, its up toward the
     head's end: u (right) runs to -y, v (up) to +x."""
     xm = L - HEAD_L / 2 - mark_shift()
     z0, h = HEAD_T - depth, depth + 1.0
     pieces = []
-    for st in MARK_DATA["strokes"]:
+    for st in mark["strokes"]:
         pts = [V(xm + (v - 0.5) * size, -(u - 0.5) * size, z0) for u, v in st]
         for p in pts:
             pieces.append(Part.makeCylinder(w / 2, h, p))
@@ -265,13 +301,13 @@ def dish_bite():
     return -(c.x - math.sqrt(DISH_R ** 2 - dz * dz))
 
 
-def mark_slack(L, size, w):
+def mark_slack(L, mark, size, w):
     """How far the mark's grooves stay inside the head's flat face, at the tightest place (negative: they leave
     it). Sampled along every stroke every 0.1 mm, against the face's width where each sample is."""
     xm = L - HEAD_L / 2 - mark_shift()
     x_lo, x_hi = L - HEAD_L, L - dish_bite()
     worst = math.inf
-    for st in MARK_DATA["strokes"]:
+    for st in mark["strokes"]:
         pts = [(xm + (v - 0.5) * size, -(u - 0.5) * size) for u, v in st]
         for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
             n = max(1, int(math.hypot(x1 - x0, y1 - y0) / 0.1))
@@ -281,8 +317,8 @@ def mark_slack(L, size, w):
     return worst
 
 
-def tee(L, size=MARK_SIZE, w=STROKE_W, depth=MARK_DEPTH):
-    return body(L).cut(mark_solid(L, size, w, depth))
+def tee(L, mark, size=MARK_SIZE, w=STROKE_W, depth=MARK_DEPTH):
+    return body(L).cut(mark_solid(L, mark, size, w, depth))
 
 
 # --- Checks on the mesh ---
@@ -365,7 +401,7 @@ def convex_hull(points):
     return lower[:-1] + upper[:-1]
 
 
-def check_tee(rep, label, s, m, L, size, w, depth):
+def check_tee(rep, label, s, m, L, mark, size, w, depth):
     bb = s.BoundBox
     rep.check(f"{label}: one valid solid", s.isValid() and len(s.Solids) == 1)
     rep.check(f"{label}: within the rules' 4 in ({MAX_LEN} mm)", bb.XLength <= MAX_LEN + 1e-6,
@@ -388,10 +424,10 @@ def check_tee(rep, label, s, m, L, size, w, depth):
     inner = min((math.hypot(y, z) for y, z in touch), default=0.0)
     rep.check(f"{label}: the ball touches only the rim, not the dish's floor", inner >= SEAT_R - 0.3,
               f"its nearest contact {inner:.2f} mm from the axis")
-    slack = mark_slack(L, size, w)
+    slack = mark_slack(L, mark, size, w)
     rep.check(f"{label}: the mark inside the head's flat face by {FACE_MARGIN} mm", slack >= FACE_MARGIN - 1e-6,
               f"{slack:.2f} mm at the tightest")
-    land, pair = mark_lands(size, w)
+    land, pair = mark_lands(mark, size, w)
     rep.check(f"{label}: every land between strokes at least {MIN_LAND} mm", land >= MIN_LAND,
               f"narrowest {land:.2f} mm, between strokes {pair[0]} and {pair[1]}" if pair else "no separate strokes")
     rep.check(f"{label}: grooves wider than a line and shallower than the head", w >= 0.45 and depth < HEAD_T - SHANK_T,
@@ -577,13 +613,28 @@ def case_parts(il, rows, fits=((PIN_PRESS, PIN_FREE),) * 2, through=False):
     return base, lid, iw, ys, f, hs
 
 
+def lid_mark_size(f):
+    """The lid's mark: LID_MARK high, or less if it's too wide to stay LID_EDGE inside the lid's top."""
+    room = min((f["x1"] - f["x0"] - 2 * LID_EDGE - LID_STROKE) / CASE_MARK["width"], f["y1"] - f["y0"] - 2 * LID_EDGE - LID_STROKE)
+    return min(LID_MARK, room)
+
+
+def lid_mark_edge(f):
+    """How far the lid's mark stays inside the lid's top, at the nearest stroke."""
+    size = lid_mark_size(f)
+    xm, ym, w = (f["x0"] + f["x1"]) / 2, (f["y0"] + f["y1"]) / 2, CASE_MARK["width"]
+    pts = [(xm + (u - w / 2) * size, ym + (v - 0.5) * size) for st in CASE_MARK["strokes"] for u, v in st]
+    return min(min(x - f["x0"], f["x1"] - x, y - f["y0"], f["y1"] - y) for x, y in pts) - LID_STROKE / 2
+
+
 def lid_mark(lid, f):
-    """The mark, big, in the middle of the lid's top, read from the front: up toward the hinges."""
-    size, w, depth = LID_MARK, LID_STROKE, MARK_DEPTH
+    """The case's mark, big, in the middle of the lid's top, read from the front: up toward the hinges."""
+    size, w, depth = lid_mark_size(f), LID_STROKE, MARK_DEPTH
     xm, ym, z_top = (f["x0"] + f["x1"]) / 2, (f["y0"] + f["y1"]) / 2, f["z_t"]
+    half = CASE_MARK["width"] / 2
     pieces = []
-    for st in MARK_DATA["strokes"]:
-        pts = [V(xm + (u - 0.5) * size, ym + (v - 0.5) * size, z_top - depth) for u, v in st]
+    for st in CASE_MARK["strokes"]:
+        pts = [V(xm + (u - half) * size, ym + (v - 0.5) * size, z_top - depth) for u, v in st]
         for p in pts:
             pieces.append(Part.makeCylinder(w / 2, depth + 1, p))
         for p, q in zip(pts, pts[1:]):
@@ -716,10 +767,12 @@ def pin_wall(solid, x, f):
 
 
 def seated_tees(il, rows, ys, marked=False):
-    """The tees where they lie in the case: forward ones with the head toward +x, the others turned round."""
-    tees = []
+    """The tees where they lie in the case: forward ones with the head toward +x, the others turned round. Each
+    length's tees take the set's marks in turn."""
+    tees, seen = [], {}
     for (L, fwd), yc in zip(rows, ys):
-        t = tee(L) if marked else body(L)
+        k = seen[L] = seen.get(L, -1) + 1
+        t = tee(L, TEE_MARKS[k % len(TEE_MARKS)]) if marked else body(L)
         if not fwd:
             t.rotate(V(0, 0, 0), V(0, 0, 1), 180)
             t.translate(V(CLEAR + L, yc, CASE_FLOOR))
@@ -741,40 +794,47 @@ def assembly_mesh(parts, path):
 def main():
     rep = Report("report")
     rep.check("the seat's sphere is smaller than the ball, so the ball sits on the rim", DISH_R < BALL_D / 2)
-    rep.check("the mark's strokes are a stroke list", all(len(st) >= 2 for st in MARK_DATA["strokes"]),
-              f"{len(MARK_DATA['strokes'])} strokes in {os.path.basename(MARK)}")
+    marks = TEE_MARKS + ([CASE_MARK] if CASE_MARK not in TEE_MARKS else [])
+    rep.check("the mark's strokes are a stroke list", all(len(st) >= 2 for mk in marks for st in mk["strokes"]),
+              ", ".join(f"{len(mk['strokes'])} strokes in {mk['id']}" for mk in marks))
     for L in LENGTHS:
-        name = f"tee-{L:g}"
-        s = tee(L)
-        m = export(rep, name, s, name)
-        check_tee(rep, name, s, m, L, MARK_SIZE, STROKE_W, MARK_DEPTH)
-        rep.part(name, length=round(L, 2), inches=round(L / 25.4, 3), volume_mm3=round(s.Volume, 1),
-                 grams_abs=round(s.Volume / 1000 * 1.05, 2), mark=MARK_ID, mark_mm=MARK_SIZE)
+        for mk in TEE_MARKS:  # one mark: tee-54; a set's: tee-54-<mark>
+            name = f"tee-{L:g}" + (f"-{mk['id']}" if len(TEE_MARKS) > 1 else "")
+            s = tee(L, mk)
+            m = export(rep, name, s, name)
+            check_tee(rep, name, s, m, L, mk, MARK_SIZE, STROKE_W, MARK_DEPTH)
+            rep.part(name, length=round(L, 2), inches=round(L / 25.4, 3), volume_mm3=round(s.Volume, 1),
+                     grams_abs=round(s.Volume / 1000 * 1.05, 2), mark=mk["id"], mark_mm=MARK_SIZE)
 
     Lc = sorted(LENGTHS)[len(LENGTHS) // 2]
     cut_x = Lc - HEAD_L - NECK_L - COUPON_SHANK
-    for size in COUPON_SIZES:
-        name = f"coupon-head-{size:g}"
-        s = tee(Lc, size).common(Part.makeBox(Lc, 50, 50, V(cut_x, -25, -1)))
+    # one mark: its head at three sizes; a set's: each mark's head at MARK_SIZE
+    heads = [(f"coupon-head-{z:g}", TEE_MARKS[0], z) for z in COUPON_SIZES] if len(TEE_MARKS) == 1 else \
+        [(f"coupon-head-{mk['id']}", mk, MARK_SIZE) for mk in TEE_MARKS]
+    for name, mk, size in heads:
+        s = tee(Lc, mk, size).common(Part.makeBox(Lc, 50, 50, V(cut_x, -25, -1)))
         s.translate(V(-cut_x, 0, 0))
         m = export(rep, name, s, name, step=False)
         rep.check(f"{name}: one valid solid", s.isValid() and len(s.Solids) == 1)
-        land, _ = mark_lands(size, STROKE_W)
-        slack = mark_slack(Lc, size, STROKE_W)
+        land, _ = mark_lands(mk, size, STROKE_W)
+        slack = mark_slack(Lc, mk, size, STROKE_W)
         rep.check(f"{name}: the mark {FACE_MARGIN} mm inside the face, every land at least {MIN_LAND} mm",
                   land >= MIN_LAND and slack >= FACE_MARGIN - 1e-6,
                   f"narrowest land {land:.2f} mm; {slack:.2f} mm inside the face at the tightest")
         area, flattest = overhang(m)
         rep.check(f"{name}: nothing faces down flatter than 45 degrees", area < 0.01, f"{area:.3f} mm2")
-        rep.part(name, length=round(s.BoundBox.XLength, 2), mark_mm=size)
+        rep.part(name, length=round(s.BoundBox.XLength, 2), mark=mk["id"], mark_mm=size)
 
     il = max(LENGTHS) + 2 * CLEAR
     rows = case_rows()
     base, lid, iw, ys, f, hs = case_parts(il, rows)
     lid = lid_mark(lid, f)
     check_case(rep, "case", base, lid, il, iw, rows, ys, f, hs)
-    land, _ = mark_lands(LID_MARK, LID_STROKE)
+    land, _ = mark_lands(CASE_MARK, lid_mark_size(f), LID_STROKE)
     rep.check(f"case lid: the mark's lands at least {MIN_LAND} mm", land >= MIN_LAND, f"{land:.2f} mm")
+    edge = lid_mark_edge(f)
+    rep.check(f"case lid: the mark at least {LID_EDGE:g} mm inside the lid's top", edge >= LID_EDGE - 1e-6,
+              f"{CASE_MARK['id']}, {lid_mark_size(f):.1f} mm high; {edge:.1f} mm from the nearest edge")
     export(rep, "case base", to_bed(base), "case-base")
     export(rep, "case lid", lid_to_print(lid), "case-lid")
     assembly_mesh([base, opened(lid, f, 100)] + seated_tees(il, rows, ys, marked=True),

@@ -2,14 +2,15 @@
 
 A set of golf tees in three lengths, each with a mark sunk into its head, and a case that holds three of each, built
 and checked by `build.py`: `make golf` from the repository's root (FreeCAD), then `make -C models/golf slice` for the
-Bambu Studio projects. The mark is a parameter: `marks/flag.json` (a flag on its pin) by default, or any JSON file of
-strokes.
+Bambu Studio projects. The mark is a parameter: `marks/flag.json` (a flag on its pin) by default, any JSON file of
+strokes, or a set of marks such as `marks/good-luck.json`: good wishes in Chinese characters on the tees, and
+馬到成功 on the case's lid.
 
 | File | What it is |
 |------|------------|
-| `out/tee-54.stl`, `tee-70.stl`, `tee-83.stl` (and `.step`) | The tees, lying on their backs as they print |
+| `out/tee-54.stl`, `tee-70.stl`, `tee-83.stl` (and `.step`) | The tees, lying on their backs as they print (a set's: `tee-54-<mark>`, one per mark) |
 | `out/case-base.stl`, `case-lid.stl` (and `.step`) | The case: the base as it sits, the lid on its top as it prints |
-| `out/coupon-head-8.stl`, `-8.5`, `-9` | The 70 mm tee's head with the mark at three sizes, to see which reads best |
+| `out/coupon-head-8.stl`, `-8.5`, `-9` | The 70 mm tee's head with the mark at three sizes, to see which reads best (a set's: each of its marks, `coupon-head-<mark>`) |
 | `out/coupon-case-base.stl`, `coupon-case-lid.stl` | A short case with both hinges and the whole click, no pockets: two pin fits to try |
 | `out/golf-coupons.3mf`, `golf-set.3mf`, `golf-tees.3mf`, `golf-case.3mf` | The plates, sliced for the X2D in ABS (`slice.sh`) |
 | `out/ref/case-open.stl`, `case-shut.stl`, `case-tees.stl` | The case assembled, and its nine tees where they lie in the base (the website's stand-ins); not print files |
@@ -22,10 +23,34 @@ A mark is a list of strokes in a unit box, u to the right and v up, each a polyl
 {"id": "flag", "strokes": [[[0.32, 0.08], [0.32, 0.94]], [[0.32, 0.94], [0.84, 0.79], [0.32, 0.64]]]}
 ```
 
-`MARK=<file> make golf` builds with it, into `out/<its id>/`, so a private mark's files never mix with the ones
-the website offers; `MARK=<file> make -C models/golf slice` slices those. Keep a private mark outside the repository.
-The build checks the mark on every head: inside the flat face by 0.8 mm, and at least 0.45 mm of plastic between
-strokes that don't touch. A dense mark (a character of ten strokes) needs about 8 mm: at 7 mm its land check fails.
+`MARK=<file> make golf` builds with it, into `out/<its id>/`, so its files never mix with the ones the website offers;
+`MARK=<file> make -C models/golf slice` slices those. Keep a private mark outside the repository. The build checks the
+mark on every head: inside the flat face by 0.8 mm, and at least 0.45 mm of plastic between strokes that don't touch.
+A dense mark (a character of ten strokes or more) needs about 8 mm: at 7 mm its land check fails. Strokes that meet
+must cross or end on one another: two that stop just short leave a sliver of plastic, and the land check fails.
+
+A mark file can also be made of other marks, by path from its own folder:
+
+- `{"id": "...", "row": ["a.json", "b.json"], "gap": 0.15}`: marks side by side, read left to right. A wide mark on
+  the lid is made smaller to stay `LID_EDGE` (6 mm) inside the lid's top.
+- `{"file": "a.json", "turn": 180, "id": "..."}`: a mark turned upside down.
+- A set, `{"id": "...", "tees": [...], "case": ...}`: each length's tees take the set's marks in turn, one STL per
+  mark, and the case's lid has its own. The case holds three of each length, so a set of three marks puts each mark
+  once on every length. The plates deal the marks evenly: the set's fifteen tees are five of each.
+
+### The good-luck set
+
+`marks/good-luck.json`: good wishes in traditional Chinese characters, drawn here as strokes in stroke order.
+
+| Where | Mark | Meaning |
+|-------|------|---------|
+| Tees | 吉 (`ji.json`) | Good luck |
+| Tees | 福 (`fu.json`), turned | Blessing. It reads upside down when the tee stands in the ground: 倒福, "fortune has arrived", as 福 is hung upside down at New Year |
+| Tees | 順 (`shun.json`) | Smooth going |
+| Lid | 馬到成功 (`ma-dao-cheng-gong.json`: `ma`, `dao`, `cheng`, `gong`) | "Success the moment the horse arrives": the stock wish for success, 16.9 mm high |
+
+In Chinese custom gold and red are lucky colours, black and white belong to mourning, and four of anything is
+avoided. `COLOUR` picks the slot: `COLOUR='#FFD700' MARK=marks/good-luck.json make -C models/golf slice`.
 
 ## The tee
 
@@ -110,6 +135,7 @@ flatter than 45° and 1.5 mm of plastic between the flat and the hole.
   of wall between pockets.
 - Base and lid as they print: no face off the bed facing down flatter than 45°, except the pin holes' tops (a 5 mm
   round hole bridges itself) and the lid mark's roofs.
+- The lid's mark: at least 0.45 mm between strokes that don't touch, and at least 6 mm inside the lid's top.
 
 ## The case coupon
 
@@ -133,6 +159,9 @@ Textured PEI plate. `MATERIAL=PETG` puts it all on the main nozzle.
 | `set` | The case and five of each tee, which fills the plate: the nine it holds and six spares (`EACH=3`: 3.07 h, 74.9 g) | 3.68 h | 88.7 |
 | `tees` | Ten of each tee | 3.33 h | 69.3 |
 | `case` | The case alone (3 walls, 15 % infill) | 2.00 h | 50.5 |
+
+The good-luck set's plates: coupons 1.49 h, 26.9 g (a head coupon and a tee for each mark); set 3.78 h, 88.7 g; tees
+3.40 h, 69.2 g; case 2.07 h, 50.6 g.
 
 The tees weigh 2.5, 2.9 and 3.3 g. Print the coupons first: the mark's size, the pins' fits, the click, and a tee of
 each length to try on the range.

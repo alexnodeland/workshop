@@ -177,7 +177,7 @@ The bambu-studio server is the exception. It runs a 0.x release from npm, normal
 |---|---|
 | [Gridfinity](models/gridfinity/) | Bins of any size with press-fit magnets and a snug stacking lip, a stackable 6x5 project tray, an electronics bench (resistor bins, breadboards, jumper wires, a pin board), and holders for the Bambu Lab X2D's hotends and nozzle socks |
 | [Exhaust](models/exhaust/) | A window vent that takes a printer's 100 mm (4-inch) exhaust duct out under a double-hung window's sash, its cuff turned down along the wall |
-| [Golf](models/golf/) | Golf tees in three lengths that print lying down, with a mark of your own sunk into the head, and a case for nine whose lid turns on steel dowel pins and clicks shut |
+| [Golf](models/golf/) | Golf tees in three lengths that print lying down, with a mark of your own sunk into the head (a flag, or a set of good wishes in Chinese characters), and a case for nine whose lid turns on steel dowel pins and clicks shut |
 
 Every model has a page on [workshop.alexnodeland.com](https://workshop.alexnodeland.com): pictures, a 3D view, its size, print time and grams, every check its build ran, and the STL, STEP and 3MF files. Those files are build outputs, kept out of git so that cloning this marketplace stays light: they are a [release](https://github.com/alexnodeland/workshop/releases)'s assets, pinned by [`site/models.lock.json`](site/models.lock.json). Projects with their own electronics, firmware or release cycle keep their own repositories. [ROADMAP.md](ROADMAP.md) says what comes next: more families, shared mechanisms (hinges, clasps), and builders on the website that make any size in your browser.
 
