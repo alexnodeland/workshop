@@ -130,7 +130,7 @@ Textured PEI plate. `MATERIAL=PETG` puts it all on the main nozzle.
 | Plate (`PLATE=`) | What's on it | Time | Grams |
 |------------------|--------------|------|-------|
 | `coupons` (the default) | The three head coupons, the case coupon, one tee of each length | 1.47 h | 26.9 |
-| `set` | The case and three of each tee; `EACH=5` fills the plate with five of each | 3.07 h | 74.9 |
+| `set` | The case and five of each tee, which fills the plate: the nine it holds and six spares (`EACH=3`: 3.07 h, 74.9 g) | 3.68 h | 88.7 |
 | `tees` | Ten of each tee | 3.33 h | 69.3 |
 | `case` | The case alone (3 walls, 15 % infill) | 2.00 h | 50.5 |
 

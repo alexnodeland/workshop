@@ -4,7 +4,8 @@
 #                               # one tee of each length to try on the range
 #   PLATE=tees ./slice.sh       # EACH tees of every length (default 10: a full plate, 3.4 h)
 #   PLATE=case ./slice.sh       # the case's base and lid
-#   PLATE=set ./slice.sh        # the case and EACH tees of every length on one plate (default 3: the set it holds)
+#   PLATE=set ./slice.sh        # the case and EACH tees of every length on one plate (default 5: the plate's fill;
+#                               # EACH=3 is just the set the case holds)
 # MARK=<file> slices the parts built with that mark (out/<its id>/), as build.py does.
 # ABS by default, on the auxiliary nozzle, which the X2D's AMS HT feeds: tough, and it gives a little on a mishit
 # where PLA would snap. MATERIAL=PETG puts it on the main nozzle. COLOUR picks the AMS slot: the project's colour
@@ -23,26 +24,26 @@ LAYER="${LAYER:-0.16}"
 MACHINE="Bambu Lab X2D 0.4 nozzle"
 PROCESS="${LAYER}mm Standard @BBL X2D"
 case "$MATERIAL" in
-ABS) FILAMENT="Bambu ABS @BBL X2D 0.4 nozzle" EXTRUDER=2 X_MIN=20.5 ;;
-PETG) FILAMENT="Bambu PETG Basic @BBL X2D 0.4 nozzle" EXTRUDER=1 X_MIN=0 ;;
-*)
-  echo "MATERIAL is ABS or PETG" >&2
-  exit 1
-  ;;
+  ABS) FILAMENT="Bambu ABS @BBL X2D 0.4 nozzle" EXTRUDER=2 X_MIN=20.5 ;;
+  PETG) FILAMENT="Bambu PETG Basic @BBL X2D 0.4 nozzle" EXTRUDER=1 X_MIN=0 ;;
+  *)
+    echo "MATERIAL is ABS or PETG" >&2
+    exit 1
+    ;;
 esac
 OUT="$HERE/out"
 if [ -n "${MARK:-}" ]; then
   OUT="$HERE/out/$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["id"])' "$MARK")"
 fi
 case "$PLATE" in
-coupons) PARTS=(coupon-head-8 coupon-head-8.5 coupon-head-9 coupon-case-base coupon-case-lid tee-54 tee-70 tee-83) ;;
-tees) PARTS=("tee-54:${EACH:-10}" "tee-70:${EACH:-10}" "tee-83:${EACH:-10}") ;;
-case) PARTS=(case-base case-lid) ;;
-set) PARTS=(case-base case-lid "tee-54:${EACH:-3}" "tee-70:${EACH:-3}" "tee-83:${EACH:-3}") ;;
-*)
-  echo "PLATE is coupons, tees, case or set" >&2
-  exit 1
-  ;;
+  coupons) PARTS=(coupon-head-8 coupon-head-8.5 coupon-head-9 coupon-case-base coupon-case-lid tee-54 tee-70 tee-83) ;;
+  tees) PARTS=("tee-54:${EACH:-10}" "tee-70:${EACH:-10}" "tee-83:${EACH:-10}") ;;
+  case) PARTS=(case-base case-lid) ;;
+  set) PARTS=(case-base case-lid "tee-54:${EACH:-5}" "tee-70:${EACH:-5}" "tee-83:${EACH:-5}") ;;
+  *)
+    echo "PLATE is coupons, tees, case or set" >&2
+    exit 1
+    ;;
 esac
 NAME="golf-$PLATE"
 # tees and coupons nearly solid (they take a club's hit); the case on its own as it comes. A plate has one process,
