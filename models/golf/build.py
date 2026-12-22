@@ -780,6 +780,7 @@ def main():
     assembly_mesh([base, opened(lid, f, 100)] + seated_tees(il, rows, ys, marked=True),
                   os.path.join(OUT, "ref", "case-open.stl"))
     assembly_mesh([base, lid], os.path.join(OUT, "ref", "case-shut.stl"))
+    assembly_mesh(seated_tees(il, rows, ys, marked=True), os.path.join(OUT, "ref", "case-tees.stl"))  # the site's
     bb = base.fuse(lid).BoundBox
     rep.part("case", outside=[round(bb.XLength, 1), round(bb.YLength, 1), round(bb.ZLength, 1)],
              tees=[f"{L:g}" for L, _ in rows], pins=f"{len(hs)} x 5 x {PIN_L:g} mm",

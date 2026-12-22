@@ -1,4 +1,242 @@
 {
+ "case-base": {
+  "checks": [
+   {
+    "check": "case: base and lid each one valid solid",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "case: shut, the lid touches the base nowhere it shouldn't",
+    "detail": "0.000 mm3",
+    "ok": true
+   },
+   {
+    "check": "case: it clicks: opening, the lip's ridge pushes the bar in, and nothing else is in the way",
+    "detail": "up to 1.214 mm3 in the way, all of it on the bar; the ridge is past it at 1.5 degrees",
+    "ok": true
+   },
+   {
+    "check": "case: then it opens past 110 degrees without touching",
+    "detail": "clear from 1.5 to 150 degrees; it stops at 163 degrees, +6.0 mm behind and -2.5 mm above the axis (the barrel)",
+    "ok": true
+   },
+   {
+    "check": "case: the bar bends at most 1 % (within its layers), a click of 5 to 20 N (estimates)",
+    "detail": "21 N/mm, 6.4 N to push it 0.3 mm, about 12 N to open; strain 0.31%",
+    "ok": true
+   },
+   {
+    "check": "case: the left pin (5 x 30 mm) passes base, knuckle and base, flush with the end",
+    "detail": "press 5.2 in the base, free 5.4 in the lid; overlap 0.000 mm3",
+    "ok": true
+   },
+   {
+    "check": "case: the left hinge's holes closed, with at least 1.2 mm round each (measured on the solids at each third's middle)",
+    "detail": "base, knuckle, base: 1.60 mm, 1.50 mm, 1.60 mm",
+    "ok": true
+   },
+   {
+    "check": "case: the right pin (5 x 30 mm) passes base, knuckle and base, flush with the end",
+    "detail": "press 5.2 in the base, free 5.4 in the lid; overlap 0.000 mm3",
+    "ok": true
+   },
+   {
+    "check": "case: the right hinge's holes closed, with at least 1.2 mm round each (measured on the solids at each third's middle)",
+    "detail": "base, knuckle, base: 1.60 mm, 1.50 mm, 1.60 mm",
+    "ok": true
+   },
+   {
+    "check": "case: every tee seats in its pocket with nothing in the way",
+    "detail": "9 tees; the worst overlap 0.000 mm3",
+    "ok": true
+   },
+   {
+    "check": "case: the shut lid clears the heads",
+    "detail": "0.50 mm above them",
+    "ok": true
+   },
+   {
+    "check": "case: a head stands proud of the pockets' walls, to pinch",
+    "detail": "4.0 mm",
+    "ok": true
+   },
+   {
+    "check": "case: at least 0.84 mm of wall between pockets",
+    "detail": "0.84 mm",
+    "ok": true
+   },
+   {
+    "check": "case base: nothing faces down flatter than 45 degrees as it prints",
+    "detail": "0.001 mm2; the flattest 44.3 degrees; the pin holes' tops bridge themselves",
+    "ok": true
+   },
+   {
+    "check": "case base: STL one watertight body",
+    "detail": "",
+    "ok": true
+   }
+  ],
+  "dims": {},
+  "source": "models/golf/out/report.json"
+ },
+ "case-lid": {
+  "checks": [
+   {
+    "check": "case: base and lid each one valid solid",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "case: shut, the lid touches the base nowhere it shouldn't",
+    "detail": "0.000 mm3",
+    "ok": true
+   },
+   {
+    "check": "case: it clicks: opening, the lip's ridge pushes the bar in, and nothing else is in the way",
+    "detail": "up to 1.214 mm3 in the way, all of it on the bar; the ridge is past it at 1.5 degrees",
+    "ok": true
+   },
+   {
+    "check": "case: then it opens past 110 degrees without touching",
+    "detail": "clear from 1.5 to 150 degrees; it stops at 163 degrees, +6.0 mm behind and -2.5 mm above the axis (the barrel)",
+    "ok": true
+   },
+   {
+    "check": "case: the bar bends at most 1 % (within its layers), a click of 5 to 20 N (estimates)",
+    "detail": "21 N/mm, 6.4 N to push it 0.3 mm, about 12 N to open; strain 0.31%",
+    "ok": true
+   },
+   {
+    "check": "case: the left pin (5 x 30 mm) passes base, knuckle and base, flush with the end",
+    "detail": "press 5.2 in the base, free 5.4 in the lid; overlap 0.000 mm3",
+    "ok": true
+   },
+   {
+    "check": "case: the left hinge's holes closed, with at least 1.2 mm round each (measured on the solids at each third's middle)",
+    "detail": "base, knuckle, base: 1.60 mm, 1.50 mm, 1.60 mm",
+    "ok": true
+   },
+   {
+    "check": "case: the right pin (5 x 30 mm) passes base, knuckle and base, flush with the end",
+    "detail": "press 5.2 in the base, free 5.4 in the lid; overlap 0.000 mm3",
+    "ok": true
+   },
+   {
+    "check": "case: the right hinge's holes closed, with at least 1.2 mm round each (measured on the solids at each third's middle)",
+    "detail": "base, knuckle, base: 1.60 mm, 1.50 mm, 1.60 mm",
+    "ok": true
+   },
+   {
+    "check": "case: every tee seats in its pocket with nothing in the way",
+    "detail": "9 tees; the worst overlap 0.000 mm3",
+    "ok": true
+   },
+   {
+    "check": "case: the shut lid clears the heads",
+    "detail": "0.50 mm above them",
+    "ok": true
+   },
+   {
+    "check": "case: a head stands proud of the pockets' walls, to pinch",
+    "detail": "4.0 mm",
+    "ok": true
+   },
+   {
+    "check": "case: at least 0.84 mm of wall between pockets",
+    "detail": "0.84 mm",
+    "ok": true
+   },
+   {
+    "check": "case lid: nothing faces down flatter than 45 degrees as it prints",
+    "detail": "0.000 mm2; the flattest 44.1 degrees; the pin holes' tops bridge themselves; so do the mark's roofs on the plate face",
+    "ok": true
+   },
+   {
+    "check": "case lid: the mark's lands at least 0.45 mm",
+    "detail": "15.40 mm",
+    "ok": true
+   },
+   {
+    "check": "case lid: STL one watertight body",
+    "detail": "",
+    "ok": true
+   }
+  ],
+  "dims": {},
+  "source": "models/golf/out/report.json"
+ },
+ "coupon-case-base": {
+  "checks": [
+   {
+    "check": "case coupon: base and lid each one valid solid",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "case coupon: shut, the lid touches the base nowhere it shouldn't",
+    "detail": "0.000 mm3",
+    "ok": true
+   },
+   {
+    "check": "case coupon: it clicks: opening, the lip's ridge pushes the bar in, and nothing else is in the way",
+    "detail": "up to 1.978 mm3 in the way, all of it on the bar; the ridge is past it at 4.5 degrees",
+    "ok": true
+   },
+   {
+    "check": "case coupon: then it opens past 110 degrees without touching",
+    "detail": "clear from 4.5 to 150 degrees; it stops at 163 degrees, +6.0 mm behind and -2.5 mm above the axis (the barrel)",
+    "ok": true
+   },
+   {
+    "check": "case coupon: the bar bends at most 1 % (within its layers), a click of 5 to 20 N (estimates)",
+    "detail": "21 N/mm, 6.4 N to push it 0.3 mm, about 12 N to open; strain 0.31%",
+    "ok": true
+   },
+   {
+    "check": "case coupon: the left pin (5 x 30 mm) passes base, knuckle and base, flush with the end",
+    "detail": "press 5.2 in the base, free 5.4 in the lid; overlap 0.000 mm3",
+    "ok": true
+   },
+   {
+    "check": "case coupon: the left hinge's holes closed, with at least 1.2 mm round each (measured on the solids at each third's middle)",
+    "detail": "base, knuckle, base: 1.60 mm, 1.50 mm, 1.60 mm",
+    "ok": true
+   },
+   {
+    "check": "case coupon: the right pin (5 x 30 mm) passes base, knuckle and base, flush with the end",
+    "detail": "press 5.3 in the base, free 5.5 in the lid; overlap 0.000 mm3",
+    "ok": true
+   },
+   {
+    "check": "case coupon: the right hinge's holes closed, with at least 1.2 mm round each (measured on the solids at each third's middle)",
+    "detail": "base, knuckle, base: 1.55 mm, 1.45 mm, 1.55 mm",
+    "ok": true
+   },
+   {
+    "check": "case coupon base: nothing faces down flatter than 45 degrees as it prints",
+    "detail": "0.000 mm2; the flattest 44.3 degrees; the pin holes' tops bridge themselves",
+    "ok": true
+   },
+   {
+    "check": "case coupon lid: nothing faces down flatter than 45 degrees as it prints",
+    "detail": "0.000 mm2; the flattest 44.1 degrees; the pin holes' tops bridge themselves; so do the mark's roofs on the plate face",
+    "ok": true
+   },
+   {
+    "check": "case coupon base: STL one watertight body",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "case coupon lid: STL one watertight body",
+    "detail": "",
+    "ok": true
+   }
+  ],
+  "dims": {},
+  "source": "models/golf/out/report.json"
+ },
  "coupon-cuff": {
   "checks": [
    {
@@ -9,6 +247,35 @@
   ],
   "dims": {},
   "source": "models/exhaust/out/report.json"
+ },
+ "coupon-head-8": {
+  "checks": [
+   {
+    "check": "STL one watertight body",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "one valid solid",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "the mark 0.8 mm inside the face, every land at least 0.45 mm",
+    "detail": "narrowest land 3.98 mm; 1.56 mm inside the face at the tightest",
+    "ok": true
+   },
+   {
+    "check": "nothing faces down flatter than 45 degrees",
+    "detail": "0.000 mm2",
+    "ok": true
+   }
+  ],
+  "dims": {
+   "length": 27.95,
+   "mark_mm": 8.0
+  },
+  "source": "models/golf/out/report.json"
  },
  "coupon-hotend-fit": {
   "checks": [
@@ -2041,6 +2308,210 @@
    "solid_cm3": 0.98
   },
   "source": "models/gridfinity/electronics/out/wires.json"
+ },
+ "tee-54": {
+  "checks": [
+   {
+    "check": "STL one watertight body",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "one valid solid",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "within the rules' 4 in (101.6 mm)",
+    "detail": "53.95 mm long",
+    "ok": true
+   },
+   {
+    "check": "the right size (the dish and the rounded corners take the very end)",
+    "detail": "53.95 x 13.77 x 8.00",
+    "ok": true
+   },
+   {
+    "check": "nothing faces down flatter than 45 degrees off the bed",
+    "detail": "0.000 mm2; the flattest is 45.5 degrees",
+    "ok": true
+   },
+   {
+    "check": "its whole back on the bed, one piece",
+    "detail": "342 mm2 on the bed",
+    "ok": true
+   },
+   {
+    "check": "the ball rests on the seat's rim, all round the axis",
+    "detail": "10 contact points, their hull 4.00 mm from the axis at its nearest; the ball's bottom -1.03 mm from the head's end",
+    "ok": true
+   },
+   {
+    "check": "the ball touches only the rim, not the dish's floor",
+    "detail": "its nearest contact 6.33 mm from the axis",
+    "ok": true
+   },
+   {
+    "check": "the mark inside the head's flat face by 0.8 mm",
+    "detail": "1.56 mm at the tightest",
+    "ok": true
+   },
+   {
+    "check": "every land between strokes at least 0.45 mm",
+    "detail": "narrowest 3.98 mm, between strokes 2 and 3",
+    "ok": true
+   },
+   {
+    "check": "grooves wider than a line and shallower than the head",
+    "detail": "0.5 mm wide, 0.6 mm deep",
+    "ok": true
+   }
+  ],
+  "dims": {
+   "grams_abs": 2.52,
+   "inches": 2.126,
+   "length": 54.0,
+   "mark": "flag",
+   "mark_mm": 8.0,
+   "volume_mm3": 2396.6
+  },
+  "source": "models/golf/out/report.json"
+ },
+ "tee-70": {
+  "checks": [
+   {
+    "check": "STL one watertight body",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "one valid solid",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "within the rules' 4 in (101.6 mm)",
+    "detail": "69.95 mm long",
+    "ok": true
+   },
+   {
+    "check": "the right size (the dish and the rounded corners take the very end)",
+    "detail": "69.95 x 13.77 x 8.00",
+    "ok": true
+   },
+   {
+    "check": "nothing faces down flatter than 45 degrees off the bed",
+    "detail": "0.000 mm2; the flattest is 45.5 degrees",
+    "ok": true
+   },
+   {
+    "check": "its whole back on the bed, one piece",
+    "detail": "411 mm2 on the bed",
+    "ok": true
+   },
+   {
+    "check": "the ball rests on the seat's rim, all round the axis",
+    "detail": "10 contact points, their hull 4.00 mm from the axis at its nearest; the ball's bottom -1.03 mm from the head's end",
+    "ok": true
+   },
+   {
+    "check": "the ball touches only the rim, not the dish's floor",
+    "detail": "its nearest contact 6.33 mm from the axis",
+    "ok": true
+   },
+   {
+    "check": "the mark inside the head's flat face by 0.8 mm",
+    "detail": "1.56 mm at the tightest",
+    "ok": true
+   },
+   {
+    "check": "every land between strokes at least 0.45 mm",
+    "detail": "narrowest 3.98 mm, between strokes 2 and 3",
+    "ok": true
+   },
+   {
+    "check": "grooves wider than a line and shallower than the head",
+    "detail": "0.5 mm wide, 0.6 mm deep",
+    "ok": true
+   }
+  ],
+  "dims": {
+   "grams_abs": 2.93,
+   "inches": 2.756,
+   "length": 70.0,
+   "mark": "flag",
+   "mark_mm": 8.0,
+   "volume_mm3": 2786.6
+  },
+  "source": "models/golf/out/report.json"
+ },
+ "tee-83": {
+  "checks": [
+   {
+    "check": "STL one watertight body",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "one valid solid",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "within the rules' 4 in (101.6 mm)",
+    "detail": "82.95 mm long",
+    "ok": true
+   },
+   {
+    "check": "the right size (the dish and the rounded corners take the very end)",
+    "detail": "82.95 x 13.77 x 8.00",
+    "ok": true
+   },
+   {
+    "check": "nothing faces down flatter than 45 degrees off the bed",
+    "detail": "0.000 mm2; the flattest is 45.5 degrees",
+    "ok": true
+   },
+   {
+    "check": "its whole back on the bed, one piece",
+    "detail": "466 mm2 on the bed",
+    "ok": true
+   },
+   {
+    "check": "the ball rests on the seat's rim, all round the axis",
+    "detail": "10 contact points, their hull 4.00 mm from the axis at its nearest; the ball's bottom -1.03 mm from the head's end",
+    "ok": true
+   },
+   {
+    "check": "the ball touches only the rim, not the dish's floor",
+    "detail": "its nearest contact 6.33 mm from the axis",
+    "ok": true
+   },
+   {
+    "check": "the mark inside the head's flat face by 0.8 mm",
+    "detail": "1.56 mm at the tightest",
+    "ok": true
+   },
+   {
+    "check": "every land between strokes at least 0.45 mm",
+    "detail": "narrowest 3.98 mm, between strokes 2 and 3",
+    "ok": true
+   },
+   {
+    "check": "grooves wider than a line and shallower than the head",
+    "detail": "0.5 mm wide, 0.6 mm deep",
+    "ok": true
+   }
+  ],
+  "dims": {
+   "grams_abs": 3.26,
+   "inches": 3.268,
+   "length": 83.0,
+   "mark": "flag",
+   "mark_mm": 8.0,
+   "volume_mm3": 3103.4
+  },
+  "source": "models/golf/out/report.json"
  },
  "window-vent": {
   "checks": [

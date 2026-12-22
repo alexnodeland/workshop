@@ -83,9 +83,13 @@ def slice_info(rel):
     """What Bambu Studio's slicer wrote into a 3MF project: seconds, grams, the objects on the plate and the filament."""
     with zipfile.ZipFile(ROOT / rel) as z:
         root = ET.fromstring(z.read("Metadata/slice_info.config"))
+        model = ET.fromstring(z.read("Metadata/model_settings.config"))
     plate = root.find("plate")
     meta = {m.get("key"): m.get("value") for m in plate.findall("metadata")}
     objects = [o.get("name") for o in plate.findall("object")]
+    if not objects:  # the CLI leaves them out of slice_info when it keeps the parts where they are (--arrange 0)
+        objects = [next((m.get("value") for m in o.findall("metadata") if m.get("key") == "name"), "")
+                   for o in model.findall("object")]
     filament = [{"type": f.get("type"), "colour": f.get("color"), "grams": float(f.get("used_g") or 0)}
                 for f in plate.findall("filament")]
     return {"seconds": int(float(meta["prediction"])), "grams": float(meta["weight"]), "objects": objects,
@@ -237,6 +241,7 @@ class Catalog:
                     v["print"] = {"seconds": p["seconds"] / p["count"], "grams": p["grams"] / p["count"],
                                   "plate": p["file"], "count": p["count"], "note": p.get("note")}
                     break
+            v["shared_plate"] = not v["print"] and any(v["id"] in p["holds"] for p in plates)
             v["glb"] = "glb/%s.glb" % stem
             variants.append(v)
         m["variants"] = variants
@@ -388,7 +393,8 @@ class Site:
         sizes = ", ".join(x["label"] for x in m["variants"])
         line = self.print_line(v)
         meta = ['<span class="sizes">%s</span>' % esc(sizes)]
-        meta.append('<span class="time">%s</span>' % esc(line.split(" each")[0] if line else "Not sliced yet"))
+        meta.append('<span class="time">%s</span>' % esc(line.split(" each")[0] if line else
+                                                         "Sliced on shared plates" if v["shared_plate"] else "Not sliced yet"))
         return ('<li class="card" data-family="%s"><a href="%sparts/%s/">'
                 '<span class="shot">%s</span>'
                 '<span class="name">%s<h3>%s</h3></span><p>%s</p><span class="meta">%s</span></a></li>') % (
@@ -548,7 +554,12 @@ class Site:
             rows.append(("", "Magnets", "%d, 6 × 2 mm" % v["magnet_count"] if v["magnet_count"] else "None"))
             rows.append(("", "Stacking fit", ("%s mm a side" % mm(v["fit"])) if v["lip"] else "No lip"))
         line = self.print_line(v)
-        rows.append(("wide", "Print", esc(line) if line else "Not sliced yet: no time or weight to give"))
+        if line:
+            rows.append(("wide", "Print", esc(line)))
+        elif v["shared_plate"]:
+            rows.append(("wide", "Print", 'Sliced only on a plate shared with other sizes: <a href="#print">see How to print it</a>'))
+        else:
+            rows.append(("wide", "Print", "Not sliced yet: no time or weight to give"))
         n = len(v["report"].get("checks", []))
         ok = sum(c["ok"] for c in v["report"].get("checks", []))
         rows.append(("wide", "Checks", '<a href="#checks">%d of %d pass</a>' % (ok, n) if n else "None reported"))
@@ -617,6 +628,9 @@ class Site:
             if c0["plates"] and dv["print"]:
                 cost = "It prints in %s with %s g of filament; the %s takes %s." % (
                     duration(c0["plates"][0]["seconds"]), mm(round(c0["plates"][0]["grams"], 1)), esc(dv["label"]), duration(dv["print"]["seconds"]))
+            elif c0["plates"]:
+                cost = "It prints in %s with %s g of filament." % (
+                    duration(c0["plates"][0]["seconds"]), mm(round(c0["plates"][0]["grams"], 1)))
             else:
                 cost = "It is a small piece of the part, so it costs a fraction of the part's time and filament."
             first = ('<div class="callout"><p><strong>Print the coupon first.</strong> %s %s '

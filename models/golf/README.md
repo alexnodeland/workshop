@@ -12,7 +12,7 @@ strokes.
 | `out/coupon-head-8.stl`, `-8.5`, `-9` | The 70 mm tee's head with the mark at three sizes, to see which reads best |
 | `out/coupon-case-base.stl`, `coupon-case-lid.stl` | A short case with both hinges and the whole click, no pockets: two pin fits to try |
 | `out/golf-coupons.3mf`, `golf-set.3mf`, `golf-tees.3mf`, `golf-case.3mf` | The plates, sliced for the X2D in ABS (`slice.sh`) |
-| `out/ref/case-open.stl`, `case-shut.stl` | The case assembled, for renders; not print files |
+| `out/ref/case-open.stl`, `case-shut.stl`, `case-tees.stl` | The case assembled, and its nine tees where they lie in the base (the website's stand-ins); not print files |
 
 ## A mark of your own
 
