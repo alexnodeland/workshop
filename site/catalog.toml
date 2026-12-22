@@ -89,7 +89,7 @@ so it can be rebuilt for another window or another duct.
 [[collections]]
 id = "golf"
 title = "Golf"
-blurb = "Golf tees that print lying down, with a mark of your own in the head, and a case that clicks shut on steel dowel pins."
+blurb = "Golf tees that print lying down, with a mark of your own in the head, and a case whose lid turns on steel dowel pins and clicks shut."
 image = "golf-tees"
 credits = ["rules"]
 description = """
@@ -919,7 +919,7 @@ checks = [
 print.orientation = "The tees lying on their flat backs; the base as it sits; the lid on its top, with the mark on the plate."
 print.supports = "None: no face is flatter than 45 degrees, and the pin holes' tops and the lid mark's grooves bridge."
 print.material = "ABS"
-print.settings = "Bambu ABS on the X2D's auxiliary nozzle (its AMS HT), 0.16 mm layers, 4 walls and 40 % infill (a tee takes a club's hit), a 3 mm brim, the bed at 90 °C."
+print.settings = "Bambu ABS on the X2D's auxiliary nozzle, 0.16 mm layers, 4 walls and 40 % infill (a tee takes a club's hit; the case on its own plate takes 3 walls and 15 %), a 3 mm brim, the bed at 90 °C."
 print.notes = ["Two 5 x 30 mm steel dowel pins for the hinges, pushed in from the case's ends.", "The auxiliary nozzle can't reach the plate's left 20.5 mm, so every part sits to the right of it."]
 print.coupon_first = true
 credits = ["rules", "bambu"]
@@ -941,7 +941,7 @@ parameters = [
   { id = "SNAP", label = "Click", unit = "mm", type = "float", default = 0.3, why = "how far the lid's ridge pushes the sprung bar" },
 ]
 views = [
-  { id = "34", alt = "The case's base from above and in front, nine blue tees lying in their pockets, heads at alternate ends, and the hinge barrel along the back." },
+  { id = "34", alt = "The case's base from above and in front, nine blue tees lying in their pockets, heads at alternate ends, and the hinge blocks along the back." },
   { id = "top", alt = "The case's base from straight above: nine tees nesting head to point, the two hinge slots at the back and the sprung bar's slot along the front." },
   { id = "lineup", alt = "Every part in a row: the 54, 70 and 83 mm tees, each with a flag sunk into its head, then the case's base holding nine and its lid with the flag on top." },
 ]
@@ -1006,6 +1006,12 @@ file = "models/golf/out/golf-case.3mf"
 holds = { "case-base" = 1, "case-lid" = 1 }
 
 [[models.coupons]]
+id = "coupon-plate"
+title = "Every coupon on one plate"
+purpose = "One plate holds every coupon: the case coupon, the head with the mark at three sizes, and one tee of each length to try a ball on. Print it in the ABS you'll use, push the pins in, and click the lid shut before the whole set."
+files = ["models/golf/out/golf-coupons.3mf"]
+
+[[models.coupons]]
 id = "case-coupon"
 title = "Case coupon"
 purpose = "A short case with both hinges and the whole click, no pockets. Its left hinge (one dimple in the floor) presses into 5.2 mm and turns in 5.4; its right (two dimples) 5.3 and 5.5. The pin holes run through, so the pins come back out."
@@ -1020,12 +1026,6 @@ purpose = "The 70 mm tee's head with the mark at 8, 8.5 and 9 mm, to see which r
 files = ["models/golf/out/coupon-head-8.stl", "models/golf/out/coupon-head-8.5.stl", "models/golf/out/coupon-head-9.stl"]
 report = "models/golf/out/report.json"
 stl = "models/golf/out/coupon-head-8.stl"
-
-[[models.coupons]]
-id = "coupon-plate"
-title = "Every coupon on one plate"
-purpose = "The case coupon, the three mark coupons and one tee of each length, laid out for the auxiliary nozzle."
-files = ["models/golf/out/golf-coupons.3mf"]
 
 # ------------------------------------------------------------------------------------------------------- credits --
 # Every name here appears in NOTICE (the site test checks it).
@@ -1090,7 +1090,6 @@ how = "trademarks of Bambu Lab; this project is not affiliated with or endorsed 
 [credits.rules]
 what = "The Rules of Golf: Equipment Rules"
 who = "The R&A and the USGA"
-url = "https://www.randa.org/en/rog/equipment-rules"
 how = "a tee's 4 inch limit and the smallest ball, 1.680 inches, which the build seats on every tee"
 
 [credits.blackmesa]
