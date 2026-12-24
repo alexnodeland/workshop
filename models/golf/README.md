@@ -36,7 +36,7 @@ A mark file can also be made of other marks, by path from its own folder:
 - `{"file": "a.json", "turn": 180, "id": "..."}`: a mark turned upside down.
 - A set, `{"id": "...", "tees": [...], "case": ...}`: each length's tees take the set's marks in turn, one STL per
   mark, and the case's lid has its own. The case holds three of each length, so a set of three marks puts each mark
-  once on every length. The plates deal the marks evenly: the set's fifteen tees are five of each.
+  once on every length. The plates deal the marks evenly: the set's twelve tees are four of each.
 
 ### The good-luck set
 
@@ -150,19 +150,26 @@ and turn freely: `PIN_PRESS` and `PIN_FREE`.
 
 ABS: it is tough and gives a little where PLA would snap. It prints from the main nozzle, which reaches the whole
 plate; `NOZZLE=aux` slices it for the auxiliary nozzle instead, which can't reach within 20.5 mm of the plate's left
-edge, so `slice.sh` lays the parts out itself (`plate.py`) to the right of that. 0.16 mm layers for the tees' rounded fronts; the tees and coupons nearly
-solid (4 walls, 40 % infill), since they take a club's hit; a 3 mm brim, since ABS lifts at its corners. The
-Textured PEI plate. `MATERIAL=PETG` slices it in PETG.
+edge. 0.16 mm layers for the tees' rounded fronts; the tees and coupons nearly solid (4 walls, 40 % infill), since
+they take a club's hit; a 5 mm brim on every part, since ABS lifts at its corners. The Textured PEI plate.
+`MATERIAL=PETG` slices it in PETG.
+
+`slice.sh` lays the parts out itself (`plate.py`): in the middle of the plate, in rows as nearly square as they go,
+each part 12 mm from the next so it keeps its own brim, at least 7 mm from the plate's edges and clear of the
+auxiliary nozzle's 20.5 mm. Our first coupon plate was packed 6 mm apart into the plate's front left corner with 3 mm
+brims, and lifted there (2026-12-23): the case's first layers held, the heads and tees came loose. Its ABS hadn't been
+dried, and the plate hadn't been washed since its last prints, so either may have played a part as well: dry the ABS
+and wash the plate with dish soap before printing these.
 
 | Plate (`PLATE=`) | What's on it | Time | Grams |
 |------------------|--------------|------|-------|
-| `coupons` (the default) | The three head coupons, the case coupon, one tee of each length | 1.47 h | 26.9 |
-| `set` | The case and five of each tee, which fills the plate: the nine it holds and six spares (`EACH=3`: 3.07 h, 74.9 g) | 3.68 h | 88.7 |
-| `tees` | Ten of each tee | 3.33 h | 69.3 |
-| `case` | The case alone (3 walls, 15 % infill) | 2.00 h | 50.5 |
+| `coupons` (the default) | The three head coupons, the case coupon, one tee of each length | 1.50 h | 27.4 |
+| `set` | The case and four of each tee, which fills the plate: the nine it holds and three spares (`EACH=3`: 3.13 h, 75.8 g) | 3.45 h | 82.9 |
+| `tees` | Seven of each tee | 2.50 h | 49.8 |
+| `case` | The case alone (3 walls, 15 % infill) | 2.02 h | 50.8 |
 
-The good-luck set's plates: coupons 1.49 h, 26.9 g (a head coupon and a tee for each mark); set 3.78 h, 88.7 g; tees
-3.40 h, 69.2 g; case 2.07 h, 50.6 g.
+The good-luck set's plates: coupons 1.52 h, 27.4 g (a head coupon and a tee for each mark); set 3.55 h, 82.9 g
+(`EACH=3`: 3.22 h, 75.7 g); tees 2.55 h, 49.8 g; case 2.09 h, 50.9 g.
 
 The tees weigh 2.5, 2.9 and 3.3 g. Print the coupons first: the mark's size, the pins' fits, the click, and a tee of
 each length to try on the range.
