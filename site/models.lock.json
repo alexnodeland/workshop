@@ -1,30 +1,40 @@
 {
- "commit": "2ada2dc4cba18a44d5c6fef6e2182abea407baa4",
+ "commit": "e86060235d2e7b644f7aa0289995c1caca14d212",
  "files": {
   "models/exhaust/out/coupon-cuff.3mf": {
    "asset": "coupon-cuff.3mf",
-   "sha256": "94a3dde81abc3d2fa3593c60eea1c444bf82bacde9f078cb7bb0ea123d0d1755",
-   "size": 411855
+   "sha256": "2fa95b395407fe2e3d322398b8e3f8d962ea8f0315671160d4295a32cfd7d628",
+   "size": 633868
   },
   "models/exhaust/out/coupon-cuff.stl": {
    "asset": "coupon-cuff.stl",
-   "sha256": "9e3fe380d6d771cc84d3dbb1967fa8540bca4f24b5f20b0a27436163801f59a1",
-   "size": 93084
+   "sha256": "bc245a04e60a94d22665aaadd1c5e0e907abc183c52434fb33c06e77abf0d637",
+   "size": 117284
+  },
+  "models/exhaust/out/coupon-slot.3mf": {
+   "asset": "coupon-slot.3mf",
+   "sha256": "173c45d28031b850adaaa6edaafe41bad915e57476a2ff5e33386c1ce14f2c2a",
+   "size": 587556
+  },
+  "models/exhaust/out/coupon-slot.stl": {
+   "asset": "coupon-slot.stl",
+   "sha256": "6119c8a6283fa0211da6df765fc3de3504318f5ade92a1ce84af082342f96fa6",
+   "size": 215584
   },
   "models/exhaust/out/window-vent.3mf": {
    "asset": "window-vent.3mf",
-   "sha256": "b79ebafd2f493b250ace28dc8f715bc18302c3fb9029c0912692dbb47d0a955d",
-   "size": 4056925
+   "sha256": "16d1a2a8de626baa3c32f7fb70bf84e32bf13759e0480975c179ddc5aba8e0a0",
+   "size": 6599827
   },
   "models/exhaust/out/window-vent.step": {
    "asset": "window-vent.step",
-   "sha256": "394e6ce78ce2e4b931cfcf5cb5950b9c4c1675e5f119a4b241fc700cf832da84",
-   "size": 300373
+   "sha256": "eb58c41c35d1ac44f06d170d2678a671167038eda78990ef95d9dcd15d95a9b0",
+   "size": 3430162
   },
   "models/exhaust/out/window-vent.stl": {
    "asset": "window-vent.stl",
-   "sha256": "22bee8014b2ed11e0710ff3f86842f749de4d7073efee83f149623c5eb3c12b0",
-   "size": 1143084
+   "sha256": "82d7da74f31f8a14101da887da8d2c0daf67f959efa5c9049fcb1e74c010cd08",
+   "size": 2776684
   },
   "models/golf/out/case-base.step": {
    "asset": "case-base.step",
@@ -618,8 +628,8 @@
   },
   "site/glb/window-vent.glb": {
    "asset": "window-vent.glb",
-   "sha256": "4ee7b385a7af395d1b152198affdf68de4b87c8efbd810b03fe663b8c3d1b05a",
-   "size": 55428
+   "sha256": "f57d82d39fae4c4e09519e79acc4174b76788b91d4585c9b8dce583e4934b0c0",
+   "size": 156068
   },
   "site/glb/x2d-hotend-bin-2x1x3u.glb": {
    "asset": "x2d-hotend-bin-2x1x3u.glb",
@@ -632,5 +642,5 @@
    "size": 35592
   }
  },
- "release": "models-20261223-1"
+ "release": "models-20261224-1"
 }
