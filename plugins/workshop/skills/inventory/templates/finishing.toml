@@ -1,0 +1,31 @@
+# Finishing and adhesives on hand: sandpaper, primer, paint, glue, tape, filler. One [[item]] each.
+# An example: replace every entry with your own. The format: skills/inventory/references/format.md.
+#
+# Things used up by the bottle take a level (full, most, half, low, empty) instead of a count.
+
+[[item]]
+id = "ca-glue"
+kind = "glue"
+name = "CA glue, medium"
+level = "half"
+where = "bench"
+
+[[item]]
+id = "sandpaper-220"
+kind = "sandpaper"
+name = "Sandpaper"
+size = "220 grit"
+qty = 6
+unit = "sheets"
+low_at = 2
+where = "bench drawer"
+
+[[item]]
+id = "foam-tape"
+kind = "tape"
+name = "Closed-cell foam weatherstrip"
+size = "10 x 5 mm"
+qty = 3
+unit = "m"
+qty_how = "guess"
+where = "bench drawer"

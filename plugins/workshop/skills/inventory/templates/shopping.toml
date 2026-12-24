@@ -1,0 +1,28 @@
+# The shopping list: what we'd like to have, why, and how soon. Nothing here is ever bought for you.
+# An example: replace every entry with your own. The format: skills/inventory/references/format.md.
+
+[budget]
+currency = "USD"
+monthly = 40                  # optional: roughly what a month's workshop shopping should stay under
+
+[[want]]
+id = "pla-white"
+name = "PLA Basic, white"
+why = "the white matte is down to its last 300 g"
+priority = "soon"             # now, soon or someday
+qty = 1
+price = 19.99                 # each
+price_how = "estimate"        # estimate, quoted (from a shop page) or paid
+shop = "Bambu store"
+status = "want"               # want, ordered, got or dropped
+added = 2026-01-10
+
+[[want]]
+id = "inserts-m4"
+name = "Brass heat-set inserts, M4"
+why = "a shelf bracket wants M4 screws"
+for = ["shelf-bracket"]       # the projects it unblocks
+priority = "someday"
+qty = 1
+status = "want"
+added = 2026-01-10

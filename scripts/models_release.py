@@ -52,10 +52,11 @@ def load():
 
 
 def asset_names(paths):
-    """A release's assets are one flat folder: each file goes up under its own name, which must be unique."""
+    """A release's assets are one flat folder: each file goes up under its own name, which must be unique. A part a
+    mark built into a subfolder of out/ goes up under the site's name for it (build.part_key): good-luck-case-base.stl."""
     names = {}
     for p in paths:
-        name = pathlib.PurePosixPath(p).name
+        name = build.part_key(p) + pathlib.PurePosixPath(p).suffix
         if name in names:
             sys.exit("two files would share the asset name %s: %s and %s" % (name, names[name], p))
         names[name] = p

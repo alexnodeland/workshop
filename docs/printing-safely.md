@@ -44,7 +44,8 @@ The `print-a-plate` skill runs the steps in order, and stops for the person:
 3. `bambu_slice`, and a look at its screenshot.
 4. `bambu_preview`, which opens Bambu Studio's Send print job dialog and reads it.
 5. A read-back, in one short message: printer, plate, time, grams, filaments and slots, and every notice the dialog
-   shows, word for word. Then the question: is the bed clear, and shall I send it?
+   shows, word for word. If you keep an inventory, whether the spool holds the job's grams. Then the question: is the
+   bed clear, and shall I send it?
 6. Wait for a yes to this print, and a yes that the bed is clear.
 
 The skill never calls `bambu_send` while the printer is printing, not even as a test that would be refused: an
@@ -92,7 +93,8 @@ The token lasts 10 minutes. The send clicks Send once and never retries. Its res
 The plugin's PreToolUse hook, [`guard-print.sh`](../plugins/workshop/hooks/scripts/guard-print.sh), reads every
 shell command Claude Code is about to run. It refuses one that would skip a person's confirmation:
 
-- `bambu-studio-mcp ... send ... --yes`, or the same through a local build's `bin.js`;
+- `bambu-studio-mcp ... send ... --yes` or `bambu-studio-mcp ... download ... --yes` (a MakerWorld download), or the
+  same through a local build's `bin.js`;
 - anything that sets `BAMBU_STUDIO_MCP_ALLOW_UNCONFIRMED` or `BAMBU_STUDIO_MCP_CONFIRM`.
 
 Those switches are for a person to set in their own config, never for an agent. From the shell without them,

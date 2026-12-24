@@ -1,0 +1,6 @@
+{
+  "id": "ma-dao-cheng-gong",
+  "about": "馬到成功, 'success the moment the horse arrives': the four characters in a row, read left to right.",
+  "row": ["ma.json", "dao.json", "cheng.json", "gong.json"],
+  "gap": 0.15
+}

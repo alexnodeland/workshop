@@ -21,6 +21,9 @@ decides it. Check the first exactly, estimate the second honestly, and print a c
 | A fold in a thin part | living hinge, PETG or TPU, never PLA | same |
 | A gentle latch | magnets, or magnet and steel disc | same |
 
+Size the hardware to what's in the drawer (`inventory`): pins, magnets and screws on hand set the holes, and
+anything new goes on the shopping list.
+
 Prefer hardware where a printed feature would be weak or print badly: a 5 mm dowel pin is a better catch than a
 printed hook facing down.
 

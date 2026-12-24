@@ -82,7 +82,7 @@ def how():
     b.append('<rect x="150" y="150" width="460" height="96" rx="16" fill="none" stroke="{orange}" stroke-width="3" opacity="0" class="motion">'
              '<animate attributeName="opacity" dur="%gs" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.14;0.17;0.32;0.35;1"/></rect>' % CYCLE)
     b.append(text(380, 192, "Claude Code", 30, 700))
-    b.append(text(380, 224, "with the plugin's 19 skills", 20, 400, "muted"))
+    b.append(text(380, 224, "with the plugin's 22 skills", 20, 400, "muted"))
 
     # Left: the print guard, then the shell
     b.append('<line class="flow" x1="205" y1="246" x2="205" y2="292" stroke="{muted}" stroke-width="2.5" marker-end="url(#arr)"/>')
@@ -144,7 +144,7 @@ def how():
              '<animate attributeName="opacity" dur="%gs" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.50;0.52;0.86;0.90;1"/></circle>'
              % (CYCLE, path(pts), f[1], f[1], CYCLE))
     return svg(W, H, "How the plugin fits together",
-               "You ask Claude Code, which has the plugin's 19 skills, and approve each send. Its shell commands pass the "
+               "You ask Claude Code, which has the plugin's 22 skills, and approve each send. Its shell commands pass the "
                "print guard, which reads each one, on their way to the shell: FreeCAD builds, Blender renders, Bambu "
                "Studio's command-line slicer and the helper scripts. Four MCP servers drive their apps: freecad drives "
                "FreeCAD, blender drives Blender, cadcraft a headless CADCraft session, and bambu-studio drives Bambu Studio's "

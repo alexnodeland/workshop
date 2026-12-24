@@ -16,12 +16,15 @@ of the same parts leaves git clean.
 import json
 import pathlib
 import re
+import sys
 
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "site" / "catalog.toml"
 SUMMARY = ROOT / "site" / "reports.json"
+sys.path.insert(0, str(ROOT / "site"))
+import build  # noqa: E402  (part_key: how the site names a part)
 
 
 def rounded(o):
@@ -36,15 +39,16 @@ def rounded(o):
 
 
 def wanted(catalog):
-    """(stem, report spec) for every variant and coupon whose catalog entry names a report, each part once (a
-    coupon two models share is listed by both)."""
+    """(key, stem, report spec) for every variant and coupon whose catalog entry names a report, each part once (a
+    coupon two models share is listed by both). The key names its summary (build.part_key); the stem is what the
+    build's report calls it."""
     seen = set()
     for m in catalog["models"]:
         for e in m["variants"] + m.get("coupons", []):
-            stem = pathlib.Path(e["stl"]).stem if "report" in e else None
-            if stem and stem not in seen:
-                seen.add(stem)
-                yield stem, e["report"]
+            key = build.part_key(e["stl"]) if "report" in e else None
+            if key and key not in seen:
+                seen.add(key)
+                yield key, pathlib.Path(e["stl"]).stem, e["report"]
 
 
 def extract(report, stem, spec):
@@ -73,17 +77,17 @@ def main():
     catalog = tomllib.loads(CATALOG.read_text(encoding="utf-8"))
     old = json.loads(SUMMARY.read_text(encoding="utf-8")) if SUMMARY.exists() else {}
     new, cache, updated = {}, {}, []
-    for stem, spec in wanted(catalog):
+    for key, stem, spec in wanted(catalog):
         src = spec["file"] if isinstance(spec, dict) else spec
         path = ROOT / src
         if src not in cache:
             cache[src] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
         got = extract(cache[src], stem, spec) if cache[src] else None
         if got:
-            new[stem] = rounded(dict(got, source=src))
-            updated.append(stem)
-        elif stem in old:
-            new[stem] = old[stem]
+            new[key] = rounded(dict(got, source=src))
+            updated.append(key)
+        elif key in old:
+            new[key] = old[key]
     text = json.dumps(new, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
     if not SUMMARY.exists() or SUMMARY.read_text(encoding="utf-8") != text:
         SUMMARY.write_text(text, encoding="utf-8")

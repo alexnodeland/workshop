@@ -1,6 +1,6 @@
 # Skills
 
-The plugin has 19 skills, in four stages. A skill is a page of instructions Claude Code loads when the work calls for
+The plugin has 22 skills, in four stages. A skill is a page of instructions Claude Code loads when the work calls for
 it: you don't need to name one. Each starts when its description matches what you ask, and you can start one by name
 too, as `/workshop:<skill>`.
 
@@ -14,7 +14,7 @@ printer, a Bambu Lab X2D, and say so: on another printer, take them as starting 
 | [Design](#design) | `measure-from-photos`, `freecad-build`, `remix-a-model`, `design-for-fdm`, `fits-and-tolerances`, `mechanisms`, `boxes-and-enclosures`, `gridfinity`, `render-and-review` |
 | [Slice](#slice) | `bambu-cli-slicing`, `keep-project-settings`, `ams-and-colour`, `materials-and-plates` |
 | [Print](#print) | `print-a-plate`, `watch-a-print`, `fix-a-print`, `print-a-museum-scan` |
-| [Run](#run) | `maker-project`, `doctor` |
+| [Run](#run) | `maker-project`, `doctor`, `inventory`, `shopping-list`, `projects-from-stock` |
 
 ## Design
 
@@ -47,7 +47,8 @@ Models a part as one parametric FreeCAD script, `build.py`, run headless by `fre
 
 ### `remix-a-model`
 
-Starts a design from someone else's 3MF or STL. It copies the download to a scratch folder, reads its licence, takes
+Starts a design from someone else's 3MF or STL. From a MakerWorld page open in Bambu Studio, it reads the model and
+downloads the profile the person approves. It copies the download to a scratch folder, reads its licence, takes
 its parts out, looks at them and measures them, then builds your own: from scratch, taking ideas and layout but no
 geometry, for anything shared; or as an exact copy for a private remix, proven solid for solid, then changed.
 
@@ -57,7 +58,8 @@ geometry, for anything shared; or as an exact copy for a private remix, proven s
   measurements, STLs and renders of the source in scratch, never in the project; a `build.py` sized from standards
   and the real contents, or, for a private copy, one with the source's version and the changed one, a check that the
   copy matches the source, and region checks that what should stay did.
-- **Uses** the plugin's `measure_model.py` (licence, parts, height maps, pockets, sections) and `quick_render.py`
+- **Uses** `bambu_makerworld` and `bambu_makerworld_download` (a MakerWorld model, after the person's confirmation),
+  the plugin's `measure_model.py` (licence, parts, height maps, pockets, sections) and `quick_render.py`
   (quick Blender renders), `templates/probe_3mf.py` (distinct vertex values, for an exact copy), FreeCAD through
   `freecad-build`, `references/measuring.md` and `references/rebuild-and-prove.md`.
 
@@ -241,7 +243,7 @@ number written down.
 - **Produces** a folder with `build.py`, `slice.sh`, `render/`, `out/` (generated), `ref/` (sources), `local/`
   (private captures, never shared) and a `README.md` with its sections laid out.
 - **Uses** `references/slice-sh.md`, and copies `bambu_presets.py` and `project_presets.py` into the project so
-  `slice.sh` runs on its own.
+  `slice.sh` runs on its own. A `needs.toml` lists what the project takes to make (`projects-from-stock`).
 
 ### `doctor`
 
@@ -253,7 +255,45 @@ plugin's options, and MCP servers registered twice.
 - **Produces** a table of check, result and fix, and the one thing to do first. Every check is read-only.
 - **Uses** `bambu_doctor`, `bambu_studio_mcp_update.py`, `bambu_presets.py --list`, `freecadcmd`, `blender`,
   `cadcraft-cli --version`, `lsof` for the add-ons' ports, and the names (never the values) of the MCP servers in
-  your own Claude Code config.
+  your own Claude Code config. If you keep an inventory, `inventory.py check` too.
+
+### `inventory`
+
+Keeps what's on hand in small TOML files you own, outside every repository: each filament spool and refill with its
+grams left and how that's known, empty reusable spools, hardware, finishing supplies and adhesives, tools and other
+materials.
+
+- **Starts when** someone asks what filament or hardware they have, says they bought or used something up, sends
+  photos of a shelf to log, or before a design or print that depends on what's on hand.
+- **Produces** entries in `~/.config/workshop/inventory/` (or `$WORKSHOP_INVENTORY`): `filament.toml`,
+  `hardware.toml`, `finishing.toml`, `tools.toml`, `stock.toml`. Drafted entries carry `to_check` until you confirm
+  them. A finished print's grams come off its spool.
+- **Uses** `inventory.py` (`init`, `check`, `list`, `filament`, `used`), `templates/` (an example workshop to start
+  from) and `references/format.md`, every field. Which AMS slot a spool is in is never stored: it's read from the
+  printer each time.
+
+### `shopping-list`
+
+Keeps the shopping list: what to get, why, which projects it unblocks, how soon, and roughly what it costs, against an
+optional monthly budget. It never buys, orders or fills a cart.
+
+- **Starts when** someone says "add it to the shopping list", "what do I need to buy", "what should I get first",
+  "how much will this cost", "it arrived", or a design or print needs something not on hand.
+- **Produces** `[[want]]` entries in `shopping.toml` and an order to buy in: what blocks a print or project first, then
+  cheap things that unblock several, consumables at their low mark, tools that open up kinds of projects.
+- **Uses** `inventory.py shopping` and `want --append`. The budget is a guide for choosing, not connected to any money
+  app.
+
+### `projects-from-stock`
+
+Matches projects and stock both ways: a project's needs against what's on hand, and what's on hand against projects
+that could use it.
+
+- **Starts when** someone asks "what can I make with what I have", "what should I print next", "do I have everything
+  for ...", "what's blocking ...", or wants to use up a spool.
+- **Produces** each need marked have or missing with what's there instead, and candidate projects grouped as ready
+  now, one thing away, or blocked; what's missing goes on the shopping list.
+- **Uses** a project's `needs.toml` (template in the `inventory` skill), `inventory.py needs` and `filament`.
 
 ## How they hand off
 

@@ -1,0 +1,54 @@
+# Filament on hand: one [[spool]] per spool or refill, and [[empty_spool]] for spools waiting for a refill.
+# An example: replace every entry with your own. The format: skills/inventory/references/format.md.
+#
+# Which AMS slot a spool is in is not kept here: that changes every print, so it is read from the printer
+# (bambu_status) each time. `where` is where the spool lives when it isn't loaded, or just "AMS".
+
+[[spool]]
+id = "pla-black"
+material = "PLA"              # the slicer's filament type: PLA, PETG, TPU, ABS, ASA, ...
+product = "Bambu PLA Basic"   # brand and line, as on the label
+colour = "black"
+hex = "#000000"               # the colour to set in a project, so Bambu Studio maps it to this spool
+form = "spool"                # spool, refill (no spool of its own) or cardboard
+reusable = true               # its spool takes a refill once it's empty
+net_g = 1000                  # filament when new
+left_g = 640
+left_how = "weighed"          # weighed, label, ams, subtracted or guess: how left_g is known
+as_of = 2026-01-10
+where = "AMS"
+
+[[spool]]
+id = "pla-white-matte"
+material = "PLA"
+product = "Bambu PLA Matte"
+colour = "white"
+hex = "#FFFFFF"
+form = "spool"
+reusable = true
+net_g = 1000
+left_g = 300
+left_how = "ams"              # the AMS's estimate: rough near the end of a spool
+as_of = 2026-01-10
+where = "AMS"
+
+[[spool]]
+id = "petg-grey-refill"
+material = "PETG"
+product = "Bambu PETG HF"
+colour = "grey"
+hex = "#8E9089"
+form = "refill"               # it goes onto an empty reusable spool before it can be loaded
+net_g = 1000
+left_g = 1000
+left_how = "label"            # sealed
+as_of = 2026-01-10
+where = "dry box"
+price = 15.99
+bought = 2026-01-05
+
+[[empty_spool]]
+id = "reusable-spools"
+kind = "bambu-reusable"       # a kind with "reusable" in it can take a refill
+qty = 1
+where = "shelf"

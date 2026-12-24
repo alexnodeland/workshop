@@ -24,7 +24,8 @@ Real cases:
    shows each slot's material and colour swatch. The parsed status has no AMS fields, so read the picture,
    and ask the person when a swatch is ambiguous (white and natural, two greys). Never rely on a remembered
    layout: spools move. Until the tools read slot colours (coming to bambu-studio-mcp), the screenshot is the
-   only source.
+   only source. The inventory (`inventory`) says what each spool is and how much is left on it; only the printer
+   says which slot it's in.
 2. **Decide the slot for each filament,** and say it: "white PLA from A2".
 3. **Set the project's colour to the loaded colour.** Use the same hex for the same colour every time:
    `#FFFFFF` for white, `#000000` for black. When two loaded colours are close, pick a hex clearly nearer the
@@ -58,6 +59,9 @@ The tool never clicks the mapping. Either:
   again before each print.
 - **Two slots of the same colour and type:** the app picks one. Say which you expect and put it in `expect`.
 - **Ext** in the dialog is the external spool holder, not the AMS.
+- **An AMS HT** (one slot) is `A` in `bambu_status`, but `HT-A` in the Send dialog, or `HT` when text recognition
+  misses its letter, which sits on the chip's border. It can feed either nozzle, as it's plumbed: read which from
+  `dialog.filaments[].nozzle`, never from where it sat last time.
 - **Two nozzles (X2D, H2D):** the dialog lists filaments under "Main Nozzle" and "Auxiliary Nozzle". On the X2D
   the auxiliary nozzle can't reach x < 20.5 mm, so a part placed there can't use its filament.
 - **Auto-refill** on the Device tab may switch to another slot of the same filament when a spool runs out.

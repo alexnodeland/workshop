@@ -1,0 +1,35 @@
+# Hardware on hand: fasteners, inserts, magnets, pins, bearings, springs. One [[item]] per size.
+# An example: replace every entry with your own. The format: skills/inventory/references/format.md.
+#
+# `kind` groups things for a design ("magnet", "insert", "screw", "dowel"); `size` is written the way a design names
+# it ("6 x 2 mm", "M3 x 8"). Counts can be rough: say how in qty_how.
+
+[[item]]
+id = "magnets-6x2"
+kind = "magnet"
+name = "Neodymium disc magnets"
+size = "6 x 2 mm"
+qty = 80
+qty_how = "guess"             # counted, label or guess
+low_at = 16                   # at or below this, it shows as low
+where = "small-parts drawer"
+
+[[item]]
+id = "inserts-m3"
+kind = "insert"
+name = "Brass heat-set inserts"
+size = "M3 x 5.7"
+qty = 50
+qty_how = "label"
+low_at = 10
+where = "small-parts drawer"
+
+[[item]]
+id = "screws-m3x8"
+kind = "screw"
+name = "Socket head screws"
+size = "M3 x 8"
+qty = 30
+qty_how = "guess"
+low_at = 8
+where = "small-parts drawer"
