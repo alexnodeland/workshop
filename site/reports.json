@@ -299,6 +299,22 @@
   "dims": {},
   "source": "models/gridfinity/x2d/out/report.json"
  },
+ "coupon-slot": {
+  "checks": [
+   {
+    "check": "slot coupon: STL one watertight body",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "slot coupon: one solid, the slot's left end to rib 2, on its roof",
+    "detail": "44.7 x 118.5 x 43.5, 24.9 cm3",
+    "ok": true
+   }
+  ],
+  "dims": {},
+  "source": "models/exhaust/out/report.json"
+ },
  "coupon-sock-fit": {
   "checks": [
    {
@@ -2933,8 +2949,18 @@
     "ok": true
    },
    {
-    "check": "vent: 240 wide, 204.0 deep, 144.1 tall",
-    "detail": "240.00 x 204.00 x 144.13",
+    "check": "edges: every rounding and chamfer applied",
+    "detail": "hopper 1, hopper radius 16.0, roof chamfer 1, hopper inside 1, keel hip 1",
+    "ok": true
+   },
+   {
+    "check": "vent: 228 wide, 204 deep, 134 tall; the cuff's end 102 mm below the sill",
+    "detail": "228.13 x 204.00 x 134.00",
+    "ok": true
+   },
+   {
+    "check": "passage: a closed duct, open only at the mouth and the cuff's end; with both capped, the solid shuts it in",
+    "detail": "0.0000 mm3 of the cut outside the body; capped, 2 spaces: the outside, and the passage, 1854 cm3 (the air is 1863)",
     "ok": true
    },
    {
@@ -2943,7 +2969,12 @@
     "ok": true
    },
    {
-    "check": "window: clears the sash (closed onto the slot at 31.75, up to 3 mm room-side)",
+    "check": "weight: 188.1 cm3 (<= 190), about 208 g sliced",
+    "detail": "",
+    "ok": true
+   },
+   {
+    "check": "window: clears the sash (closed onto the roof at 31.75, up to 3 mm room-side)",
     "detail": "0.0000 mm3",
     "ok": true
    },
@@ -2953,7 +2984,7 @@
     "ok": true
    },
    {
-    "check": "window: clears the sill under the sash (z < 0)",
+    "check": "window: clears the sill under the sash, sloping 14 degrees",
     "detail": "0.0000 mm3",
     "ok": true
    },
@@ -2963,33 +2994,48 @@
     "ok": true
    },
    {
+    "check": "window: on a 12-degree sill the sash seats it with its roof tilted +1.3 degrees (outward up), 0.8 mm under the sash at its low end, 1.1 above the strip at its front edge and the feet's tips 0.0 above the sill; rocked outward onto its feet, 1.1 above the strip (<= 2 degrees, <= 1.5 mm), and 1 mm clear of the strip's face",
+    "detail": "strip 0.0000 mm3, sill 0.0000 mm3, raised 0.63",
+    "ok": true
+   },
+   {
+    "check": "window: on a 16-degree sill the sash seats it with its roof tilted +0.0 degrees (outward up), 0.0 mm under the sash at its low end, 0.0 above the strip at its front edge and the feet's tips 0.0 above the sill; rocked outward onto its feet, 0.0 above the strip (<= 2 degrees, <= 1.5 mm), and 1 mm clear of the strip's face",
+    "detail": "strip 0.0000 mm3, sill 0.0000 mm3, raised -0.50",
+    "ok": true
+   },
+   {
     "check": "window: 58 mm from the mouth to the storm frame for the air to turn (>= 40)",
     "detail": "",
     "ok": true
    },
    {
     "check": "duct: the bore's axis passes through the slot's middle, so the duct's pull doesn't twist the vent",
-    "detail": "0.00 mm from the slot's centre; leaning 45 degrees left, its end 100 mm below the slot's top",
+    "detail": "0.00 mm from the slot's centre",
     "ok": true
    },
    {
-    "check": "cuff: bore 93 clear, collar 97 behind a 101 bead, 54 mm of tube (>= 26)",
+    "check": "cuff: bore 93.8 clear, collar 97 behind a 101 bead, 30 mm of tube (>= 26), 17 mm straight for the clamp's band",
     "detail": "bore 0.0000 mm3, behind the bead 0.0000 mm3, past the bead 0.0000 mm3",
     "ok": true
    },
    {
-    "check": "grate: 5 slats, gaps 4.31 mm; no opening holds a 5 mm circle",
-    "detail": "24 openings, 0 too big",
+    "check": "grate: bars at +-45 degrees, 4.6 mm openings; none holds a 5 mm circle",
+    "detail": "416 openings, 0 too big",
     "ok": true
    },
    {
-    "check": "air: narrowest 45.7 cm2 (>= 40 cm2)",
-    "detail": "throat over the strip's edge 45.7, slot under the sash 67.8, grate 58.2, over the strip 65.4, into the drop 47.3, down the drop 69.3, drop's outlet 81.5, round tube 70.0",
+    "check": "floors: 9 ribs and 10 fins carry them from the roof, a haunch of 2.1 on each and on the end walls, so no floor is level for more than 5.9 mm (<= 8, STANDARDS.md)",
+    "detail": "channels of 10.1 between walls; the walls 100 % solid under both floors",
+    "ok": true
+   },
+   {
+    "check": "air: narrowest 40.2 cm2 (>= 40 cm2)",
+    "detail": "the slot under the sash 67.2, the throat over the strip's edge 40.2, over the strip 40.2, into the hopper 67.1, the hopper's mouth 132.5, the outlet 47.7, the outlet, in the hopper's wall 47.2, the round tube 69.1, the grate 46.5",
     "ok": true
    },
    {
     "check": "air: the grate is not the bottleneck",
-    "detail": "grate 58.2 cm2",
+    "detail": "grate 46.5 cm2",
     "ok": true
    },
    {
@@ -2998,8 +3044,8 @@
     "ok": true
    },
    {
-    "check": "print: no overhang past 45 degrees from vertical (1 degree tolerance)",
-    "detail": "1.44 mm2 past it; the flattest downward face is 42.8 degrees from horizontal",
+    "check": "print: no overhang past 45 degrees from vertical (1 degree tolerance), and no place let off; level ceilings only under the two floors (5.9 mm), each measured along x over the layer under it, none over 8 mm (STANDARDS.md)",
+    "detail": "over the strip: 6718 mm2 level, 6.1 mm at most over air; under the sash: 3718 mm2 level, 6.1 mm at most over air; elsewhere: 0 mm2 level, 0.0 mm at most over air; the bead's taper 571 mm2 at 34 deg from level, a 2 mm ledge; 17.8 mm2 of the mesh's facets cleared by the surface itself; sloping past 45 degrees 0.92 mm2, flattest 43.9 degrees at (97, -128, -1)",
     "ok": true
    },
    {
@@ -3008,18 +3054,23 @@
     "ok": true
    },
    {
-    "check": "print: no downward ridge hangs, except the cuff's rim at the bed (slicer support) and its bore's top (a bridge)",
-    "detail": "cuff rim 133 mm, bore top 127 mm; elsewhere 0.0 mm",
+    "check": "print: the outlet's lip climbs at 33 degrees or more from level as it prints (each layer 0.37 mm further at most), from the outlet's sides to its point",
+    "detail": "lip 99.4 mm, its least climb 35.4 degrees; 0.0 mm flatter",
+    "ok": true
+   },
+   {
+    "check": "print: no downward ridge hangs, but a measured ceiling's own edge, 8 mm at most",
+    "detail": "0.0 mm; 80 ceiling edges, the longest 5.9 mm",
     "ok": true
    },
    {
     "check": "print: fits the X2D (256 x 256 x 261)",
-    "detail": "144.1 x 204.0 x 240.0",
+    "detail": "228.1 x 204.0 x 134.0",
     "ok": true
    },
    {
-    "check": "print: stands on the slot's end, the cuff's rim touching the bed",
-    "detail": "3940 mm2 on the bed; centre of mass 45 mm sideways from the footprint's centre",
+    "check": "print: stands on its roof",
+    "detail": "401 cm2 on the bed",
     "ok": true
    }
   ],
