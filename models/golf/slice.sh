@@ -2,9 +2,9 @@
 # Time and grams for a plate, and a Bambu Studio project to open and print. Build first (build.py).
 #   ./slice.sh                  # the coupons: the head with its mark at three sizes, the case's hinges and click, and
 #                               # one tee of each length to try on the range
-#   PLATE=tees ./slice.sh       # EACH tees of every length (default 10: a full plate, 3.4 h)
+#   PLATE=tees ./slice.sh       # EACH tees of every length (default 7: a full plate, 2.5 h)
 #   PLATE=case ./slice.sh       # the case's base and lid
-#   PLATE=set ./slice.sh        # the case and EACH tees of every length on one plate (default 5: the plate's fill;
+#   PLATE=set ./slice.sh        # the case and EACH tees of every length on one plate (default 4: the plate's fill;
 #                               # EACH=3 is just the set the case holds)
 # MARK=<file> slices the parts built with that mark or set (out/<its id>/), as build.py does. A set's tees take its
 # marks in turn: tee-54:5:1 is five 54 mm tees, the marks dealt from the second, so each plate mixes them evenly.
@@ -12,8 +12,9 @@
 # nozzle your ABS feeds: the main one by default, NOZZLE=aux for the auxiliary one. COLOUR picks the AMS slot: the
 # project's colour nearest the loaded spool's (black by default). 0.16 mm layers for the tees' rounded fronts
 # (LAYER=0.12 finer). The parts lie where plate.py puts them (--arrange 0); on the auxiliary nozzle all at
-# x >= 20.5 mm, as it can't reach nearer the plate's left edge. A 3 mm brim holds the long thin tees' ends down: ABS
-# lifts at its corners.
+# x >= 20.5 mm, as it can't reach nearer the plate's left edge, and in the middle of the plate. A 5 mm brim holds the
+# long thin tees' ends down, as ABS lifts at its corners, and each part keeps its own (12 mm apart, 7 mm from the
+# edge): the coupons, packed 6 mm apart into the plate's front left corner with 3 mm brims, lifted (2026-12-23).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TOOLS="$HERE/../../plugins/workshop/scripts" # the plugin's preset flattener and project fixer
@@ -48,9 +49,9 @@ if [ -n "${MARK:-}" ]; then
 fi
 case "$PLATE" in
   coupons) PARTS=("coupon-head-*" coupon-case-base coupon-case-lid tee-54:1:0 tee-70:1:1 tee-83:1:2) ;;
-  tees) PARTS=("tee-54:${EACH:-10}:0" "tee-70:${EACH:-10}:1" "tee-83:${EACH:-10}:2") ;;
+  tees) PARTS=("tee-54:${EACH:-7}:0" "tee-70:${EACH:-7}:1" "tee-83:${EACH:-7}:2") ;;
   case) PARTS=(case-base case-lid) ;;
-  set) PARTS=(case-base case-lid "tee-54:${EACH:-5}:0" "tee-70:${EACH:-5}:1" "tee-83:${EACH:-5}:2") ;;
+  set) PARTS=(case-base case-lid "tee-54:${EACH:-4}:0" "tee-70:${EACH:-4}:1" "tee-83:${EACH:-4}:2") ;;
   *)
     echo "PLATE is coupons, tees, case or set" >&2
     exit 1
@@ -60,6 +61,7 @@ NAME="golf-$PLATE"
 # tees and coupons nearly solid (they take a club's hit); the case on its own as it comes. A plate has one process,
 # so the set's case prints like its tees: its walls are mostly perimeters anyway
 WALLS=4 INFILL=40%
+BRIM=5
 [ "$PLATE" = case ] && WALLS=3 INFILL=15%
 
 P="$OUT/presets"
@@ -71,7 +73,7 @@ flatten stock
 flatten tuned \
   --set process.curr_bed_type="Textured PEI Plate" \
   --set process.brim_type=outer_only \
-  --set process.brim_width=3 \
+  --set process.brim_width="$BRIM" \
   --set process.wall_loops="$WALLS" \
   --set process.sparse_infill_density="$INFILL" \
   --set process.filament_map_mode=Manual \
@@ -107,7 +109,7 @@ PY
 )"
 specs=()
 while IFS= read -r line; do specs+=("$line"); done <<<"$resolved"
-python3 -I "$HERE/plate.py" "$LAY" --x-min "$X_MIN" --edge 6 --gap 6 "${specs[@]}" >/dev/null
+python3 -I "$HERE/plate.py" "$LAY" --x-min "$X_MIN" --edge $((BRIM + 2)) --gap $((2 * BRIM + 2)) "${specs[@]}" >/dev/null
 stls=()
 for f in "$LAY"/*.stl; do stls+=("$f"); done
 pre="$P/tuned"

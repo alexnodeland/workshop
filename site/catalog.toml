@@ -925,8 +925,8 @@ checks = [
 print.orientation = "The tees lying on their flat backs; the base as it sits; the lid on its top, with the mark on the plate."
 print.supports = "None: no face is flatter than 45 degrees, and the pin holes' tops and the lid mark's grooves bridge."
 print.material = "ABS"
-print.settings = "Bambu ABS on the X2D's main nozzle, 0.16 mm layers, 4 walls and 40 % infill (a tee takes a club's hit; the case on its own plate takes 3 walls and 15 %), a 3 mm brim, the bed at 90 °C."
-print.notes = ["Two 5 x 30 mm steel dowel pins for the hinges, pushed in from the case's ends.", "Your ABS on the auxiliary nozzle instead? `NOZZLE=aux` slices the plates for it, every part clear of the plate's left 20.5 mm, which that nozzle can't reach."]
+print.settings = "Bambu ABS on the X2D's main nozzle, 0.16 mm layers, 4 walls and 40 % infill (a tee takes a club's hit; the case on its own plate takes 3 walls and 15 %), a 5 mm brim on every part, the bed at 90 °C."
+print.notes = ["Two 5 x 30 mm steel dowel pins for the hinges, pushed in from the case's ends.", "Dry the ABS and wash the plate with dish soap first: the parts sit in the middle of the plate, each with its own brim, after a first plate packed into a corner lifted there.", "Your ABS on the auxiliary nozzle instead? `NOZZLE=aux` slices the plates for it, every part clear of the plate's left 20.5 mm, which that nozzle can't reach."]
 print.coupon_first = true
 credits = ["rules", "bambu"]
 viewer = { stack = false, magnets = false }
@@ -1054,12 +1054,12 @@ upside_down = true
 
 [[models.plates]]
 file = "models/golf/out/golf-set.3mf"
-holds = { "case-base" = 1, "case-lid" = 1, "54" = 5, "70" = 5, "83" = 5 }
-note = "The case and fifteen tees: the nine it holds and six spares."
+holds = { "case-base" = 1, "case-lid" = 1, "54" = 4, "70" = 4, "83" = 4 }
+note = "The case and twelve tees: the nine it holds and three spares."
 
 [[models.plates]]
 file = "models/golf/out/golf-tees.3mf"
-holds = { "54" = 10, "70" = 10, "83" = 10 }
+holds = { "54" = 7, "70" = 7, "83" = 7 }
 
 [[models.plates]]
 file = "models/golf/out/golf-case.3mf"
@@ -1067,13 +1067,13 @@ holds = { "case-base" = 1, "case-lid" = 1 }
 
 [[models.plates]]
 file = "models/golf/out/good-luck/golf-set.3mf"
-holds = { "luck-case-base" = 1, "luck-case-lid" = 1, "luck-54" = 5, "luck-70" = 5, "luck-83" = 5 }
-note = "The good-luck case and fifteen tees, the marks dealt evenly: five each of 吉, 福 and 順."
+holds = { "luck-case-base" = 1, "luck-case-lid" = 1, "luck-54" = 4, "luck-70" = 4, "luck-83" = 4 }
+note = "The good-luck case and twelve tees, the marks dealt evenly: four each of 吉, 福 and 順."
 
 [[models.plates]]
 file = "models/golf/out/good-luck/golf-tees.3mf"
-holds = { "luck-54" = 10, "luck-70" = 10, "luck-83" = 10 }
-note = "Ten each of 吉, 福 and 順, mixed over the lengths."
+holds = { "luck-54" = 7, "luck-70" = 7, "luck-83" = 7 }
+note = "Seven each of 吉, 福 and 順, mixed over the lengths."
 
 [[models.plates]]
 file = "models/golf/out/good-luck/golf-case.3mf"
