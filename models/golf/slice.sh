@@ -10,8 +10,12 @@
 # marks in turn: tee-54:5:1 is five 54 mm tees, the marks dealt from the second, so each plate mixes them evenly.
 # ABS by default (MATERIAL=PETG): tough, and it gives a little on a mishit where PLA would snap. It prints from the
 # nozzle your ABS feeds: the main one by default, NOZZLE=aux for the auxiliary one. COLOUR picks the AMS slot: the
-# project's colour nearest the loaded spool's (black by default). 0.16 mm layers for the tees' rounded fronts
-# (LAYER=0.12 finer). The parts lie where plate.py puts them (--arrange 0); on the auxiliary nozzle all at
+# project's colour nearest the loaded spool's (black by default). 0.16 mm layers for the tees' rounded fronts.
+# FINE=1 for sharper marks: Bambu's 0.12 mm High Quality process (LAYER=0.08 finer still), whose outer walls run at
+# 60 mm/s, not 200; the top surface at 100 mm/s; and Arachne walls, which draw the narrow lands between a mark's
+# strokes as walls of varying width, where the classic generator fills them with zigzag gap fill. The good-luck set's
+# 福 and 順 came out muddled at 0.16 mm (2026-12-25). The X2D's 0.4 nozzle has no Standard process finer than 0.16 mm,
+# so LAYER alone stays 0.16. The parts lie where plate.py puts them (--arrange 0); on the auxiliary nozzle all at
 # x >= 20.5 mm, as it can't reach nearer the plate's left edge, and in the middle of the plate. A 5 mm brim holds the
 # long thin tees' ends down, as ABS lifts at its corners, and each part keeps its own (12 mm apart, 7 mm from the
 # edge): the coupons, packed 6 mm apart into the plate's front left corner with 3 mm brims, lifted (2026-12-23).
@@ -24,9 +28,17 @@ EACH="${EACH:-}"
 MATERIAL="${MATERIAL:-ABS}"
 NOZZLE="${NOZZLE:-main}"
 COLOUR="${COLOUR:-#000000}"
-LAYER="${LAYER:-0.16}"
+FINE="${FINE:-}"
 MACHINE="Bambu Lab X2D 0.4 nozzle"
-PROCESS="${LAYER}mm Standard @BBL X2D"
+FINER=() # FINE's settings over the High Quality process's own
+if [ -n "$FINE" ]; then
+  LAYER="${LAYER:-0.12}"
+  PROCESS="${LAYER}mm High Quality @BBL X2D"
+  FINER=(--set process.wall_generator=arachne --set process.top_surface_speed=100 --set process.gap_infill_speed=50)
+else
+  LAYER="${LAYER:-0.16}"
+  PROCESS="${LAYER}mm Standard @BBL X2D"
+fi
 case "$MATERIAL" in
   ABS) FILAMENT="Bambu ABS @BBL X2D 0.4 nozzle" ;;
   PETG) FILAMENT="Bambu PETG Basic @BBL X2D 0.4 nozzle" ;;
@@ -57,7 +69,7 @@ case "$PLATE" in
     exit 1
     ;;
 esac
-NAME="golf-$PLATE"
+NAME="golf-$PLATE${FINE:+-fine}"
 # tees and coupons nearly solid (they take a club's hit); the case on its own as it comes. A plate has one process,
 # so the set's case prints like its tees: its walls are mostly perimeters anyway
 WALLS=4 INFILL=40%
@@ -78,7 +90,8 @@ flatten tuned \
   --set process.sparse_infill_density="$INFILL" \
   --set process.filament_map_mode=Manual \
   --set "process.filament_map=[$EXTRUDER]" \
-  --set filament.filament_colour="$COLOUR"
+  --set filament.filament_colour="$COLOUR" \
+  ${FINER[@]+"${FINER[@]}"} # bash 3.2 (macOS) calls an empty array unbound under set -u
 
 LAY="$OUT/slice/$NAME/parts"
 DIR="$OUT/slice/$NAME"
@@ -141,7 +154,7 @@ T="$DIR/$NAME.3mf"
 python3 -I "$TOOLS/project_presets.py" "$T" \
   --print "$P/stock/process.json" "$P/tuned/process.json" \
   --filament "$P/stock/filament.json" "$P/tuned/filament.json" \
-  --print-name "Golf ${LAYER}mm (Textured PEI)" \
+  --print-name "Golf ${LAYER}mm${FINE:+ fine} (Textured PEI)" \
   --filament-name "Golf $MATERIAL" >/dev/null
 cp "$T" "$OUT/$NAME.3mf"
 echo "project: ${OUT#"$HERE"/}/$NAME.3mf"

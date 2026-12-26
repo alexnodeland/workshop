@@ -161,6 +161,17 @@ brims, and lifted there (2026-12-23): the case's first layers held, the heads an
 dried, and the plate hadn't been washed since its last prints, so either may have played a part as well: dry the ABS
 and wash the plate with dish soap before printing these.
 
+`FINE=1` slices for sharper marks: Bambu's 0.12 mm High Quality process (`LAYER=0.08` finer still), whose outer walls
+run at 60 mm/s instead of 200 and accelerate at 2,000 mm/s² instead of 5,000; the top surface at 100 mm/s; and
+Arachne walls. A mark's grooves are 0.5 mm wide, and at 8 mm the lands between some of 福's and 順's strokes are
+0.54 mm, hardly more than a line. The classic wall generator fills such lands with zigzag gap fill, about 77 mm of it
+in the top 0.6 mm of one 福 head; Arachne draws them as walls of varying width, leaving 2 mm of gap fill. Finer layers
+smooth the tees' rounded fronts but don't sharpen the marks, whose detail across the face a 0.4 mm line limits. The
+good-luck set's 福 and 順 came out muddled at 0.16 mm (2026-12-25), and clearer but still a little soft with `FINE=1`
+(2026-12-26): a 0.2 mm nozzle, which `slice.sh` doesn't offer yet, is the next thing to try. Its nine tees
+(`PLATE=tees EACH=3`) take 1.27 h and 21.4 g at 0.16 mm, 2.21 h and 20.8 g with `FINE=1`. Without `FINE` the layers
+stay 0.16 mm: the X2D's 0.4 mm nozzle has no finer Standard process.
+
 | Plate (`PLATE=`) | What's on it | Time | Grams |
 |------------------|--------------|------|-------|
 | `coupons` (the default) | The three head coupons, the case coupon, one tee of each length | 1.50 h | 27.4 |
