@@ -64,6 +64,15 @@ so the ball rests on the dish's rim, not its floor: the rim is a 6.5 mm circle c
 The build lowers the smallest ball the rules allow onto the head along the tee's axis and finds where it stops: its
 contacts must surround the axis by at least 3.5 mm (they do by 4.0), and none may be on the dish's floor.
 
+**Depth notches.** A small notch crosses the shank's front, the mark's side, every 10 mm of tee showing above the
+ground, measured from the head's end, from 30 mm: push a tee in to the same notch and it stands at the same height
+every time. The shank starts 22 mm down, under the head and the neck, and each notch stays 1 mm clear of the neck and
+of the point, which leaves two on the 54 mm tee (30 and 40 mm showing), three on the 70 and four on the 83. Each is a
+90° V 0.4 mm deep and 0.8 mm wide, cut from above, so it fades out over the front's rounded edges: a dash about 4 mm
+long that never reaches the sides or the back. Only the front: a groove all round reads as a line to snap the tee at,
+and a notch sits at the ground line, which is where a struck tee bends. Each leaves 94 % of the shank's section.
+`NOTCH_D` is a parameter; `NOTCH_STEP=0` builds without them.
+
 ### Numbers, and where each came from
 
 | Parameter | Value | Source |
@@ -78,6 +87,10 @@ contacts must surround the axis by at least 3.5 mm (they do by 4.0), and none ma
 | `SEAT_R`, `DISH_R` | 6.5, 16 | The rim the ball rests on, and the dish's sphere: smaller than the ball's |
 | `MARK_SIZE` | 8 | Chosen from the coupon's 8, 8.5 and 9 mm |
 | `STROKE_W`, `MARK_DEPTH` | 0.5, 0.6 | A groove wider than a line (0.42) so the slicer keeps it open; three 0.2 mm layers deep |
+| `NOTCH_STEP`, `NOTCH_FIRST` | 10, 30 | Chosen (2026-12-28): a notch every 10 mm of tee showing, from the first that's under the neck |
+| `NOTCH_D` | 0.4 | Chosen: small, on the front only, as a notch sits where a struck tee bends; a 90° V 0.8 mm wide |
+| `NOTCH_MARGIN` | 1.0 | Each V clear of the point and the neck, on the straight shank, where the front is flat and level |
+| `MIN_NOTCH_SECTION` | 90 % | The least of the shank's section a notch may leave; they leave 94 % |
 
 ### Checks (`build.py` runs them on every build)
 
@@ -86,6 +99,10 @@ contacts must surround the axis by at least 3.5 mm (they do by 4.0), and none ma
 - The ball rests on the seat's rim all round the axis, and touches nothing else.
 - The mark inside the flat face, every land between strokes at least 0.45 mm, grooves wider than a line and
   shallower than the head.
+- The notches, measured on the solid's sections: a notch every `NOTCH_STEP` from `NOTCH_FIRST`, each on the straight
+  shank, 1 mm clear of the point and the neck; at each, the section 0.4 mm lower in front and still as wide, its back
+  on the bed, and the whole shank just either side; at least 90 % of the section left. `NOTCH_FIRST=20` puts one in
+  the neck and `NOTCH_D=1` leaves 83 %: both fail.
 - Each STL one watertight body.
 
 ## The case
@@ -168,19 +185,29 @@ Arachne walls. A mark's grooves are 0.5 mm wide, and at 8 mm the lands between s
 in the top 0.6 mm of one 福 head; Arachne draws them as walls of varying width, leaving 2 mm of gap fill. Finer layers
 smooth the tees' rounded fronts but don't sharpen the marks, whose detail across the face a 0.4 mm line limits. The
 good-luck set's 福 and 順 came out muddled at 0.16 mm (2026-12-25), and clearer but still a little soft with `FINE=1`
-(2026-12-26): a 0.2 mm nozzle, which `slice.sh` doesn't offer yet, is the next thing to try. Its nine tees
-(`PLATE=tees EACH=3`) take 1.27 h and 21.4 g at 0.16 mm, 2.21 h and 20.8 g with `FINE=1`. Without `FINE` the layers
-stay 0.16 mm: the X2D's 0.4 mm nozzle has no finer Standard process.
+(2026-12-26): a 0.2 mm nozzle is the next thing to try (`HOTEND=0.2`, below). Its nine tees (`PLATE=tees EACH=3`)
+take 1.26 h and 21.3 g at 0.16 mm, 2.21 h and 20.9 g with `FINE=1`. Without `FINE` the layers stay 0.16 mm: the X2D's
+0.4 mm nozzle has no finer Standard process.
+
+`HOTEND=0.2` slices for a 0.2 mm nozzle where the ABS feeds. Its lines are 0.22 mm wide instead of 0.42, so a mark's
+0.5 mm grooves and the 0.54 mm lands in 福 and 順 are two lines and more, not one. It uses Bambu's 0.10 mm Standard
+process for that nozzle (`FINE=1`: its 0.08 mm High Quality), with `FINE`'s Arachne walls and 100 mm/s top surface,
+and eight walls instead of four, so they stay as thick as the 0.4 nozzle's (1.76 mm against 1.68): the tees take a
+club's hit. ABS isn't abrasive, so a plain 0.2 mm hotend does; Bambu's profile for it prints ABS at 270 °C and at most
+2 mm³/s. Three tees, one of each length and, in the good-luck set, one of each mark (`HOTEND=0.2 PLATE=tees EACH=1`),
+take 1.64 h and 6.5 g; nine take 4.34 h and 19.5 g. Every slice also pins the plate's own filament map to the nozzle
+it was sliced for: the CLI leaves the plate on "Auto For Flush", from which Bambu Studio could move the filament to
+the other nozzle when it slices again.
 
 | Plate (`PLATE=`) | What's on it | Time | Grams |
 |------------------|--------------|------|-------|
-| `coupons` (the default) | The three head coupons, the case coupon, one tee of each length | 1.50 h | 27.4 |
-| `set` | The case and four of each tee, which fills the plate: the nine it holds and three spares (`EACH=3`: 3.13 h, 75.8 g) | 3.45 h | 82.9 |
-| `tees` | Seven of each tee | 2.50 h | 49.8 |
+| `coupons` (the default) | The three head coupons, the case coupon, one tee of each length | 1.51 h | 27.4 |
+| `set` | The case and four of each tee, which fills the plate: the nine it holds and three spares (`EACH=3`: 3.14 h, 75.8 g) | 3.47 h | 82.9 |
+| `tees` | Seven of each tee | 2.53 h | 49.8 |
 | `case` | The case alone (3 walls, 15 % infill) | 2.02 h | 50.8 |
 
-The good-luck set's plates: coupons 1.52 h, 27.4 g (a head coupon and a tee for each mark); set 3.55 h, 82.9 g
-(`EACH=3`: 3.22 h, 75.7 g); tees 2.55 h, 49.8 g; case 2.09 h, 50.9 g.
+The good-luck set's plates: coupons 1.52 h, 27.4 g (a head coupon and a tee for each mark); set 3.56 h, 82.8 g
+(`EACH=3`: 3.23 h, 75.7 g); tees 2.59 h, 49.7 g; case 2.09 h, 50.9 g.
 
 The tees weigh 2.5, 2.9 and 3.3 g. Print the coupons first: the mark's size, the pins' fits, the click, and a tee of
 each length to try on the range.
