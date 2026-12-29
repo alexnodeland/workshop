@@ -63,6 +63,19 @@ MARK_DEPTH = env("MARK_DEPTH", 0.6)   # three 0.2 mm layers
 MIN_LAND = 0.45                       # the plastic left between two strokes that don't touch: about a line
 FACE_MARGIN = 0.8                     # the mark stays this far inside the head's flat face
 
+# --- The depth notches: a small V across the shank's front, the mark's side, every NOTCH_STEP of tee showing above the
+# ground, measured from the head's end, so a tee goes in to the same depth every time. Only the front: a groove all
+# round would look like a line to snap it at (2026-12-28), and would take far more of the shank ---
+NOTCH_STEP = env("NOTCH_STEP", 10.0)  # chosen: every 10 mm (2026-12-28); 0 for none
+NOTCH_FIRST = env("NOTCH_FIRST", 30.0)  # the first: the shank starts HEAD_L + NECK_L (22 mm) down, under the neck
+NOTCH_D = env("NOTCH_D", 0.4)         # how deep into the front: a 90-degree V, 0.8 mm wide, that fades out over the
+#                                       rounded edges, about 4 mm long. The sides and the back are untouched
+NOTCH_MARGIN = 1.0                    # each V's edges stay this far from where the point and the neck begin, on the
+#                                       straight shank, where the front is flat and level
+MIN_NOTCH_SECTION = 0.9               # at least this much of the shank's cross-section left at a notch (they leave
+#                                       94 %): it marks the tee, it mustn't weaken it, as a notch sits at the ground
+#                                       line, where a struck tee bends
+
 # --- The coupon: the head of the middle length, with the mark at three sizes ---
 COUPON_SIZES = [MARK_SIZE, MARK_SIZE + 0.5, MARK_SIZE + 1.0]  # smaller closes up a dense mark: its land check fails
 COUPON_SHANK = 6.0                    # this much shank below the neck, to hold it by
@@ -237,6 +250,41 @@ def body(L):
     return s
 
 
+# --- The depth notches ---
+
+def wt_at(L, x):
+    """The body's width and thickness at x from its point, between the profile's stations."""
+    st = profile(L)
+    for (x0, w0, t0), (x1, w1, t1) in zip(st, st[1:]):
+        if x0 <= x <= x1:
+            f = (x - x0) / (x1 - x0)
+            return w0 + (w1 - w0) * f, t0 + (t1 - t0) * f
+    raise ValueError(f"x = {x} is off the tee")
+
+
+def notches(L):
+    """[(height showing, x)]: a notch every NOTCH_STEP from NOTCH_FIRST, as long as its V stays NOTCH_MARGIN clear of
+    the point. The neck's side isn't trimmed: a NOTCH_FIRST up in the neck fails its check instead."""
+    out = []
+    h = NOTCH_FIRST
+    while NOTCH_STEP > 0 and L - h - NOTCH_D - NOTCH_MARGIN >= TIP_L - 1e-9:
+        out.append((h, L - h))
+        h += NOTCH_STEP
+    return out
+
+
+def notch_cutter(L, x):
+    """A V across the front at x, NOTCH_D below its flat, 45-degree flanks, as wide as the tee: it cuts only where the
+    front stands above its point, the flat and the top of the rounded edges, and stops short of the sides."""
+    _, t = wt_at(L, x)
+    e = 0.3                           # the flanks run on past the surface, so they cross it cleanly
+    tri = Part.makePolygon([V(x - NOTCH_D - e, 0, t + e), V(x, 0, t - NOTCH_D), V(x + NOTCH_D + e, 0, t + e),
+                            V(x - NOTCH_D - e, 0, t + e)])
+    prism = Part.Face(tri).extrude(V(0, HEAD_W + 4, 0))
+    prism.translate(V(0, -HEAD_W / 2 - 2, 0))
+    return prism
+
+
 # --- The mark ---
 
 def seg_dist(p, q, a, b):
@@ -318,7 +366,10 @@ def mark_slack(L, mark, size, w):
 
 
 def tee(L, mark, size=MARK_SIZE, w=STROKE_W, depth=MARK_DEPTH):
-    return body(L).cut(mark_solid(L, mark, size, w, depth))
+    s = body(L)
+    for _, x in notches(L):
+        s = s.cut(notch_cutter(L, x))
+    return s.cut(mark_solid(L, mark, size, w, depth))
 
 
 # --- Checks on the mesh ---
@@ -432,6 +483,38 @@ def check_tee(rep, label, s, m, L, mark, size, w, depth):
               f"narrowest {land:.2f} mm, between strokes {pair[0]} and {pair[1]}" if pair else "no separate strokes")
     rep.check(f"{label}: grooves wider than a line and shallower than the head", w >= 0.45 and depth < HEAD_T - SHANK_T,
               f"{w} mm wide, {depth} mm deep")
+    check_notches(rep, label, s, L)
+
+
+def check_notches(rep, label, s, L):
+    """Where the notches are, measured on the solid: at each, the section is NOTCH_D lower in front and as wide as
+    the shank, its back still on the bed; just either side of it, the whole shank; and nearly all of it left."""
+    ns = notches(L)
+    x_neck = L - HEAD_L - NECK_L
+    placed = all(x - NOTCH_D - NOTCH_MARGIN >= TIP_L - 1e-9 and x + NOTCH_D + NOTCH_MARGIN <= x_neck + 1e-9
+                 for _, x in ns)
+    rep.check(f"{label}: a notch every {NOTCH_STEP:g} mm of tee showing from {NOTCH_FIRST:g}, each on the straight "
+              f"shank, {NOTCH_MARGIN:g} mm clear of the point and the neck", NOTCH_STEP <= 0 or (bool(ns) and placed),
+              (", ".join(f"{h:g}" for h, _ in ns) + " mm showing") if ns else "none")
+    err, frac = 0.0, 1.0
+
+    def cut_at(x):
+        ws = s.slice(V(1, 0, 0), x)
+        return ws, Part.Compound(ws).BoundBox
+    for _, x in ns:
+        w, t = wt_at(L, x)
+        ws, bb = cut_at(x)
+        err = max(err, abs(bb.YLength - w), abs(bb.ZLength - (t - NOTCH_D)), abs(bb.ZMin))
+        for dx in (-(NOTCH_D + 0.5), NOTCH_D + 0.5):
+            wf, tf = wt_at(L, x + dx)
+            _, bf = cut_at(x + dx)
+            err = max(err, abs(bf.YLength - wf), abs(bf.ZLength - tf))
+        left = sum(Part.Face(wi).Area for wi in ws) / Part.Face(section(x, w, t)).Area
+        frac = min(frac, left)
+    rep.check(f"{label}: each notch {NOTCH_D:g} mm into the front only, the sides and the back whole, the whole shank "
+              f"either side", err < 0.02, f"off by {err:.3f} mm at most" if ns else "no notches")
+    rep.check(f"{label}: at least {MIN_NOTCH_SECTION:.0%} of the shank's section left at each notch",
+              frac >= MIN_NOTCH_SECTION, f"{frac:.0%} at the least" if ns else "no notches")
 
 # --- The case ---
 
@@ -804,7 +887,8 @@ def main():
             m = export(rep, name, s, name)
             check_tee(rep, name, s, m, L, mk, MARK_SIZE, STROKE_W, MARK_DEPTH)
             rep.part(name, length=round(L, 2), inches=round(L / 25.4, 3), volume_mm3=round(s.Volume, 1),
-                     grams_abs=round(s.Volume / 1000 * 1.05, 2), mark=mk["id"], mark_mm=MARK_SIZE)
+                     grams_abs=round(s.Volume / 1000 * 1.05, 2), mark=mk["id"], mark_mm=MARK_SIZE,
+                     notches_mm=[round(h, 2) for h, _ in notches(L)])
 
     Lc = sorted(LENGTHS)[len(LENGTHS) // 2]
     cut_x = Lc - HEAD_L - NECK_L - COUPON_SHANK

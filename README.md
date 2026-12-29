@@ -205,7 +205,7 @@ You need Python 3, [uv](https://docs.astral.sh/uv/), ShellCheck, shfmt, actionli
 
 ```sh
 git clone https://github.com/alexnodeland/workshop.git
-cd make
+cd workshop
 make models-fetch                         # the pinned model files, without building them
 make check                                # everything CI runs
 make models                               # build every model with its checks (FreeCAD)

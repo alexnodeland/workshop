@@ -19,6 +19,10 @@
 # x >= 20.5 mm, as it can't reach nearer the plate's left edge, and in the middle of the plate. A 5 mm brim holds the
 # long thin tees' ends down, as ABS lifts at its corners, and each part keeps its own (12 mm apart, 7 mm from the
 # edge): the coupons, packed 6 mm apart into the plate's front left corner with 3 mm brims, lifted (2026-12-23).
+# HOTEND=0.2 slices for a 0.2 mm nozzle where the ABS feeds: lines 0.22 mm wide, not 0.42, so a mark's 0.5 mm grooves
+# and the 0.54 mm lands between 福's and 順's strokes are two lines and more, not one. Bambu's 0.10 mm Standard process
+# for it (FINE=1: its 0.08 mm High Quality), with FINE's Arachne walls and top surface. Twice the walls, so they stay
+# as thick as the 0.4 nozzle's four: the tees take a club's hit.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TOOLS="$HERE/../../plugins/workshop/scripts" # the plugin's preset flattener and project fixer
@@ -29,19 +33,38 @@ MATERIAL="${MATERIAL:-ABS}"
 NOZZLE="${NOZZLE:-main}"
 COLOUR="${COLOUR:-#000000}"
 FINE="${FINE:-}"
-MACHINE="Bambu Lab X2D 0.4 nozzle"
+HOTEND="${HOTEND:-0.4}"
+MACHINE="Bambu Lab X2D $HOTEND nozzle"
 FINER=() # FINE's settings over the High Quality process's own
-if [ -n "$FINE" ]; then
-  LAYER="${LAYER:-0.12}"
-  PROCESS="${LAYER}mm High Quality @BBL X2D"
-  FINER=(--set process.wall_generator=arachne --set process.top_surface_speed=100 --set process.gap_infill_speed=50)
-else
-  LAYER="${LAYER:-0.16}"
-  PROCESS="${LAYER}mm Standard @BBL X2D"
-fi
+case "$HOTEND" in
+  0.4)
+    if [ -n "$FINE" ]; then
+      LAYER="${LAYER:-0.12}"
+      PROCESS="${LAYER}mm High Quality @BBL X2D"
+      FINER=(--set process.wall_generator=arachne --set process.top_surface_speed=100 --set process.gap_infill_speed=50)
+    else
+      LAYER="${LAYER:-0.16}"
+      PROCESS="${LAYER}mm Standard @BBL X2D"
+    fi
+    ;;
+  0.2)
+    if [ -n "$FINE" ]; then
+      LAYER="${LAYER:-0.08}"
+      PROCESS="${LAYER}mm High Quality @BBL X2D 0.2 nozzle"
+    else
+      LAYER="${LAYER:-0.10}"
+      PROCESS="${LAYER}mm Standard @BBL X2D 0.2 nozzle"
+    fi
+    FINER=(--set process.wall_generator=arachne --set process.top_surface_speed=100)
+    ;;
+  *)
+    echo "HOTEND is 0.4 or 0.2" >&2
+    exit 1
+    ;;
+esac
 case "$MATERIAL" in
-  ABS) FILAMENT="Bambu ABS @BBL X2D 0.4 nozzle" ;;
-  PETG) FILAMENT="Bambu PETG Basic @BBL X2D 0.4 nozzle" ;;
+  ABS) FILAMENT="Bambu ABS @BBL X2D $HOTEND nozzle" ;;
+  PETG) FILAMENT="Bambu PETG Basic @BBL X2D $HOTEND nozzle" ;;
   *)
     echo "MATERIAL is ABS or PETG" >&2
     exit 1
@@ -70,11 +93,17 @@ case "$PLATE" in
     ;;
 esac
 NAME="golf-$PLATE${FINE:+-fine}"
+NOZ_NAME=""
+if [ "$HOTEND" != 0.4 ]; then
+  NAME="$NAME-$HOTEND"
+  NOZ_NAME=" $HOTEND nozzle"
+fi
 # tees and coupons nearly solid (they take a club's hit); the case on its own as it comes. A plate has one process,
 # so the set's case prints like its tees: its walls are mostly perimeters anyway
 WALLS=4 INFILL=40%
 BRIM=5
 [ "$PLATE" = case ] && WALLS=3 INFILL=15%
+[ "$HOTEND" = 0.2 ] && WALLS=$((2 * WALLS)) # 0.22 mm lines: as thick as the 0.4 nozzle's walls
 
 P="$OUT/presets"
 flatten() { # flatten <dir> [--set ...]
@@ -154,7 +183,24 @@ T="$DIR/$NAME.3mf"
 python3 -I "$TOOLS/project_presets.py" "$T" \
   --print "$P/stock/process.json" "$P/tuned/process.json" \
   --filament "$P/stock/filament.json" "$P/tuned/filament.json" \
-  --print-name "Golf ${LAYER}mm${FINE:+ fine} (Textured PEI)" \
+  --print-name "Golf ${LAYER}mm${FINE:+ fine}$NOZ_NAME (Textured PEI)" \
   --filament-name "Golf $MATERIAL" >/dev/null
+# The plate keeps its own filament map, which the CLI leaves on "Auto For Flush": pin it to the same nozzle, so
+# the app can't move the filament to the other one when it slices again.
+python3 -I - "$T" "$EXTRUDER" <<'PY'
+import os, re, sys, zipfile
+path, ext = sys.argv[1], sys.argv[2]
+tmp = path + ".tmp"
+with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+    for i in zin.infolist():
+        data = zin.read(i.filename)
+        if i.filename == "Metadata/model_settings.config":
+            t = data.decode()
+            t = re.sub(r'(key="filament_map_mode" value=")[^"]*"', r'\g<1>Manual"', t)
+            t = re.sub(r'(key="filament_maps" value=")([^"]*)"', lambda m: m.group(1) + " ".join(ext for _ in m.group(2).split()) + '"', t)
+            data = t.encode()
+        zout.writestr(i, data)
+os.replace(tmp, path)
+PY
 cp "$T" "$OUT/$NAME.3mf"
 echo "project: ${OUT#"$HERE"/}/$NAME.3mf"

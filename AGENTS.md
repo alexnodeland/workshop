@@ -40,6 +40,8 @@ marketplace stays light (a marketplace is cloned whole, and again on every updat
 `make renders` (Blender), `make models-publish` scrubs the files the website offers, uploads them as a release's
 assets and pins them in `site/models.lock.json`: commit the lock with the change. CI and the Pages build run
 `make models-fetch` to get exactly the pinned files. `make models-check` fails when a file here differs from the lock.
+Fetch refuses to replace a file that differs from the lock, a build not yet published, unless `FORCE=1`: replacing
+three freshly built tees once sent the old model to the printer (2026-12-28).
 
 ## Rules
 

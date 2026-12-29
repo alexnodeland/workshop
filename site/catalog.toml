@@ -903,7 +903,7 @@ blurb = "Golf tees that print lying down, and a case for them."
 id = "golf-tees"
 family = "tees"
 title = "Golf tees and case"
-purpose = "Golf tees in three lengths, 54, 70 and 83 mm, that print lying down with a mark in the head, and a case for nine whose lid turns on two steel dowel pins and clicks shut. With a flag, or a good-luck set in Chinese characters."
+purpose = "Golf tees in three lengths, 54, 70 and 83 mm, that print lying down with a mark in the head and depth notches on the shank, and a case for nine whose lid turns on two steel dowel pins and clicks shut. With a flag, or a good-luck set in Chinese characters."
 source = "models/golf/build.py"
 make = "make golf"
 readme = "models/golf/README.md"
@@ -913,6 +913,9 @@ A tee printed standing has its layers across the shank and snaps where they meet
 on the plate, and a rounded front that rises through a smooth neck to a flat-faced head. The mark is sunk 0.6 mm into
 that face: a flag on its pin, or any set of strokes in a small JSON file (`MARK=<file> make golf`).
 The ball sits in a shallow dish in the head's end, smaller than the ball, so it rests on the dish's rim all round.
+A small notch crosses the shank's front every 10 mm of tee showing above the ground, from 30 mm, so a tee goes in to
+the same depth every time: two on the 54 mm tee, three on the 70, four on the 83. Only the front, the mark's side: a
+groove all round would read as a line to snap it at.
 
 The case holds three of each length, heads at alternate ends so the rows nest, and each head stands 4 mm proud of
 its pocket to pinch. Its lid turns on two 5 x 30 mm steel dowel pins, pushed in from the case's ends: a printed pin
@@ -933,6 +936,7 @@ checks = [
   "Each tee one valid solid, within the rules' 4 inches, the right length, width and thickness.",
   "Each tee's whole back on the plate, and no face off the plate facing down flatter than 45 degrees.",
   "The smallest ball the rules allow, lowered onto each head, rests on the seat's rim all round the axis and touches nothing else.",
+  "Each depth notch measured on the solid: 0.4 mm into the front only, the sides and back whole, on the straight shank clear of the point and the neck, and at least 90 % of the shank's section left.",
   "The mark inside the head's flat face, every land between its strokes at least 0.45 mm, its grooves wider than a line.",
   "The case shut touches nowhere; opening, the lip's ridge pushes only the sprung bar, then the lid swings clear past 110 degrees.",
   "Each pin passes base, knuckle and base, flush with the case's end, and every pin hole has at least 1.2 mm of plastic round it, measured on the solids.",
