@@ -71,7 +71,8 @@ of the point, which leaves two on the 54 mm tee (30 and 40 mm showing), three on
 90° V 0.4 mm deep and 0.8 mm wide, cut from above, so it fades out over the front's rounded edges: a dash about 4 mm
 long that never reaches the sides or the back. Only the front: a groove all round reads as a line to snap the tee at,
 and a notch sits at the ground line, which is where a struck tee bends. Each leaves 94 % of the shank's section.
-`NOTCH_D` is a parameter; `NOTCH_STEP=0` builds without them.
+`NOTCH_D` is a parameter; `NOTCH_STEP=0` builds without them. A printed notched tee, bent by hand beside one
+without notches, held (2026-12-28).
 
 ### Numbers, and where each came from
 
@@ -185,7 +186,7 @@ Arachne walls. A mark's grooves are 0.5 mm wide, and at 8 mm the lands between s
 in the top 0.6 mm of one 福 head; Arachne draws them as walls of varying width, leaving 2 mm of gap fill. Finer layers
 smooth the tees' rounded fronts but don't sharpen the marks, whose detail across the face a 0.4 mm line limits. The
 good-luck set's 福 and 順 came out muddled at 0.16 mm (2026-12-25), and clearer but still a little soft with `FINE=1`
-(2026-12-26): a 0.2 mm nozzle is the next thing to try (`HOTEND=0.2`, below). Its nine tees (`PLATE=tees EACH=3`)
+(2026-12-26), and sharp from a 0.2 mm nozzle (`HOTEND=0.2`, below; 2026-12-28). The 0.4 mm nozzle's nine tees (`PLATE=tees EACH=3`)
 take 1.26 h and 21.3 g at 0.16 mm, 2.21 h and 20.9 g with `FINE=1`. Without `FINE` the layers stay 0.16 mm: the X2D's
 0.4 mm nozzle has no finer Standard process.
 
@@ -195,7 +196,8 @@ process for that nozzle (`FINE=1`: its 0.08 mm High Quality), with `FINE`'s Arac
 and eight walls instead of four, so they stay as thick as the 0.4 nozzle's (1.76 mm against 1.68): the tees take a
 club's hit. ABS isn't abrasive, so a plain 0.2 mm hotend does; Bambu's profile for it prints ABS at 270 °C and at most
 2 mm³/s. Three tees, one of each length and, in the good-luck set, one of each mark (`HOTEND=0.2 PLATE=tees EACH=1`),
-take 1.64 h and 6.5 g; nine take 4.34 h and 19.5 g. Every slice also pins the plate's own filament map to the nozzle
+take 1.64 h and 6.5 g (Bambu Studio: 1h38m); nine take 4.34 h and 19.5 g. Printed 2026-12-28, three tees in Tangerine
+Yellow: the marks came out clearly sharper than from the 0.4 mm nozzle. Every slice also pins the plate's own filament map to the nozzle
 it was sliced for: the CLI leaves the plate on "Auto For Flush", from which Bambu Studio could move the filament to
 the other nozzle when it slices again.
 
