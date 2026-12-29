@@ -10,12 +10,17 @@ website's build fetches exactly the pinned files and checks their hashes.
     python3 -I scripts/models_release.py publish   # after building: scrub, upload them as a new release, pin it
     python3 -I scripts/models_release.py fetch     # download the pinned files into place and verify them (CI)
 
+Fetch refuses to replace a file here that differs from the pinned one: that is a build not yet published, and
+replacing it would leave the old model behind for the next slice (it did, 2026-12-28: three tees printed without
+their new notches). Publish the build, or FORCE=1 to throw it away.
+
 Publish needs the GitHub CLI, signed in, and the commit it tags pushed. Fetch needs only curl: the release is public.
 """
 
 import datetime
 import hashlib
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -132,6 +137,11 @@ def cmd_fetch():
     lock = load()
     with open(ROOT / "site" / "catalog.toml", "rb") as f:
         repo = tomllib.load(f)["site"]["repo"]
+    built = sorted(p for p, e in lock["files"].items() if (ROOT / p).is_file() and sha256(ROOT / p) != e["sha256"])
+    if built and os.environ.get("FORCE") != "1":
+        sys.exit("these differ from %s, so they're a build not yet published: %s%s\n"
+                 "publish them (make models-publish), or FORCE=1 make models-fetch to replace them with the pinned files"
+                 % (lock["release"], ", ".join(built[:5]), " ... (%d in all)" % len(built) if len(built) > 5 else ""))
     for p, e in sorted(lock["files"].items()):
         f = ROOT / p
         if f.is_file() and sha256(f) == e["sha256"]:
