@@ -104,6 +104,12 @@ no.
 The guard matches the command's text. It's a backstop for an agent that reaches for the shell, not a sandbox, and on
 input it can't read it lets the command through. The prompt in layer 3 is the safeguard that counts.
 
+A second hook, the label check, guards the print's worth rather than its safety. Before `bambu_open`, or a shell
+command that opens a 3MF, it reads the plate's names (`label_parts.py hook`). When a test plate (coupon, test, copy,
+strip and the like in a name) has a copy without a printed label, it asks you, naming the copies; your yes prints
+it without labels. Where Claude Code asks no one (`bypassPermissions`, `dontAsk`) it refuses instead. No agent can
+answer it, and the plugin has no setting that turns it off.
+
 ### 6. Nobody but you stops a print
 
 The tools have no pause, stop, home or move, by design. While a print runs, `watch-a-print` looks at the first layers

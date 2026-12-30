@@ -2,7 +2,7 @@
 
 One public repository (MIT) for making things:
 
-- the **workshop plugin** and the Claude Code plugin marketplace it ships in, for 3D modeling and printing (22 skills, four MCP servers and a print guard);
+- the **workshop plugin** and the Claude Code plugin marketplace it ships in, for 3D modeling and printing (22 skills, four MCP servers, a print guard and a label check);
 - a **library of 3D models** we print: organizers, storage, holders, baseplates and printer parts, each built by a script that checks it;
 - the **standards** those models follow;
 - the **website** made from them (workshop.alexnodeland.com).
@@ -20,7 +20,7 @@ for agents.
 | `plugins/workshop/.claude-plugin/plugin.json` | The plugin's manifest and its options (`userConfig`). |
 | `plugins/workshop/.mcp.json` | Its MCP servers: `bambu-studio`, `freecad`, `cadcraft`, `blender`. |
 | `plugins/workshop/scripts/` | The MCP launchers (`run-*.sh`), the bambu-studio server's supervisor (`mcp-supervisor.mjs`) and the helper scripts the skills run (the models' `slice.sh` runs its preset scripts too). |
-| `plugins/workshop/hooks/` | `guard-print.sh`: refuses agent commands that skip a person's confirmation of a print. |
+| `plugins/workshop/hooks/` | `guard-print.sh`: refuses agent commands that skip a person's confirmation of a print. `hooks.json` also runs the label check (`scripts/label_parts.py hook`), which asks the person before a test plate with an unlabelled copy is opened. |
 | `plugins/workshop/skills/<name>/` | One skill each: `SKILL.md`, optional `references/` and `templates/`. |
 | `plugins/workshop/README.md` | The plugin's own short README; it travels with the installed plugin, so its links are absolute. |
 | `models/<family>/` | The models, one folder per family. `models/gridfinity/`: bins, trays, electronics parts and X2D holders, with their own [notes](models/gridfinity/CLAUDE.md), Makefile and `lib/`. `models/exhaust/`: the window vent. `models/golf/`: golf tees and their case, the mark a parameter: a stroke file or a set of them (`marks/good-luck.json`), any but the default flag building into `out/<id>/`. |

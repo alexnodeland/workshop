@@ -5,6 +5,7 @@
 
 import json
 import os
+import re
 import stat
 import subprocess
 import tempfile
@@ -225,6 +226,26 @@ class Manifests(unittest.TestCase):
         for name, cfg in servers.items():
             with self.subTest(server=name):
                 self.assertNotEqual(cfg["command"], "uvx")
+
+    def test_the_label_check_runs_before_bambu_open_and_the_shell(self):
+        hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text())["hooks"]["PreToolUse"]
+        # the print guard keeps its own entry, first, on the shell
+        self.assertEqual(hooks[0]["matcher"], "Bash")
+        self.assertIn("guard-print.sh", hooks[0]["hooks"][0]["command"])
+        label = [h for h in hooks if any("label_parts.py" in c["command"] for c in h["hooks"])]
+        self.assertEqual(len(label), 1)
+        # Claude Code names a plugin's MCP tool mcp__plugin_<plugin>_<server>__<tool>
+        plugin = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text())["name"]
+        self.assertIn("bambu-studio", json.loads((PLUGIN / ".mcp.json").read_text())["mcpServers"])
+        tool = f"mcp__plugin_{plugin}_bambu-studio__bambu_open"
+        matcher = label[0]["matcher"]
+        for name in (tool, "Bash"):
+            self.assertTrue(re.fullmatch(matcher, name), name)
+        for name in (f"mcp__plugin_{plugin}_bambu-studio__bambu_preview", "Write"):
+            self.assertFalse(re.fullmatch(matcher, name), name)
+        cmd = label[0]["hooks"][0]["command"]
+        self.assertEqual(cmd, 'python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/label_parts.py" hook')
+        self.assertTrue((PLUGIN / "scripts" / "label_parts.py").is_file())
 
     def test_scripts_are_executable_with_a_shebang(self):
         for script in list(PLUGIN.glob("scripts/*.sh")) + list(PLUGIN.glob("hooks/scripts/*.sh")):

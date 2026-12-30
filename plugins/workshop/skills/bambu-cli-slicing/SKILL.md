@@ -106,6 +106,9 @@ halves on the left of a 256 mm bed and the small coupons in a column on the righ
 one plate to clear. Lay them out in the build as above, or give the CLI every STL with `--arrange 1` and let it place
 them, then check `sliced_plates` is one. A slice.sh can take the parts as a list: the gridfinity repository's takes
 several names in `BIN`, a `COUNT` of each, and `NAME` for the project (two coupons from two builds: 24 min, 7 g).
+Every copy carries its own printed label (`fits-and-tolerances`): slice the labelled STLs, whose names carry the
+label into the project, then `python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/label_parts.py" check plate.3mf`, which
+exits 1 when a test plate has a copy without one.
 
 ## Traps
 

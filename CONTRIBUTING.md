@@ -24,7 +24,8 @@ For a security problem, read [SECURITY.md](SECURITY.md) instead of opening an is
 You need:
 
 - **Python 3**, for the skills check, the helper scripts and the tests (standard library only; `measure_model.py`'s
-  plots and contact sheet need matplotlib and Pillow, and their tests skip without them);
+  plots and contact sheet need matplotlib and Pillow, and their tests skip without them; `label_parts.py`'s cut
+  needs manifold3d, whose tests run through uv and skip without it);
 - **[uv](https://docs.astral.sh/uv/)**, which runs the pinned ruff (without uv, `make` uses the `ruff` on your PATH);
 - **ShellCheck** and **shfmt**, for the shell scripts;
 - **actionlint**, for the GitHub workflow;
@@ -63,7 +64,7 @@ pull request and every push to `main`.
 | `make python` | Every Python file passes ruff, pinned at 0.17.6, with the repository's `ruff.toml` | Check |
 | `make workflows` | The GitHub workflow passes actionlint | Check |
 | `make markdown` | Every Markdown file passes markdownlint-cli2 0.18.1, with `.markdownlint-cli2.jsonc` | Check |
-| `make test` | The unit tests pass: the print guard, the launchers, the supervisor, the manifests, the helper scripts | Check |
+| `make test` | The unit tests pass: the print guard, the label check, the launchers, the supervisor, the manifests, the helper scripts | Check |
 | `make check` | All of the above | Check |
 
 `make help` lists every target. Markdown is linted with markdownlint's defaults, except line length, inline HTML and a

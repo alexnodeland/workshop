@@ -1,6 +1,6 @@
 ---
 name: fits-and-tolerances
-description: "Choose clearances for printed parts that mate (press, friction, slip, free, print-in-place), allow for holes printing small, test every critical fit on small coupons printed with the same settings before the big print, and tune the fit through named parameters. Use when parts must fit together or around hardware, when someone says 'too tight', 'too loose', 'won't go in', 'wobbles', 'what clearance', or before printing anything that takes hours."
+description: "Choose clearances for printed parts that mate (press, friction, slip, free, print-in-place), allow for holes printing small, test every critical fit on small coupons printed with the same settings before the big print, give every copy on a test plate its own printed label, and tune the fit through named parameters. Use when parts must fit together or around hardware, when someone says 'too tight', 'too loose', 'won't go in', 'wobbles', 'what clearance', 'which piece is which', 'label the test prints', or before printing anything that takes hours."
 ---
 
 # Fits and tolerances
@@ -48,12 +48,43 @@ Before any print that takes hours, test each critical fit on a small piece.
    - a 50 mm slice of each end with its ears and knuckles: one clasp's whole mechanism;
    - 60 mm of the real webbed rails, with the floor, so a card's rock can be felt;
    - gridfinity-x2d: one hotend pocket cut down to its axis height.
-3. **Make a ladder where a number is in doubt,** and mark each step physically: pcie-box slots at 1.621, 1.721 and
-   1.821, marked by one, two and three pips. Nobody can read a number off a print.
+3. **Make a ladder where a number is in doubt,** and mark each step physically. Nobody can read a number off a
+   print, or remember which spot on the bed a piece came from: every copy gets a printed label (below). A feature
+   too small for one gets pips: the pcie-box slots at 1.621, 1.721 and 1.821 carried one, two and three.
 4. **Same settings as the part:** layer height (0.24 for the pcie-box, coupons included), material, nozzle, bed.
 5. **One plate:** every test piece laid out by the build on one bed (`freecad-build`). The pcie-box test plate, about
    1.5 h and under 60 g, protects 6 hours and 345 g.
 6. **Write the test down for the person:** what to try, what each result means, which parameter changes and to what.
+
+## Label every copy
+
+Every copy on a test plate carries its own printed label, so each piece names itself once it is off the bed: the
+number it tests (`0.15`, `9.4`), or a letter the test notes explain. Telling copies apart by where they sat on the
+bed is slow and easy to get wrong: a map of positions is a backup, never the label.
+
+- **On the side that faces up on the bed** (a face-down print's back), 5 mm (capitals 3.7 mm) and debossed 0.4 mm:
+  that size and depth read clearly on a real print with a 0.4 mm nozzle (2026-12-30).
+- **Clear of holes and edges.** A label over a hole prints as nothing: two labels once ran through magnet holes.
+- **The plugin's helper cuts it,** after the build, into an STL or into a 3MF's objects:
+
+  ```sh
+  L="${CLAUDE_PLUGIN_ROOT}/scripts/label_parts.py"
+  uv run --no-project --with manifold3d==4.0.0 python -I "$L" add out/test-plate/slot-1.621.stl --text 1.621 \
+    --out out/test-plate-labelled
+  uv run --no-project --with manifold3d==4.0.0 python -I "$L" add plate.3mf --object "copy 1=6.0" --object "copy 2=9.4"
+  ```
+
+  It takes the highest flat face up that holds the label, centred and along the part's long side, and slides it
+  until the label and 0.8 mm around it lie over solid for its whole depth. When nothing fits it refuses and writes
+  nothing: shorten the text, or name another face with `--top`. The new STL's name carries the label
+  (`slot-1.621.label-1.621.stl`), and the project the slicer exports from it names the copy that way: slice the
+  labelled folder. A 3MF's objects come out as STLs in the plate's places, to slice again with `--arrange 0`.
+- **Its letters are built-in strokes,** sized from the label that printed; their shapes haven't been printed yet, so
+  look closely at the first labelled plate. `label_parts.py glyphs` lists the characters.
+- **Check it in the slice:** each label shows as a gap in the top surface. One that doesn't show won't print.
+- **Opening a test plate whose copies carry no label asks the person first** (the plugin's label check, before
+  `bambu_open`). `label_parts.py check plate.3mf` runs the same check from the shell. Only the person approves an
+  unlabelled test plate; never open it another way.
 
 ## The tuning loop
 
