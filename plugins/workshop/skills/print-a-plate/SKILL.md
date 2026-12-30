@@ -27,13 +27,17 @@ that the bed is clear. Nothing else stands in for either.
    instance that already shows this project, opened from the file as it is now, is used again
    (`reused: true`); one older than the file is closed first and the file opened anew. If it times out, Bambu Studio is probably asking something about the file. Ask the person to look; don't
    answer dialogs you haven't read.
+   On a test plate with a copy that carries no printed label, the plugin's label check asks the person before it
+   opens. Tell them it's waiting for them. Their yes prints it without labels; after a no, label the copies
+   (`fits-and-tolerances`), slice again and open the new project.
 3. **`bambu_status {pid}`.** It needs an open project, so it comes after the open. The printer must be
    `idle`, `finished` or `canceled`. If it is `printing`, `preparing` or `paused`, stop: never queue a job
    behind another. On `finished` or `canceled`, the last job's parts may still be on the bed; the person must
    clear it.
 4. **`bambu_slice {pid}`.** It presses ⌘R and waits until Print plate turns on, then returns a screenshot.
    Look at it: the right parts on the plate, no error banner. If it times out, look at the screenshot before
-   trying again: slicing may have failed, or only the wait may have.
+   trying again: slicing may have failed, or only the wait may have. On a test plate, each copy's label shows as
+   a gap in its top surface. If you can't see one, ask the person to look in the Preview's top layers before the go.
 5. **`bambu_preview {pid}`.** It opens the Send print job dialog and reads it. It returns a `token`, the
    dialog's fields (`job`, `duration`, `grams`, `printer`, `model`, `plate`, `filaments`, `notices`) and a
    screenshot. Look at the screenshot as well as the fields.
@@ -93,7 +97,7 @@ that the bed is clear. Nothing else stands in for either.
   be refused: check `bambu_status` first. An approval prompt during a print teaches approving sends without
   looking (a person declined exactly that, 2026-12-01).
 - Never drive Bambu Studio around the tools: no clicks, keystrokes or Return presses of your own. Stop at any
-  dialog you don't recognise and ask.
+  dialog you don't recognise and ask. Never open a plate another way to get past the label check.
 - Pausing and stopping are the person's, on the printer or in Bambu Studio. The tools have no stop.
 - `bambu_close` stops with `DIALOG` when Bambu Studio asks something on the way out, such as whether to save.
   That question is the person's: ask them to answer it in Bambu Studio.

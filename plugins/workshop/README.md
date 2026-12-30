@@ -8,7 +8,8 @@
 - print them on a Bambu Lab printer through Bambu Studio, with a person's go for every print.
 
 It has 22 skills in four stages (design, slice, print, run), four MCP servers (`bambu-studio`, `freecad`, `cadcraft`,
-`blender`), and a hook that keeps an agent from sending a print without the person's confirmation.
+`blender`), a hook that keeps an agent from sending a print without the person's confirmation, and a label check that
+asks the person before a test plate whose copies carry no printed label is opened.
 
 Install it in one step, inside Claude Code 2.1.275 or later:
 

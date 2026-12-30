@@ -1,5 +1,5 @@
 {
-  "description": "workshop: a person confirms every print and every MakerWorld download. Through the MCP tools, Claude Code itself asks before each; this hook refuses agent shell commands that would skip a confirmation (send --yes, download --yes, or the server's confirmation settings).",
+  "description": "workshop: a person confirms every print and every MakerWorld download. Through the MCP tools, Claude Code itself asks before each; this hook refuses agent shell commands that would skip a confirmation (send --yes, download --yes, or the server's confirmation settings). The label check asks the person before a test plate whose copies carry no printed label is opened, through bambu_open or a shell command.",
   "hooks": {
     "PreToolUse": [
       {
@@ -8,6 +8,16 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/guard-print.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__plugin_workshop_bambu-studio__bambu_open|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/label_parts.py\" hook",
             "timeout": 10
           }
         ]

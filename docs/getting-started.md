@@ -122,7 +122,9 @@ install.
 
 The `remix-a-model` skill's measuring script is standard-library Python too. Its plots and contact sheets run
 through [uv](https://docs.astral.sh/uv/), which fetches matplotlib or Pillow for the run, and its quick renders run in
-Blender. The `print-a-museum-scan` skill's `prep_scan.py` runs in Blender too.
+Blender. The `print-a-museum-scan` skill's `prep_scan.py` runs in Blender too. The labels the `fits-and-tolerances`
+skill puts on test copies are cut by `label_parts.py` through uv, which fetches manifold3d for the run; its check of a
+plate, and the label check before `bambu_open`, are standard-library Python.
 
 ## 3. Set the options
 

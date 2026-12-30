@@ -78,13 +78,16 @@ widths, elephant's-foot chamfers, no supports, fitting the bed, and time and mat
 ### `fits-and-tolerances`
 
 Chooses clearances for parts that mate (press, friction, slip, free, print-in-place), allows for holes printing
-small, and tests every critical fit on a small coupon printed with the same settings before the big print.
+small, tests every critical fit on a small coupon printed with the same settings before the big print, and gives
+every copy on a test plate its own printed label.
 
 - **Starts when** parts must fit together or around hardware, someone says "too tight", "too loose", "won't go in",
-  "wobbles" or "what clearance", or before a print that takes hours.
+  "wobbles", "what clearance", "which piece is which" or "label the test prints", or before a print that takes hours.
 - **Produces** starting clearances as named parameters, coupons cut from the real part and laid out on one test
-  plate, written instructions for what to try with each, and the parameter each result changes.
-- **Uses** `references/fit-table.md`, and the section checks in `freecad-build`.
+  plate, each with its label debossed into the side facing up, written instructions for what to try with each, and
+  the parameter each result changes.
+- **Uses** `references/fit-table.md`, the section checks in `freecad-build`, and `label_parts.py` (the labels, and
+  the check that a test plate's copies carry them).
 
 ### `mechanisms`
 
@@ -147,7 +150,7 @@ to open and print.
   plate, whether it fits the bed, or writes a `slice.sh`.
 - **Produces** flattened presets with a `SOURCE.json` beside them, time and grams per plate from `result.json`, and a
   plate laid out and checked in the build.
-- **Uses** Bambu Studio's binary as a slicer, and `bambu_presets.py`.
+- **Uses** Bambu Studio's binary as a slicer, `bambu_presets.py`, and `label_parts.py check` on a test plate.
 
 ### `keep-project-settings`
 
@@ -193,7 +196,9 @@ go, send, confirm it started.
 - **Produces** a started print, after a read-back of the whole job and the person's yes to this print and that the
   bed is clear. Then the printer's state, layer count and finish time.
 - **Uses** the `bambu-studio` server: `bambu_doctor`, `bambu_instances`, `bambu_open`, `bambu_status`, `bambu_slice`,
-  `bambu_preview`, `bambu_send`, `bambu_cancel` and `bambu_close`. [Printing safely](printing-safely.md) has the whole procedure.
+  `bambu_preview`, `bambu_send`, `bambu_cancel` and `bambu_close`. Before `bambu_open`, the plugin's label check asks
+  the person about a test plate whose copies carry no printed label. [Printing safely](printing-safely.md) has the
+  whole procedure.
 
 ### `watch-a-print`
 
@@ -242,8 +247,8 @@ number written down.
   this model", or work on a part has no folder yet.
 - **Produces** a folder with `build.py`, `slice.sh`, `render/`, `out/` (generated), `ref/` (sources), `local/`
   (private captures, never shared) and a `README.md` with its sections laid out.
-- **Uses** `references/slice-sh.md`, and copies `bambu_presets.py` and `project_presets.py` into the project so
-  `slice.sh` runs on its own. A `needs.toml` lists what the project takes to make (`projects-from-stock`).
+- **Uses** `references/slice-sh.md`, and copies `bambu_presets.py`, `project_presets.py` and `label_parts.py` into
+  the project so `slice.sh` runs on its own, labelling the coupons and checking the test plate. A `needs.toml` lists what the project takes to make (`projects-from-stock`).
 
 ### `doctor`
 

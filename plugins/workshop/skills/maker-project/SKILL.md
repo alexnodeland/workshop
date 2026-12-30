@@ -13,9 +13,9 @@ One folder per thing being made. Plain files, rebuilt from code: anyone can dele
 <name>/
   build.py        the model, from code: parameters at the top, checks at the end (freecad-build)
   slice.sh        time and grams per part, and the test plate as a project to print (bambu-cli-slicing)
-  bambu_presets.py, project_presets.py   copied from the plugin, so slice.sh runs on its own
+  bambu_presets.py, project_presets.py, label_parts.py   copied from the plugin, so slice.sh runs on its own
   render/         render.py and the PNGs it makes (render-and-review)
-  out/            generated: STL and STEP per part, test-plate/, slice/, presets/, report.json
+  out/            generated: STL and STEP per part, test-plate/ (and labelled), slice/, presets/, report.json
   ref/            sources: datasheets, measured photos, links to the models it follows
   needs.toml      what it takes to make: filament grams, hardware, supplies, tools (projects-from-stock)
   local/          private captures: photos of the printer, the bed, people's things
@@ -39,7 +39,8 @@ One folder per thing being made. Plain files, rebuilt from code: anyone can dele
    the rim, one clasp with its pins, a hole and peg ladder (`fits-and-tolerances`). Build them from the same
    functions as the real part, so they test the real geometry.
 4. **Lay the coupons out on one test plate** in bed coordinates, with a build check that they fit and don't
-   touch (`bambu-cli-slicing`, plate layout).
+   touch (`bambu-cli-slicing`, plate layout). Give every copy its own printed label on the side facing up
+   (`fits-and-tolerances`, label every copy): the number it tests, so it names itself off the bed.
 5. **Write `slice.sh`** from `references/slice-sh.md`, run it, and put the numbers in the README.
 6. **Print the test plate** (`print-a-plate`), get the person's report on each coupon, tune the parameters,
    rebuild, and only then print the real parts.
@@ -61,8 +62,9 @@ Say "three plates: the test plate, then the base, then the cover", with time and
 2. **Files:** a table of every file and what it is. Bold the one to print next.
 3. **Print:** a table of part, time and grams from the slicer, with the preset, layer height and plate it was
    sliced for. Say whether times are model or total (`bambu-cli-slicing`). Then the plates, in order.
-4. **Fit notes:** for each coupon, what to try with it, what "right" feels like, and which parameter to
-   change in which direction ("tight: `FIT = 0.25`; sloppy: `FIT = 0.15`").
+4. **Fit notes:** for each coupon, its printed label, what to try with it, what "right" feels like, and which
+   parameter to change in which direction ("tight: `FIT = 0.25`; sloppy: `FIT = 0.15`"). Where each sat on the
+   plate is a backup.
 5. **Checks:** what `build.py` proves on every build, with its numbers, and what it doesn't (estimates,
    unmeasured guesses).
 6. **Change it:** the commands to rebuild, render and slice, and how long each takes.

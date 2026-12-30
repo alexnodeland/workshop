@@ -54,7 +54,11 @@ Applications the skills run
   slicer) are installed by the user and run on their machine. The plugin
   contains none of their code. The measure_model.py helper's plots and
   contact sheet run matplotlib and Pillow, which uv fetches on the user's
-  machine for the run; the plugin contains none of their code either.
+  machine for the run; the plugin contains none of their code either. The
+  label_parts.py helper's cut runs manifold3d 4.0.0 (Apache-2.0, the LICENSE
+  in its wheel; https://github.com/elalish/manifold) and numpy (BSD-3-Clause
+  and others, its package metadata), which uv fetches the same way. Its
+  letters are strokes drawn in the script itself: no font is bundled.
 
 Sources of numbers
   The gridfinity skill takes its baseplate, magnet and screw-hole dimensions

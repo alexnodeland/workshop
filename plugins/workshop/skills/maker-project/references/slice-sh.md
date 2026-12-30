@@ -1,13 +1,13 @@
 # A slice.sh to start from
 
-Copy `bambu_presets.py` and `project_presets.py` from the plugin's `scripts/` into the project folder first,
-so the project slices on its own:
+Copy `bambu_presets.py`, `project_presets.py` and `label_parts.py` from the plugin's `scripts/` into the project
+folder first, so the project slices on its own:
 
 ```sh
-cp "${CLAUDE_PLUGIN_ROOT}/scripts/bambu_presets.py" "${CLAUDE_PLUGIN_ROOT}/scripts/project_presets.py" .
+cp "${CLAUDE_PLUGIN_ROOT}/scripts/"{bambu_presets,project_presets,label_parts}.py .
 ```
 
-Then edit the names at the top (`PARTS`, the printer, process and filament, the overrides) and the project
+Then edit the names at the top (`PARTS`, `LABELS`, the printer, process and filament, the overrides) and the project
 preset names at the bottom. Every path is absolute, every slice runs in its own folder (the cwd trap), and a
 failed slice stops the script.
 
@@ -22,6 +22,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 BS=/Applications/BambuStudio.app/Contents/MacOS/BambuStudio
 LAYER="${LAYER:-0.24}"
 PARTS=(base cover clasp) # out/<part>.stl, each sliced alone
+# Each coupon in out/test-plate/ and its printed label: the number it tests (fits-and-tolerances, label every copy).
+LABELS=(slot-1.621=1.621 slot-1.721=1.721 slot-1.821=1.821 rim-half=RIM)
 MACHINE="Bambu Lab X2D 0.4 nozzle"
 PROCESS="${LAYER}mm Standard @BBL X2D"
 FILAMENT="Bambu PLA Basic @BBL X2D 0.4 nozzle"
@@ -68,19 +70,45 @@ for part in "${PARTS[@]}"; do
   slice "$part" parts --arrange 1 "$HERE/out/$part.stl"
 done
 
-# The test plate: the coupons, laid out by build.py in bed coordinates, as one project to print.
-slice test-plate plate --arrange 0 --export-3mf test-plate.3mf "$HERE"/out/test-plate/*.stl
+# The test plate: the coupons, laid out by build.py in bed coordinates, each debossed with its label on the side
+# facing up (the cut needs manifold3d, which uv fetches), then sliced as one project to print.
+LAB="$HERE/out/test-plate-labelled"
+rm -rf "$LAB"
+mkdir -p "$LAB"
+for stl in "$HERE"/out/test-plate/*.stl; do
+  name="$(basename "$stl" .stl)" text=""
+  case "$name" in *.label-*)
+    cp "$stl" "$LAB/" # labelled by build.py itself
+    continue
+    ;;
+  esac
+  for pair in "${LABELS[@]}"; do
+    if [ "${pair%%=*}" = "$name" ]; then text="${pair#*=}"; fi
+  done
+  [ -n "$text" ] || {
+    echo "test plate: $name has no label in LABELS" >&2
+    exit 1
+  }
+  uv run --no-project --with manifold3d==4.0.0 python -I "$HERE/label_parts.py" add "$stl" --text "$text" \
+    --out "$LAB" >/dev/null
+done
+slice test-plate plate --arrange 0 --export-3mf test-plate.3mf "$LAB"/*.stl
 T="$HERE/out/slice/test-plate/test-plate.3mf"
 [ -f "$T" ] || {
   echo "test plate: no 3MF written" >&2
   exit 1
 }
+python3 -I "$HERE/label_parts.py" check "$T" # exits 1 if a coupon on the plate has no label
 python3 -I "$HERE/project_presets.py" "$T" \
   --print "$P/stock/process.json" "$P/plate/process.json" \
   --filament "$P/stock/filament.json" "$P/plate/filament.json" \
   --print-name "Project ${LAYER}mm test plate"
 cp "$T" "$HERE/out/test-plate.3mf"
 ```
+
+A coupon in `out/test-plate/` without an entry in `LABELS` stops the script, and so does a label that fits nowhere
+on its coupon (`label_parts.py add` refuses and says why). A coupon `build.py` labels itself, named
+`<name>.label-<text>.stl`, goes on the plate as it is.
 
 The times printed are `total_predication`: the G-code's "total estimated time", start sequence included,
 which is what the app's Send dialog shows. Add `--filament-name` only once the filament preset has a change

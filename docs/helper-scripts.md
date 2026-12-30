@@ -1,11 +1,12 @@
 # Helper scripts
 
-The plugin carries seven Python scripts the skills run, in
-[`plugins/workshop/scripts/`](../plugins/workshop/scripts/). Five use the standard library only, and run with
+The plugin carries eight Python scripts the skills run, in
+[`plugins/workshop/scripts/`](../plugins/workshop/scripts/). Six use the standard library, and run with
 `python3 -I`, which keeps out the working directory, `PYTHON*` environment variables and your user site-packages; two
-of `measure_model.py`'s outputs need matplotlib or Pillow, which uv fetches for the run. `quick_render.py` and
-`prep_scan.py` run inside Blender. Inside Claude Code the skills call them as `"${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"`. The `maker-project`
-skill copies the two preset scripts into each project, so its `slice.sh` runs without the plugin.
+of `measure_model.py`'s outputs need matplotlib or Pillow, and `label_parts.py`'s cut needs manifold3d, which uv
+fetches for the run. `quick_render.py` and `prep_scan.py` run inside Blender. Inside Claude Code the skills call them
+as `"${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"`. The `maker-project` skill copies the two preset scripts and
+`label_parts.py` into each project, so its `slice.sh` runs without the plugin.
 
 | Script | What it does | Used by |
 |---|---|---|
@@ -16,6 +17,7 @@ skill copies the two preset scripts into each project, so its `slice.sh` runs wi
 | [`quick_render.py`](#quick_renderpy) | Quick grey Blender renders of STLs: iso, top, underside, close-ups | `remix-a-model`, `print-a-museum-scan` |
 | [`prep_scan.py`](#prep_scanpy) | Turns a downloaded 3D scan into a printable STL in Blender: one closed solid at a chosen height, a flat base, a report | `print-a-museum-scan` |
 | [`inventory.py`](#inventorypy) | Checks the inventory's files, looks things up, says whether a job prints from one spool on hand, checks a project's needs, keeps the shopping list | `inventory`, `shopping-list`, `projects-from-stock`, `print-a-plate`, `doctor` |
+| [`label_parts.py`](#label_partspy) | Debosses each test copy's label into the side facing up, clear of holes; checks a 3MF for test copies without one; the label check's hook | `fits-and-tolerances`, `maker-project`, `bambu-cli-slicing`, `print-a-plate` |
 
 The same folder holds the four servers' launchers, `run-*.sh`, and `mcp-supervisor.mjs`, which runs the `bambu-studio`
 server so that it can be restarted in place; [Servers](servers.md) describes them.
@@ -184,7 +186,9 @@ the measuring and rendering scripts (on a small 3MF it builds, with the plots an
 matplotlib or Pillow is installed), `tests/test_templates.py` the `freecad-build` template's STEP pin, and
 `tests/test_plugin_scripts.py` the launchers and the print guard, `tests/test_supervisor.py` the supervisor, run
 by Node with a fake MCP server (`tests/fake_mcp_server.py`) under it, `tests/test_prep_scan.py` the scan preparer and
-`tests/test_inventory.py` the inventory, on made-up stock in a temporary folder. `make test` runs them.
+`tests/test_inventory.py` the inventory, on made-up stock in a temporary folder, and `tests/test_label_parts.py` the
+labels: the letters, the names, the plate check and the hook on 3MFs it builds, and the cut through uv with the pinned
+manifold3d, where uv has it (elsewhere, CI included, those skip). `make test` runs them.
 
 ## `prep_scan.py`
 
@@ -243,3 +247,49 @@ python3 -I "$I" used petg-grey 150                     # a finished print's gram
   `shopping.toml`, and `used` rewrites one spool's `left_g`, `left_how` and `as_of`. Each re-reads the file after
   and leaves it unchanged on a mistake. It refuses to write inside a git repository: a workshop's repository may be
   public, and what someone owns is theirs.
+
+## `label_parts.py`
+
+Gives every copy on a test plate its own printed label, so each piece names itself off the bed, and catches a test
+plate whose copies carry none (the `fits-and-tolerances` skill).
+
+```sh
+L=plugins/workshop/scripts/label_parts.py
+K="uv run --no-project --with manifold3d==4.0.0 python -I $L"
+
+$K add out/test-plate/slot-1.621.stl --text 1.621 --out out/test-plate-labelled
+$K add plate.3mf --object "copy 1=6.0" --object "copy 2=9.4"   # every object as an STL, two labelled
+python3 -I "$L" check plate.3mf                                 # exit 1: a test plate with an unlabelled copy
+python3 -I "$L" glyphs                                          # the characters a label can use
+```
+
+- **`add`** debosses the label into the side that faces up on the bed: the highest flat face that holds it,
+  centred, along the part's long side. It slides the label along the part, then across it, in 1 mm steps, until the
+  label and a margin around it (0.8 mm) lie over solid for its whole depth (0.4 mm) and a floor under it (0.4 mm),
+  with nothing above it. A label over a hole prints as nothing. `--top Z` names another face, `--angle` turns it.
+- **Writes** the labelled part as a new STL, `<name>.label-<text>.stl`, in `labelled/` beside an STL or
+  `<name>-labelled/` beside a 3MF (`--out` for another folder), with the label in the STL's header. A 3MF's objects
+  are each written as an STL in the plate's places, the ones named by `--object` labelled, to slice again with
+  `--arrange 0`. A name is the one thing Bambu Studio's command-line slicer keeps from an STL, so the project it
+  exports names each copy with its label. An object of several parts (a piece in several filaments) is refused:
+  cut its label in its build, and name its STL `<name>.label-<text>.stl` so the check sees it.
+- **The letters** are built-in strokes, so no font file is needed: capitals, digits, `. , : - + = / ( )` and spaces,
+  lower case printing as capitals. At the default `--size 5`, capitals are 3.7 mm tall and strokes 0.75 mm wide,
+  the capital height (3.71 mm) and stem width (0.74 mm) of the 5 mm label in Noto Sans SC Bold that read clearly on
+  a real print with a 0.4 mm nozzle, debossed 0.4 mm, in December 2026. The letter shapes themselves hadn't been
+  printed when this was written.
+- **`check`** reads a 3MF's names, never its geometry, plate by plate: it trusts a name's `.label-` and never
+  looks for the groove. A plate is a test plate when the file's name, the plate's or an object's has the word
+  coupon, test, copy, strip, ladder, sample, trial or swatch in it (whole words, plurals too; not Finder's
+  `X copy.3mf`), or when an object on it is already labelled. Then every object on it needs a label, a lone coupon
+  too. Objects that no plate lists go on the only plate, or into a group of their own.
+- **`hook`** is the plugin's label check, a PreToolUse hook on `bambu_open` and on shell commands that `open` a
+  3MF. On a test plate with an unlabelled copy it asks the person, with the copies named in the prompt; only the
+  person can approve it, which prints the plate without labels. In `bypassPermissions` and `dontAsk`, where Claude
+  Code may ask no one, it refuses instead. A file it can't read, it lets through. `bambu_preview` and `bambu_send`
+  aren't hooked: they take a window, not a file.
+- **Exits** 0 when done, 1 when it refused (a label that fits nowhere, a mesh that isn't one closed solid, a letter
+  it hasn't got), when `check` found an unlabelled test copy, or on a file it can't read; 2 on a usage error.
+
+On a 26,000-triangle part with holes every 4 mm, where no label fits, `add` takes about 4 s to refuse; on a coupon
+with room, well under a second.

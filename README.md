@@ -67,7 +67,7 @@ Then ask for something to make. "Let's make a holder for a 22 mm rod" starts a p
   <img alt="You ask Claude Code, which has the plugin's 22 skills, and approve each send. Its shell commands pass the print guard on their way to the shell: FreeCAD builds, Blender renders, Bambu Studio's command-line slicer and the helper scripts. Four MCP servers drive their apps: freecad drives FreeCAD, blender drives Blender, cadcraft a headless CADCraft session, and bambu-studio drives Bambu Studio's own window, which sends a job to your printer over its own channel." src="docs/assets/readme/how-light.svg" width="760">
 </picture>
 
-You work in Claude Code. The skills tell it how to do each step well: which checks a build needs, which settings to slice with, what to read back before a print. Most of the work runs in the shell: FreeCAD builds and Blender renders, headless, and Bambu Studio's command-line slicer. The plugin's hook reads every shell command first, and refuses one that would send a print without your confirmation. The four MCP servers drive the apps themselves. The bambu-studio server works through Bambu Studio's own window, so a job goes to the printer the way it does when you click Send.
+You work in Claude Code. The skills tell it how to do each step well: which checks a build needs, which settings to slice with, what to read back before a print. Most of the work runs in the shell: FreeCAD builds and Blender renders, headless, and Bambu Studio's command-line slicer. The plugin's hook reads every shell command first, and refuses one that would send a print without your confirmation. A second hook asks you before a test plate whose copies carry no printed label is opened. The four MCP servers drive the apps themselves. The bambu-studio server works through Bambu Studio's own window, so a job goes to the printer the way it does when you click Send.
 
 <details>
 <summary><b>🖨️ Follow one print, from the preview to the first layer</b></summary>
@@ -104,7 +104,7 @@ The preview refuses with `PRINTER_BUSY` while a print is printing, preparing or 
 | | `freecad-build` | One parametric FreeCAD script per part, run headless: named parameters, checks, STL and STEP, a non-zero exit on any failure |
 | | `remix-a-model` | Someone else's 3MF or STL measured from a scratch copy (licence, parts, heights, sections), then rebuilt from scratch, or copied exactly for a private remix and proven solid for solid |
 | | `design-for-fdm` | Printability: overhangs, holes, bridges, orientation, walls, elephant's foot, fitting the bed |
-| | `fits-and-tolerances` | Clearances that print, and coupons with the same settings before the big print |
+| | `fits-and-tolerances` | Clearances that print, and coupons with the same settings before the big print, each copy with its own printed label |
 | | `mechanisms` | Clasps, snap fits, hinges, detents and magnet catches, with motion checks and strain estimates |
 | | `boxes-and-enclosures` | Lids on a step, friction fits, clasps or magnets, sized from the real contents |
 | | `gridfinity` | Gridfinity bins and baseplates to the standard, with pockets shaped to the contents, a snug stacking fit, magnets and keys that close compartments under a stacked bin |
@@ -128,6 +128,7 @@ The preview refuses with `PRINTER_BUSY` while a print is printing, preparing or 
 ### The print guard and the helper scripts
 
 - **The print guard** is a PreToolUse hook on the shell. It refuses a command that would send a print or download a MakerWorld model without the person's confirmation: `send --yes`, `download --yes`, or the server's confirmation settings. It's a backstop: the main safeguard is Claude Code's own prompt before every send.
+- **The label check** is a PreToolUse hook on `bambu_open` and on shell commands that open a 3MF. When a test plate (coupon, test, copy, strip and the like in its names) has a copy without a printed label, it asks you before the plate opens, and refuses outright in the modes where Claude Code asks no one. Only you can say yes.
 - **`bambu_presets.py`** flattens Bambu Studio's system presets into the complete files its command-line slicer needs, with your overrides.
 - **`project_presets.py`** makes a project exported by that slicer keep its tuned settings when the app opens it.
 - **`bambu_studio_mcp_update.py`** tells whether the running bambu-studio server is behind the newest release, fetches it, and restarts the server onto it without a reconnect.
@@ -135,8 +136,9 @@ The preview refuses with `PRINTER_BUSY` while a print is printing, preparing or 
 - **`quick_render.py`** renders STLs in Blender for a quick look: iso, top, underside, close-ups.
 - **`prep_scan.py`** turns a downloaded 3D scan into a printable STL in Blender: one closed solid at a chosen height, with a flat base.
 - **`inventory.py`** checks your inventory files, looks things up, says whether a job's grams print from one spool on hand, checks a project's needs, and keeps the shopping list.
+- **`label_parts.py`** debosses each test copy's label into the side facing up, clear of holes, and checks a 3MF for test copies without one; it's also the label check's hook.
 
-They're standard-library Python, run with `python3 -I`, except two of `measure_model.py`'s outputs (plots with matplotlib, a contact sheet with Pillow, fetched by uv) and `quick_render.py` and `prep_scan.py`, which run in Blender. `inventory.py` needs Python 3.11 or newer. [Helper scripts](docs/helper-scripts.md) has their usage.
+They're standard-library Python, run with `python3 -I`, except two of `measure_model.py`'s outputs (plots with matplotlib, a contact sheet with Pillow, fetched by uv), `label_parts.py`'s cut (manifold3d, fetched by uv), and `quick_render.py` and `prep_scan.py`, which run in Blender. `inventory.py` needs Python 3.11 or newer. [Helper scripts](docs/helper-scripts.md) has their usage.
 
 ## ⚙️ Options
 
@@ -187,7 +189,7 @@ Every model has a page on [workshop.alexnodeland.com](https://workshop.alexnodel
 |:-:|---|
 | ✅ | **Claude Code's own validation** (`claude plugin validate`) of the marketplace and the plugin |
 | 📏 | **A skills check**: frontmatter, the name matching the folder, the description's length, at most 200 lines a skill, every file and sibling skill it names existing, and the plugin's version matching the marketplace's |
-| 🧪 | **Unit tests** for the print guard, the four launchers, the bambu-studio server's supervisor (run by Node against a fake MCP server), the manifests, the preset scripts and the update check |
+| 🧪 | **Unit tests** for the print guard and the label check, the four launchers, the bambu-studio server's supervisor (run by Node against a fake MCP server), the manifests, the preset scripts and the update check |
 | 🐚 | **ShellCheck and shfmt** on every shell script, **ruff** on every Python file, **actionlint** on the workflow, **markdownlint** on every Markdown file |
 | 📌 | **Pinned servers**: freecad-mcp at 0.1.27, and Blender's MCP server at the commit of its v1.0.3 release, never the unrelated `blender-mcp` on PyPI. bambu-studio-mcp follows its 0.x releases |
 | 🚫 | **No `uvx`**: the servers run through `uv tool run`, because a version manager's `uvx` shim can run plain uv. A test fails on any server started through `uvx` |
@@ -225,7 +227,7 @@ claude --plugin-dir plugins/workshop   # load your working copy into a session
 - 🔌 [Servers](docs/servers.md): the four MCP servers, their tools, pins and updates.
 - 🛡️ [Printing safely](docs/printing-safely.md): every check between a request and a running print.
 - 🧱 [A first project](docs/a-first-project.md): from an idea to a printed part, step by step.
-- 🛠️ [Helper scripts](docs/helper-scripts.md): presets for the command-line slicer, the update check, measuring someone else's model, and the inventory.
+- 🛠️ [Helper scripts](docs/helper-scripts.md): presets for the command-line slicer, the update check, measuring someone else's model, the inventory, and test-print labels.
 - 🩺 [Troubleshooting](docs/troubleshooting.md): servers that won't connect, add-ons, permissions, updates.
 
 ## 🤝 Contributing
