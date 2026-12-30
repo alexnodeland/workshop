@@ -74,8 +74,14 @@ done
 # facing up (the cut needs manifold3d, which uv fetches), then sliced as one project to print.
 LAB="$HERE/out/test-plate-labelled"
 rm -rf "$LAB"
+mkdir -p "$LAB"
 for stl in "$HERE"/out/test-plate/*.stl; do
   name="$(basename "$stl" .stl)" text=""
+  case "$name" in *.label-*)
+    cp "$stl" "$LAB/" # labelled by build.py itself
+    continue
+    ;;
+  esac
   for pair in "${LABELS[@]}"; do
     if [ "${pair%%=*}" = "$name" ]; then text="${pair#*=}"; fi
   done
@@ -101,7 +107,8 @@ cp "$T" "$HERE/out/test-plate.3mf"
 ```
 
 A coupon in `out/test-plate/` without an entry in `LABELS` stops the script, and so does a label that fits nowhere
-on its coupon (`label_parts.py add` refuses and says why).
+on its coupon (`label_parts.py add` refuses and says why). A coupon `build.py` labels itself, named
+`<name>.label-<text>.stl`, goes on the plate as it is.
 
 The times printed are `total_predication`: the G-code's "total estimated time", start sequence included,
 which is what the app's Send dialog shows. Add `--filament-name` only once the filament preset has a change

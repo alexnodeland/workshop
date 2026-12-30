@@ -45,9 +45,9 @@ SETTINGS = "Metadata/model_settings.config"
 IDENTITY = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
 MAX_ENTRY = 1 << 30  # a 3MF entry or an STL bigger than 1 GiB is refused
 
-# The label. On 2026-12-30 a label of Noto Sans Bold at 5 mm (em), debossed 0.4 mm into the side facing up, read
-# clearly on an X2D with a 0.4 mm nozzle. Measured from that font at 5 mm: capitals 3.70 mm tall, stems 0.68 to
-# 0.75 mm wide. The built-in strokes copy those two numbers; the letter shapes themselves have not been printed yet.
+# The label. In December 2026 a label of Noto Sans SC Bold at 5 mm (em), debossed 0.4 mm into the side facing up,
+# read clearly on an X2D with a 0.4 mm nozzle. Measured from that font at 5 mm: capitals 3.71 mm tall, stems 0.74 mm
+# wide, bars 0.62 mm. The built-in strokes copy the capitals and stems; the letter shapes have not been printed yet.
 SIZE = 5.0     # mm, like a font size: capitals are CAP of it
 CAP = 0.74     # capital height / size: 3.7 mm at 5 mm
 STROKE = 0.15  # stroke width / size: 0.75 mm at 5 mm, nearly two 0.42 mm lines, so the slicer keeps every groove open
@@ -270,10 +270,19 @@ class Package:
 
     def plate_list(self):
         """Each plate: its id, name and the names of the objects on it. A 3MF without Bambu Studio's plates is one
-        plate of every build item."""
-        if self.plates:
-            return [dict(p, objects=[self.name(o) for o in p["objects"]]) for p in self.plates]
-        return [{"id": "1", "name": "", "objects": [self.name(o) for o, _ in self.items()]}]
+        plate of every build item. Build items no plate lists (the command-line slicer can leave a plate's list
+        empty) go on the only plate, or, with several, in a group of their own, so none goes unchecked."""
+        items = [o for o, _ in self.items()]
+        if not self.plates:
+            return [{"id": "1", "name": "", "objects": [self.name(o) for o in items]}]
+        plates = [dict(p, objects=list(p["objects"])) for p in self.plates]
+        listed = {o for p in plates for o in p["objects"]}
+        rest = [o for o in dict.fromkeys(items) if o not in listed]
+        if rest and len(plates) == 1:
+            plates[0]["objects"] += rest
+        elif rest:
+            plates.append({"id": "?", "name": "objects no plate lists", "objects": rest})
+        return [dict(p, objects=[self.name(o) for o in p["objects"]]) for p in plates]
 
     def meshes(self, part, oid, t, top, depth=0):
         """An object's meshes as lists of triangles in the frame of `t`, components followed into other model
@@ -336,7 +345,7 @@ def compose(a, b):
 def check_plates(path):
     """For each plate of a 3MF: whether it is a test plate and why, and its objects with and without a label."""
     pkg = Package(path)
-    file_words = test_words(Path(path).name)
+    file_words = test_words(re.sub(r"(?i) copy(?: \d+)?(?=\.3mf$)", "", Path(path).name))  # Finder's "X copy.3mf"
     report = []
     for p in pkg.plate_list():
         why = []
@@ -682,8 +691,8 @@ def objects_to_write(path, wanted):
     for name, parts in rows:
         text = asks.get(name)
         if len(parts) != 1:
-            raise Refused(f"{name} has {len(parts)} parts (a piece in several filaments): label it in the build "
-                          "that made it, or label each part's STL")
+            raise Refused(f"{name} has {len(parts)} parts (a piece in several filaments): cut its label in the build "
+                          "that made it and name its STL <name>.label-<text>.stl, or label each part's STL")
         jobs.append((name, parts[0], text))
     return jobs
 
@@ -695,7 +704,8 @@ def cmd_check(args):
         for p in report:
             title = f"{f}: plate {p['plate']}" + (f" ({p['name']})" if p["name"] else "")
             if not p["test"]:
-                print(f"{title}: not a test plate ({len(p['labelled']) + len(p['unlabelled'])} objects)")
+                n = len(p["labelled"]) + len(p["unlabelled"])
+                print(f"{title}: not a test plate ({n} object{'' if n == 1 else 's'})")
                 continue
             state = "every piece labelled" if not p["unlabelled"] else f"{len(p['unlabelled'])} without a label"
             print(f"{title}: a test plate ({'; '.join(p['why'])}): {state}")

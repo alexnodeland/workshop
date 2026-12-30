@@ -63,7 +63,7 @@ number it tests (`0.15`, `9.4`), or a letter the test notes explain. Telling cop
 bed is slow and easy to get wrong: a map of positions is a backup, never the label.
 
 - **On the side that faces up on the bed** (a face-down print's back), 5 mm (capitals 3.7 mm) and debossed 0.4 mm:
-  that size and depth read clearly on a real print with a 0.4 mm nozzle (2026-12-30).
+  that size and depth read clearly on a real print with a 0.4 mm nozzle (December 2026).
 - **Clear of holes and edges.** A label over a hole prints as nothing: two labels once ran through magnet holes.
 - **The plugin's helper cuts it,** after the build, into an STL or into a 3MF's objects:
 
@@ -79,6 +79,8 @@ bed is slow and easy to get wrong: a map of positions is a backup, never the lab
   nothing: shorten the text, or name another face with `--top`. The new STL's name carries the label
   (`slot-1.621.label-1.621.stl`), and the project the slicer exports from it names the copy that way: slice the
   labelled folder. A 3MF's objects come out as STLs in the plate's places, to slice again with `--arrange 0`.
+- **A build that cuts its own label** (a piece in several filaments, which the helper refuses) or marks a copy with
+  pips names the STL the same way, `<name>.label-<text>.stl`: the check reads names, never the geometry.
 - **Its letters are built-in strokes,** sized from the label that printed; their shapes haven't been printed yet, so
   look closely at the first labelled plate. `label_parts.py glyphs` lists the characters.
 - **Check it in the slice:** each label shows as a gap in the top surface. One that doesn't show won't print.

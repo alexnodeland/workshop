@@ -272,15 +272,17 @@ python3 -I "$L" glyphs                                          # the characters
   are each written as an STL in the plate's places, the ones named by `--object` labelled, to slice again with
   `--arrange 0`. A name is the one thing Bambu Studio's command-line slicer keeps from an STL, so the project it
   exports names each copy with its label. An object of several parts (a piece in several filaments) is refused:
-  label it in its build.
+  cut its label in its build, and name its STL `<name>.label-<text>.stl` so the check sees it.
 - **The letters** are built-in strokes, so no font file is needed: capitals, digits, `. , : - + = / ( )` and spaces,
-  lower case printing as capitals. At the default `--size 5`, capitals are 3.7 mm tall and strokes 0.75 mm wide, the
-  capital height and stem width of the 5 mm bold label (Noto Sans Bold) that read clearly on a real print with a
-  0.4 mm nozzle, debossed 0.4 mm, on 2026-12-30. The letter shapes themselves had not been printed by then.
-- **`check`** reads a 3MF's names, never its geometry, plate by plate. A plate is a test plate when the file's name,
-  the plate's or an object's has the word coupon, test, copy, strip, ladder, sample, trial or swatch in it (whole
-  words, plurals too), or when an object on it is already labelled. Then every object on it needs a label, a lone
-  coupon too.
+  lower case printing as capitals. At the default `--size 5`, capitals are 3.7 mm tall and strokes 0.75 mm wide,
+  the capital height (3.71 mm) and stem width (0.74 mm) of the 5 mm label in Noto Sans SC Bold that read clearly on
+  a real print with a 0.4 mm nozzle, debossed 0.4 mm, in December 2026. The letter shapes themselves hadn't been
+  printed when this was written.
+- **`check`** reads a 3MF's names, never its geometry, plate by plate: it trusts a name's `.label-` and never
+  looks for the groove. A plate is a test plate when the file's name, the plate's or an object's has the word
+  coupon, test, copy, strip, ladder, sample, trial or swatch in it (whole words, plurals too; not Finder's
+  `X copy.3mf`), or when an object on it is already labelled. Then every object on it needs a label, a lone coupon
+  too. Objects that no plate lists go on the only plate, or into a group of their own.
 - **`hook`** is the plugin's label check, a PreToolUse hook on `bambu_open` and on shell commands that `open` a
   3MF. On a test plate with an unlabelled copy it asks the person, with the copies named in the prompt; only the
   person can approve it, which prints the plate without labels. In `bypassPermissions` and `dontAsk`, where Claude

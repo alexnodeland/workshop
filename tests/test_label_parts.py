@@ -171,7 +171,7 @@ def hook(ev):
 # ---------------------------------------------------------------------------------------------------------------
 class Letters(unittest.TestCase):
     def test_capitals_and_strokes_match_the_label_that_printed(self):
-        # Noto Sans Bold at 5 mm: capitals 3.70 mm, stems 0.68 to 0.75 mm (measured, see SIZE in the script)
+        # Noto Sans SC Bold at 5 mm: capitals 3.71 mm, stems 0.74 mm (measured, see SIZE in the script)
         _, length, height = lp.label_outlines("H", 5.0)
         self.assertAlmostEqual(height, 3.7, places=2)
         lines, stroke = lp.label_strokes("H", 5.0)
@@ -326,6 +326,43 @@ class Check(unittest.TestCase):
         r = run("check", f)
         self.assertEqual(r.returncode, 1)
         self.assertIn("plate 2 (Slot test)", r.stdout)
+
+    def test_a_label_a_build_cut_itself_passes_by_its_name(self):
+        # A build that debosses its own labels (a piece in several filaments) names its STLs with the marker; the
+        # check trusts the name and never looks at the geometry.
+        f = bambu_3mf(self.tmp / "text-strip-6.3mf", [("copy 1 margins.label-6.0.stl", self.part, (50, 50)),
+                                                      ("copy 2 margins.label-9.4.stl", self.part, (80, 50))])
+        r = run("check", f)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("a test plate (the file's name says strip", r.stdout)
+        self.assertIn("labelled    copy 2 margins.label-9.4.stl", r.stdout)
+
+    def test_a_lone_ordinary_part_reads_in_the_singular(self):
+        f = bambu_3mf(self.tmp / "bin.3mf", [("bin.stl", self.part, (50, 50))])
+        self.assertIn("not a test plate (1 object)\n", run("check", f).stdout)
+
+    def test_a_finder_copy_of_a_plate_is_not_a_test_plate_by_its_name(self):
+        for name in ("bins copy.3mf", "bins copy 2.3mf", "bins Copy.3MF"):
+            f = bambu_3mf(self.tmp / name, [("bin.stl", self.part, (50, 50))])
+            self.assertEqual(lp.check_plates(f)[0]["test"], False, name)
+        f = bambu_3mf(self.tmp / "bins copy test.3mf", [("bin.stl", self.part, (50, 50))])
+        self.assertEqual(lp.check_plates(f)[0]["why"], ["the file's name says copy, test"])
+
+    def test_objects_a_plate_does_not_list_are_still_checked(self):
+        # The command-line slicer can write a plate whose list of objects is empty: they all go on that plate.
+        f = bambu_3mf(self.tmp / "golf-coupons.3mf", [("01-coupon-case-base.stl", self.part, (50, 50)),
+                                                      ("03-tee-83.stl", self.part, (80, 50))], plates=[[]])
+        report = lp.check_plates(f)
+        self.assertEqual(len(report), 1)
+        self.assertEqual(report[0]["unlabelled"], ["01-coupon-case-base.stl", "03-tee-83.stl"])
+        self.assertEqual(run("check", f).returncode, 1)
+        # With several plates, the ones no plate lists are a group of their own.
+        f = bambu_3mf(self.tmp / "project.3mf", [("cover.stl", self.part, (50, 50)), ("slot A.stl", self.part, (80, 50)),
+                                                 ("slot B.stl", self.part, (80, 80))],
+                      plates=[[0], [1]], plate_names=["Cover", "Slot test"])
+        report = lp.check_plates(f)
+        self.assertEqual([(p["plate"], p["unlabelled"]) for p in report],
+                         [("1", ["cover.stl"]), ("2", ["slot A.stl"]), ("?", ["slot B.stl"])])
 
     def test_a_3mf_without_plates_is_one_plate_of_its_build_items(self):
         f = plain_3mf(self.tmp / "strips.3mf", ["strip 6.0 mm", "strip 9.4 mm.label-9.4"])
@@ -498,7 +535,7 @@ class Files(unittest.TestCase):
                 z.writestr(n, text)
         pkg = lp.Package(g)
         self.assertEqual(len(pkg.meshes(lp.MODEL, "2", lp.IDENTITY, "2")), 2)  # the modifier left out, two parts
-        with self.assertRaisesRegex(lp.Refused, "has 2 parts"):
+        with self.assertRaisesRegex(lp.Refused, r"has 2 parts .* name its STL <name>\.label-<text>\.stl"):
             lp.objects_to_write(g, [])
 
     def test_names_an_object_by_its_name_or_a_unique_part_of_it(self):

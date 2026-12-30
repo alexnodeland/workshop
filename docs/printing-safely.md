@@ -107,8 +107,9 @@ input it can't read it lets the command through. The prompt in layer 3 is the sa
 A second hook, the label check, guards the print's worth rather than its safety. Before `bambu_open`, or a shell
 command that opens a 3MF, it reads the plate's names (`label_parts.py hook`). When a test plate (coupon, test, copy,
 strip and the like in a name) has a copy without a printed label, it asks you, naming the copies; your yes prints
-it without labels. Where Claude Code asks no one (`bypassPermissions`, `dontAsk`) it refuses instead. No agent can
-answer it, and the plugin has no setting that turns it off.
+it without labels. Where Claude Code asks no one (`bypassPermissions`, `dontAsk`) it refuses instead. Claude Code's
+hooks documentation says a hook's question goes to you, auto mode included, and the plugin has no setting that turns
+it off.
 
 ### 6. Nobody but you stops a print
 
@@ -135,6 +136,8 @@ This is an early project, and the `print-a-plate` skill says plainly what had be
 - `bambu_status` and `bambu_snapshot` had been proven on a real print.
 - One send had been done by hand-run scripts.
 - Opening, slicing, previewing, canceling and sending through the tools had not yet run on a real print.
+- The label check (2026-12-30) had been run on hook input written by hand and on the repository's own 3MFs, not yet
+  in front of a real `bambu_open`.
 
 So watch the first prints through the tools closely. bambu-studio-mcp's README says it was tested on Bambu Studio
 02.09.02.62 and macOS 27.2.1, with a Bambu Lab X2D; on other versions its `bambu_doctor` warns about what it sees.
